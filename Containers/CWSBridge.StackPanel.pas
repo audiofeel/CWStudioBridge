@@ -1,0 +1,196 @@
+unit CWSBridge.StackPanel;
+
+interface
+
+uses
+  System.Classes,
+  FMX.Types,
+  CWSFMX.WinUI.StackPanel;
+
+type
+  ICWSStackPanel = interface(IUnknown)
+    ['{E14A6B83-2C59-4D70-9F31-8B6C5A2D7041}']
+    procedure CreateStackPanel(AParent: NativeInt); stdcall;
+    procedure DestroyStackPanel; stdcall;
+    function GetHandle: TFmxObject; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetOrientation(AValue: Integer); stdcall;
+    procedure SetSpacing(AValue: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+  end;
+
+  TCWSStackPanel = class;
+
+  TCWSStackPanelOwner = class(TComponent)
+  private
+    FWrapper: TCWSStackPanel;
+  public
+    destructor Destroy; override;
+  end;
+
+  TCWSStackPanel = class(TInterfacedObject, ICWSStackPanel)
+  private
+    FStackPanel: TCWSFMXStackPanel;
+    FOwner: TCWSStackPanelOwner;
+
+    function RequireStackPanel: TCWSFMXStackPanel;
+  public
+    destructor Destroy; override;
+
+    procedure CreateStackPanel(AParent: NativeInt); stdcall;
+    procedure DestroyStackPanel; stdcall;
+    function GetHandle: TFmxObject; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetOrientation(AValue: Integer); stdcall;
+    procedure SetSpacing(AValue: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+  end;
+
+function InitCWSStackPanel: ICWSStackPanel; stdcall;
+
+implementation
+
+uses
+  System.Types, System.SysUtils;
+
+destructor TCWSStackPanelOwner.Destroy;
+begin
+  if FWrapper <> nil then
+  begin
+    FWrapper.FStackPanel := nil;
+    FWrapper.FOwner := nil;
+  end;
+
+  inherited;
+end;
+
+function TCWSStackPanel.RequireStackPanel: TCWSFMXStackPanel;
+begin
+  if FStackPanel = nil then
+    raise Exception.Create('CWStudio stack panel has not been created.');
+
+  Result := FStackPanel;
+end;
+
+procedure TCWSStackPanel.CreateStackPanel(AParent: NativeInt);
+var
+  ParentObject: TFmxObject;
+begin
+  if FStackPanel <> nil then
+    raise Exception.Create('CWStudio stack panel has already been created.');
+
+  if AParent = 0 then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  ParentObject := TFmxObject(Pointer(AParent));
+  if ParentObject = nil then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  FOwner := TCWSStackPanelOwner.Create(TComponent(ParentObject));
+  FOwner.FWrapper := Self;
+
+  try
+    FStackPanel := TCWSFMXStackPanel.Create(TComponent(ParentObject));
+    FStackPanel.Parent := ParentObject;
+  except
+    if FStackPanel <> nil then
+    begin
+      FStackPanel.Free;
+      FStackPanel := nil;
+    end;
+
+    FOwner.FWrapper := nil;
+    FreeAndNil(FOwner);
+    raise;
+  end;
+end;
+
+procedure TCWSStackPanel.DestroyStackPanel;
+begin
+  if FOwner <> nil then
+    FOwner.FWrapper := nil;
+
+  if FStackPanel <> nil then
+  begin
+    FStackPanel.Free;
+    FStackPanel := nil;
+  end;
+
+  FreeAndNil(FOwner);
+end;
+
+destructor TCWSStackPanel.Destroy;
+begin
+  DestroyStackPanel;
+  inherited;
+end;
+
+function TCWSStackPanel.GetHandle: TFmxObject;
+begin
+  Result := RequireStackPanel;
+end;
+
+procedure TCWSStackPanel.SetPosition(X, Y: Single);
+begin
+  RequireStackPanel.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSStackPanel.SetBounds(X, Y, AWidth, AHeight: Single);
+begin
+  RequireStackPanel.SetBounds(X, Y, AWidth, AHeight);
+end;
+
+procedure TCWSStackPanel.SetOrientation(AValue: Integer);
+var
+  P: TCWSFMXStackPanel;
+begin
+  if (AValue < Ord(Low(TCWSFMXOrientation))) or
+    (AValue > Ord(High(TCWSFMXOrientation))) then
+    raise Exception.Create('Invalid stack panel orientation.');
+
+  P := RequireStackPanel;
+  P.Orientation := TCWSFMXOrientation(AValue);
+end;
+
+procedure TCWSStackPanel.SetSpacing(AValue: Single);
+begin
+  RequireStackPanel.Spacing := AValue;
+end;
+
+procedure TCWSStackPanel.SetAutoSize(AValue: Boolean);
+begin
+  RequireStackPanel.AutoSize := AValue;
+end;
+
+procedure TCWSStackPanel.SetPadding(ALeft, ATop, ARight, ABottom: Single);
+begin
+  RequireStackPanel.Padding.Rect := TRectF.Create(ALeft, ATop, ARight, ABottom);
+end;
+
+procedure TCWSStackPanel.SetEnabled(AValue: Boolean);
+begin
+  RequireStackPanel.Enabled := AValue;
+end;
+
+procedure TCWSStackPanel.SetVisible(AValue: Boolean);
+begin
+  RequireStackPanel.Visible := AValue;
+end;
+
+function InitCWSStackPanel: ICWSStackPanel;
+begin
+  Result := TCWSStackPanel.Create;
+end;
+
+exports
+  InitCWSStackPanel;
+
+end.
