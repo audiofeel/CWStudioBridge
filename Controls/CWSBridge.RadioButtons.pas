@@ -1,0 +1,241 @@
+unit CWSBridge.RadioButtons;
+
+interface
+
+uses
+  System.Classes,
+  CWSFMX.WinUI.RadioButton;
+
+type
+  ICWSRadioButtons = interface(IUnknown)
+    ['{73F9C2A1-5E64-4D8B-9B21-C76A0F3E8D52}']
+    procedure CreateRadioButtons(AParent: NativeInt); stdcall;
+    procedure DestroyRadioButtons; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetHeader(const AValue: WideString); stdcall;
+    procedure AddItem(const AValue: WideString); stdcall;
+    procedure SetItemIndex(AValue: Integer); stdcall;
+    function GetItemIndex: Integer; stdcall;
+    procedure SetMaxColumns(AValue: Integer); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetOnChange(ACallback: NativeInt); stdcall;
+  end;
+
+  TCWSRadioButtons = class;
+
+  TCWSRadioButtonsOwner = class(TComponent)
+  private
+    FWrapper: TCWSRadioButtons;
+  public
+    destructor Destroy; override;
+  end;
+
+  TCWSRadioButtonsChangeCallback = procedure; stdcall;
+
+  TCWSRadioButtons = class(TInterfacedObject, ICWSRadioButtons)
+  private
+    FRadioButtons: TCWSFMXRadioButtons;
+    FOwner: TCWSRadioButtonsOwner;
+    FOnChangeCallback: NativeInt;
+
+    function RequireRadioButtons: TCWSFMXRadioButtons;
+    procedure ApplyOnChange;
+    procedure RadioButtonsChange(Sender: TObject);
+  public
+    destructor Destroy; override;
+
+    procedure CreateRadioButtons(AParent: NativeInt); stdcall;
+    procedure DestroyRadioButtons; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetHeader(const AValue: WideString); stdcall;
+    procedure AddItem(const AValue: WideString); stdcall;
+    procedure SetItemIndex(AValue: Integer); stdcall;
+    function GetItemIndex: Integer; stdcall;
+    procedure SetMaxColumns(AValue: Integer); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetOnChange(ACallback: NativeInt); stdcall;
+  end;
+
+function InitCWSRadioButtons: ICWSRadioButtons; stdcall;
+
+implementation
+
+uses
+  System.Types, System.SysUtils,
+  FMX.Types;
+
+destructor TCWSRadioButtonsOwner.Destroy;
+begin
+  if FWrapper <> nil then
+  begin
+    FWrapper.FRadioButtons := nil;
+    FWrapper.FOwner := nil;
+    FWrapper.FOnChangeCallback := 0;
+  end;
+
+  inherited;
+end;
+
+function TCWSRadioButtons.RequireRadioButtons: TCWSFMXRadioButtons;
+begin
+  if FRadioButtons = nil then
+    raise Exception.Create('CWStudio radio buttons have not been created.');
+
+  Result := FRadioButtons;
+end;
+
+procedure TCWSRadioButtons.ApplyOnChange;
+begin
+  if FRadioButtons = nil then
+    Exit;
+
+  if FOnChangeCallback = 0 then
+    FRadioButtons.OnChange := nil
+  else
+    FRadioButtons.OnChange := RadioButtonsChange;
+end;
+
+procedure TCWSRadioButtons.RadioButtonsChange(Sender: TObject);
+var
+  Callback: TCWSRadioButtonsChangeCallback;
+begin
+  if FOnChangeCallback = 0 then
+    Exit;
+
+  Callback := TCWSRadioButtonsChangeCallback(Pointer(FOnChangeCallback));
+  Callback;
+end;
+
+procedure TCWSRadioButtons.CreateRadioButtons(AParent: NativeInt);
+var
+  ParentObject: TFmxObject;
+begin
+  if FRadioButtons <> nil then
+    raise Exception.Create('CWStudio radio buttons have already been created.');
+
+  if AParent = 0 then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  ParentObject := TFmxObject(Pointer(AParent));
+  if ParentObject = nil then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  FOwner := TCWSRadioButtonsOwner.Create(TComponent(ParentObject));
+  FOwner.FWrapper := Self;
+
+  try
+    FRadioButtons := TCWSFMXRadioButtons.Create(TComponent(ParentObject));
+    FRadioButtons.Parent := ParentObject;
+    ApplyOnChange;
+  except
+    if FRadioButtons <> nil then
+    begin
+      FRadioButtons.OnChange := nil;
+      FRadioButtons.Free;
+      FRadioButtons := nil;
+    end;
+
+    FOwner.FWrapper := nil;
+    FreeAndNil(FOwner);
+    raise;
+  end;
+end;
+
+procedure TCWSRadioButtons.DestroyRadioButtons;
+begin
+  if FOwner <> nil then
+    FOwner.FWrapper := nil;
+
+  if FRadioButtons <> nil then
+  begin
+    FRadioButtons.OnChange := nil;
+    FRadioButtons.Free;
+    FRadioButtons := nil;
+  end;
+
+  FreeAndNil(FOwner);
+  FOnChangeCallback := 0;
+end;
+
+destructor TCWSRadioButtons.Destroy;
+begin
+  DestroyRadioButtons;
+  inherited;
+end;
+
+procedure TCWSRadioButtons.SetPosition(X, Y: Single);
+begin
+  RequireRadioButtons.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSRadioButtons.SetBounds(X, Y, AWidth, AHeight: Single);
+var
+  B: TCWSFMXRadioButtons;
+begin
+  B := RequireRadioButtons;
+  B.Position.Point := TPointF.Create(X, Y);
+  B.Width := AWidth;
+  B.Height := AHeight;
+end;
+
+procedure TCWSRadioButtons.SetAutoSize(AValue: Boolean);
+begin
+  RequireRadioButtons.AutoSize := AValue;
+end;
+
+procedure TCWSRadioButtons.SetHeader(const AValue: WideString);
+begin
+  RequireRadioButtons.Header := AValue;
+end;
+
+procedure TCWSRadioButtons.AddItem(const AValue: WideString);
+begin
+  RequireRadioButtons.Items.Add(AValue);
+end;
+
+procedure TCWSRadioButtons.SetItemIndex(AValue: Integer);
+begin
+  RequireRadioButtons.ItemIndex := AValue;
+end;
+
+function TCWSRadioButtons.GetItemIndex: Integer;
+begin
+  Result := RequireRadioButtons.ItemIndex;
+end;
+
+procedure TCWSRadioButtons.SetMaxColumns(AValue: Integer);
+begin
+  RequireRadioButtons.MaxColumns := AValue;
+end;
+
+procedure TCWSRadioButtons.SetEnabled(AValue: Boolean);
+begin
+  RequireRadioButtons.Enabled := AValue;
+end;
+
+procedure TCWSRadioButtons.SetVisible(AValue: Boolean);
+begin
+  RequireRadioButtons.Visible := AValue;
+end;
+
+procedure TCWSRadioButtons.SetOnChange(ACallback: NativeInt);
+begin
+  FOnChangeCallback := ACallback;
+  ApplyOnChange;
+end;
+
+function InitCWSRadioButtons: ICWSRadioButtons;
+begin
+  Result := TCWSRadioButtons.Create;
+end;
+
+exports
+  InitCWSRadioButtons;
+
+end.
