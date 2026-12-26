@@ -1,0 +1,298 @@
+unit CWSBridge.ToggleSplitButton;
+
+interface
+
+uses
+  System.Classes,
+  FMX.Menus,
+  CWSFMX.WinUI.SplitButton;
+
+type
+  ICWSToggleSplitButton = interface(IUnknown)
+    ['{B7D52B3E-2A6C-4D91-8F37-6A2E4C0B9D15}']
+    procedure CreateToggleSplitButton(AParent: NativeInt); stdcall;
+    procedure DestroyToggleSplitButton; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetText(const AValue: WideString); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetChecked(AValue: Boolean); stdcall;
+    function GetChecked: Boolean; stdcall;
+    procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure AddMenuItem(const AText: WideString;
+      ACallback: NativeInt); stdcall;
+    procedure AddMenuSeparator; stdcall;
+  end;
+
+  TCWSToggleSplitButton = class;
+
+  TCWSToggleSplitButtonOwner = class(TComponent)
+  private
+    FWrapper: TCWSToggleSplitButton;
+  public
+    destructor Destroy; override;
+  end;
+
+  TCWSToggleSplitButtonCallback = procedure; stdcall;
+
+  TCWSToggleSplitButton = class(TInterfacedObject, ICWSToggleSplitButton)
+  private
+    FButton: TCWSFMXToggleSplitButton;
+    FMenu: TPopupMenu;
+    FOwner: TCWSToggleSplitButtonOwner;
+    FOnClickCallback: NativeInt;
+
+    function RequireButton: TCWSFMXToggleSplitButton;
+    function RequireMenu: TPopupMenu;
+    procedure ApplyOnClick;
+    procedure ButtonClick(Sender: TObject);
+    procedure MenuItemClick(Sender: TObject);
+  public
+    destructor Destroy; override;
+
+    procedure CreateToggleSplitButton(AParent: NativeInt); stdcall;
+    procedure DestroyToggleSplitButton; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetText(const AValue: WideString); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetChecked(AValue: Boolean); stdcall;
+    function GetChecked: Boolean; stdcall;
+    procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure AddMenuItem(const AText: WideString;
+      ACallback: NativeInt); stdcall;
+    procedure AddMenuSeparator; stdcall;
+  end;
+
+function InitCWSToggleSplitButton: ICWSToggleSplitButton; stdcall;
+
+implementation
+
+uses
+  System.Types, System.SysUtils,
+  FMX.Types;
+
+destructor TCWSToggleSplitButtonOwner.Destroy;
+begin
+  if FWrapper <> nil then
+  begin
+    FWrapper.FButton := nil;
+    FWrapper.FMenu := nil;
+    FWrapper.FOwner := nil;
+    FWrapper.FOnClickCallback := 0;
+  end;
+
+  inherited;
+end;
+
+function TCWSToggleSplitButton.RequireButton: TCWSFMXToggleSplitButton;
+begin
+  if FButton = nil then
+    raise Exception.Create
+      ('CWStudio toggle split button has not been created.');
+
+  Result := FButton;
+end;
+
+function TCWSToggleSplitButton.RequireMenu: TPopupMenu;
+begin
+  if FMenu = nil then
+    raise Exception.Create
+      ('CWStudio toggle split button menu has not been created.');
+
+  Result := FMenu;
+end;
+
+procedure TCWSToggleSplitButton.ApplyOnClick;
+begin
+  if FButton = nil then
+    Exit;
+
+  if FOnClickCallback = 0 then
+    FButton.OnClick := nil
+  else
+    FButton.OnClick := ButtonClick;
+end;
+
+procedure TCWSToggleSplitButton.ButtonClick(Sender: TObject);
+var
+  Callback: TCWSToggleSplitButtonCallback;
+begin
+  if FOnClickCallback = 0 then
+    Exit;
+
+  Callback := TCWSToggleSplitButtonCallback(Pointer(FOnClickCallback));
+  Callback;
+end;
+
+procedure TCWSToggleSplitButton.MenuItemClick(Sender: TObject);
+var
+  Callback: TCWSToggleSplitButtonCallback;
+  CallbackAddress: NativeInt;
+begin
+  if not(Sender is TMenuItem) then
+    Exit;
+
+  CallbackAddress := TMenuItem(Sender).Tag;
+  if CallbackAddress = 0 then
+    Exit;
+
+  Callback := TCWSToggleSplitButtonCallback(Pointer(CallbackAddress));
+  Callback;
+end;
+
+procedure TCWSToggleSplitButton.CreateToggleSplitButton(AParent: NativeInt);
+var
+  ParentObject: TFmxObject;
+begin
+  if FButton <> nil then
+    raise Exception.Create
+      ('CWStudio toggle split button has already been created.');
+
+  if AParent = 0 then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  ParentObject := TFmxObject(Pointer(AParent));
+  if ParentObject = nil then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  FOwner := TCWSToggleSplitButtonOwner.Create(TComponent(ParentObject));
+  FOwner.FWrapper := Self;
+
+  try
+    FMenu := TPopupMenu.Create(TComponent(ParentObject));
+    FButton := TCWSFMXToggleSplitButton.Create(TComponent(ParentObject));
+    FButton.Parent := ParentObject;
+    FButton.DropDownMenu := FMenu;
+    ApplyOnClick;
+  except
+    if FButton <> nil then
+    begin
+      FButton.OnClick := nil;
+      FButton.DropDownMenu := nil;
+      FButton.Free;
+      FButton := nil;
+    end;
+
+    if FMenu <> nil then
+    begin
+      FMenu.Free;
+      FMenu := nil;
+    end;
+
+    FOwner.FWrapper := nil;
+    FreeAndNil(FOwner);
+    raise;
+  end;
+end;
+
+procedure TCWSToggleSplitButton.DestroyToggleSplitButton;
+begin
+  if FOwner <> nil then
+    FOwner.FWrapper := nil;
+
+  if FButton <> nil then
+  begin
+    FButton.OnClick := nil;
+    FButton.DropDownMenu := nil;
+    FButton.Free;
+    FButton := nil;
+  end;
+
+  FreeAndNil(FMenu);
+  FreeAndNil(FOwner);
+  FOnClickCallback := 0;
+end;
+
+destructor TCWSToggleSplitButton.Destroy;
+begin
+  DestroyToggleSplitButton;
+  inherited;
+end;
+
+procedure TCWSToggleSplitButton.SetPosition(X, Y: Single);
+begin
+  RequireButton.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSToggleSplitButton.SetBounds(X, Y, AWidth, AHeight: Single);
+var
+  B: TCWSFMXToggleSplitButton;
+begin
+  B := RequireButton;
+  B.Position.Point := TPointF.Create(X, Y);
+  B.Width := AWidth;
+  B.Height := AHeight;
+end;
+
+procedure TCWSToggleSplitButton.SetAutoSize(AValue: Boolean);
+begin
+  RequireButton.AutoSize := AValue;
+end;
+
+procedure TCWSToggleSplitButton.SetText(const AValue: WideString);
+begin
+  RequireButton.Text := AValue;
+end;
+
+procedure TCWSToggleSplitButton.SetEnabled(AValue: Boolean);
+begin
+  RequireButton.Enabled := AValue;
+end;
+
+procedure TCWSToggleSplitButton.SetVisible(AValue: Boolean);
+begin
+  RequireButton.Visible := AValue;
+end;
+
+procedure TCWSToggleSplitButton.SetChecked(AValue: Boolean);
+begin
+  RequireButton.Checked := AValue;
+end;
+
+function TCWSToggleSplitButton.GetChecked: Boolean;
+begin
+  Result := RequireButton.Checked;
+end;
+
+procedure TCWSToggleSplitButton.SetOnClick(ACallback: NativeInt);
+begin
+  FOnClickCallback := ACallback;
+  ApplyOnClick;
+end;
+
+procedure TCWSToggleSplitButton.AddMenuItem(const AText: WideString;
+  ACallback: NativeInt);
+var
+  Item: TMenuItem;
+begin
+  Item := TMenuItem.Create(RequireMenu);
+  Item.Text := AText;
+  Item.Tag := ACallback;
+  if ACallback <> 0 then
+    Item.OnClick := MenuItemClick;
+  RequireMenu.AddObject(Item);
+end;
+
+procedure TCWSToggleSplitButton.AddMenuSeparator;
+var
+  Item: TMenuItem;
+begin
+  Item := TMenuItem.Create(RequireMenu);
+  Item.Text := '-';
+  RequireMenu.AddObject(Item);
+end;
+
+function InitCWSToggleSplitButton: ICWSToggleSplitButton;
+begin
+  Result := TCWSToggleSplitButton.Create;
+end;
+
+exports
+  InitCWSToggleSplitButton;
+
+end.

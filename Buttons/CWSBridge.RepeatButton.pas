@@ -1,0 +1,241 @@
+unit CWSBridge.RepeatButton;
+
+interface
+
+uses
+  System.Classes,
+  CWSFMX.WinUI.RepeatButton;
+
+type
+  ICWSRepeatButton = interface(IUnknown)
+    ['{F85F4A73-7DA9-49D8-9D7C-4D0AE9D8392B}']
+    procedure CreateRepeatButton(AParent: NativeInt); stdcall;
+    procedure DestroyRepeatButton; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetText(const AValue: WideString); stdcall;
+    procedure SetButtonStyle(AValue: Integer); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetDelay(AValue: Integer); stdcall;
+    procedure SetInterval(AValue: Integer); stdcall;
+    procedure SetOnClick(ACallback: NativeInt); stdcall;
+  end;
+
+  TCWSRepeatButton = class;
+
+  TCWSRepeatButtonOwner = class(TComponent)
+  private
+    FWrapper: TCWSRepeatButton;
+  public
+    destructor Destroy; override;
+  end;
+
+  TCWSRepeatButtonClickCallback = procedure; stdcall;
+
+  TCWSRepeatButton = class(TInterfacedObject, ICWSRepeatButton)
+  private
+    FButton: TCWSFMXRepeatButton;
+    FOwner: TCWSRepeatButtonOwner;
+    FOnClickCallback: NativeInt;
+
+    function RequireButton: TCWSFMXRepeatButton;
+    procedure ApplyOnClick;
+    procedure ButtonClick(Sender: TObject);
+  public
+    destructor Destroy; override;
+
+    procedure CreateRepeatButton(AParent: NativeInt); stdcall;
+    procedure DestroyRepeatButton; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetText(const AValue: WideString); stdcall;
+    procedure SetButtonStyle(AValue: Integer); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetDelay(AValue: Integer); stdcall;
+    procedure SetInterval(AValue: Integer); stdcall;
+    procedure SetOnClick(ACallback: NativeInt); stdcall;
+  end;
+
+function InitCWSRepeatButton: ICWSRepeatButton; stdcall;
+
+implementation
+
+uses
+  System.Types, System.SysUtils,
+  FMX.Types,
+  CWSFMX.WinUI.Button;
+
+destructor TCWSRepeatButtonOwner.Destroy;
+begin
+  if FWrapper <> nil then
+  begin
+    FWrapper.FButton := nil;
+    FWrapper.FOwner := nil;
+  end;
+
+  inherited;
+end;
+
+function TCWSRepeatButton.RequireButton: TCWSFMXRepeatButton;
+begin
+  if FButton = nil then
+    raise Exception.Create('CWStudio repeat button has not been created.');
+
+  Result := FButton;
+end;
+
+procedure TCWSRepeatButton.ApplyOnClick;
+begin
+  if FButton = nil then
+    Exit;
+
+  if FOnClickCallback = 0 then
+    FButton.OnClick := nil
+  else
+    FButton.OnClick := ButtonClick;
+end;
+
+procedure TCWSRepeatButton.ButtonClick(Sender: TObject);
+var
+  Callback: TCWSRepeatButtonClickCallback;
+begin
+  if FOnClickCallback = 0 then
+    Exit;
+
+  Callback := TCWSRepeatButtonClickCallback(Pointer(FOnClickCallback));
+  Callback;
+end;
+
+procedure TCWSRepeatButton.CreateRepeatButton(AParent: NativeInt);
+var
+  ParentObject: TFmxObject;
+begin
+  if FButton <> nil then
+    raise Exception.Create('CWStudio repeat button has already been created.');
+
+  if AParent = 0 then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  ParentObject := TFmxObject(Pointer(AParent));
+  if ParentObject = nil then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  FOwner := TCWSRepeatButtonOwner.Create(TComponent(ParentObject));
+  FOwner.FWrapper := Self;
+
+  try
+    FButton := TCWSFMXRepeatButton.Create(TComponent(ParentObject));
+    FButton.Parent := ParentObject;
+    ApplyOnClick;
+  except
+    if FButton <> nil then
+    begin
+      FButton.Free;
+      FButton := nil;
+    end;
+
+    FOwner.FWrapper := nil;
+    FreeAndNil(FOwner);
+    raise;
+  end;
+end;
+
+procedure TCWSRepeatButton.DestroyRepeatButton;
+begin
+  if FOwner <> nil then
+    FOwner.FWrapper := nil;
+
+  if FButton <> nil then
+  begin
+    FButton.OnClick := nil;
+    FButton.Free;
+    FButton := nil;
+  end;
+
+  FreeAndNil(FOwner);
+end;
+
+destructor TCWSRepeatButton.Destroy;
+begin
+  DestroyRepeatButton;
+  inherited;
+end;
+
+procedure TCWSRepeatButton.SetPosition(X, Y: Single);
+begin
+  RequireButton.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSRepeatButton.SetBounds(X, Y, AWidth, AHeight: Single);
+var
+  B: TCWSFMXRepeatButton;
+begin
+  B := RequireButton;
+  B.Position.Point := TPointF.Create(X, Y);
+  B.Width := AWidth;
+  B.Height := AHeight;
+end;
+
+procedure TCWSRepeatButton.SetAutoSize(AValue: Boolean);
+begin
+  RequireButton.AutoSize := AValue;
+end;
+
+procedure TCWSRepeatButton.SetText(const AValue: WideString);
+begin
+  RequireButton.Text := AValue;
+end;
+
+procedure TCWSRepeatButton.SetButtonStyle(AValue: Integer);
+begin
+  case AValue of
+    0:
+      RequireButton.ButtonStyle := cbsStandard;
+    1:
+      RequireButton.ButtonStyle := cbsAccent;
+    2:
+      RequireButton.ButtonStyle := cbsSubtle;
+  else
+    raise Exception.Create('Invalid CWStudio button style.');
+  end;
+end;
+
+procedure TCWSRepeatButton.SetEnabled(AValue: Boolean);
+begin
+  RequireButton.Enabled := AValue;
+end;
+
+procedure TCWSRepeatButton.SetVisible(AValue: Boolean);
+begin
+  RequireButton.Visible := AValue;
+end;
+
+procedure TCWSRepeatButton.SetDelay(AValue: Integer);
+begin
+  RequireButton.Delay := AValue;
+end;
+
+procedure TCWSRepeatButton.SetInterval(AValue: Integer);
+begin
+  RequireButton.Interval := AValue;
+end;
+
+procedure TCWSRepeatButton.SetOnClick(ACallback: NativeInt);
+begin
+  FOnClickCallback := ACallback;
+  ApplyOnClick;
+end;
+
+function InitCWSRepeatButton: ICWSRepeatButton;
+begin
+  Result := TCWSRepeatButton.Create;
+end;
+
+exports
+  InitCWSRepeatButton;
+
+end.

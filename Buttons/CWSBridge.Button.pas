@@ -1,0 +1,270 @@
+unit CWSBridge.Button;
+
+interface
+
+uses
+  System.Classes,
+  CWSFMX.WinUI.Button, CWSFMX.WinUI.Icon;
+
+type
+  ICWSButton = interface(IUnknown)
+    ['{A54ED94C-7F2B-4A66-9B9B-847E0E2A3D75}']
+    procedure CreateButton(AParent: NativeInt); stdcall;
+    procedure DestroyButton; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetText(const AValue: WideString); stdcall;
+    procedure SetButtonStyle(AValue: Integer); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetDefault(AValue: Boolean); stdcall;
+    procedure SetCancel(AValue: Boolean); stdcall;
+    procedure SetOnClick(ACallback: NativeInt); stdcall;
+  end;
+
+  ICWSButtonIconAccess = interface(IUnknown)
+    ['{85C4D671-29B3-4F08-A6E2-3D9C7B51F420}']
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
+  end;
+
+  TCWSButton = class;
+
+  TCWSButtonOwner = class(TComponent)
+  private
+    FWrapper: TCWSButton;
+  public
+    destructor Destroy; override;
+  end;
+
+  TCWSButtonClickCallback = procedure; stdcall;
+
+  TCWSButton = class(TInterfacedObject, ICWSButton, ICWSButtonIconAccess)
+  private
+    FButton: TCWSFMXButton;
+    FOwner: TCWSButtonOwner;
+    FOnClickCallback: NativeInt;
+
+    function RequireButton: TCWSFMXButton;
+    procedure ApplyOnClick;
+    procedure ButtonClick(Sender: TObject);
+  public
+    destructor Destroy; override;
+
+    procedure CreateButton(AParent: NativeInt); stdcall;
+    procedure DestroyButton; stdcall;
+    procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetText(const AValue: WideString); stdcall;
+    procedure SetButtonStyle(AValue: Integer); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetDefault(AValue: Boolean); stdcall;
+    procedure SetCancel(AValue: Boolean); stdcall;
+    procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
+  end;
+
+procedure AssignIconToButton(const AButton: ICWSButton; AIcon: TCWSFMXIcon);
+
+function InitCWSButton: ICWSButton; stdcall;
+
+implementation
+
+uses
+  System.Types, System.SysUtils,
+  FMX.Types;
+
+destructor TCWSButtonOwner.Destroy;
+begin
+  if FWrapper <> nil then
+  begin
+    FWrapper.FButton := nil;
+    FWrapper.FOwner := nil;
+  end;
+
+  inherited;
+end;
+
+function TCWSButton.RequireButton: TCWSFMXButton;
+begin
+  if FButton = nil then
+    raise Exception.Create('CWStudio button has not been created.');
+
+  Result := FButton;
+end;
+
+procedure TCWSButton.ApplyOnClick;
+begin
+  if FButton = nil then
+    Exit;
+
+  if FOnClickCallback = 0 then
+    FButton.OnClick := nil
+  else
+    FButton.OnClick := ButtonClick;
+end;
+
+procedure TCWSButton.ButtonClick(Sender: TObject);
+var
+  Callback: TCWSButtonClickCallback;
+begin
+  if FOnClickCallback = 0 then
+    Exit;
+
+  Callback := TCWSButtonClickCallback(Pointer(FOnClickCallback));
+  Callback;
+end;
+
+procedure TCWSButton.CreateButton(AParent: NativeInt);
+var
+  ParentObject: TFmxObject;
+begin
+  if FButton <> nil then
+    raise Exception.Create('CWStudio button has already been created.');
+
+  if AParent = 0 then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  ParentObject := TFmxObject(Pointer(AParent));
+  if ParentObject = nil then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  FOwner := TCWSButtonOwner.Create(TComponent(ParentObject));
+  FOwner.FWrapper := Self;
+
+  try
+    FButton := TCWSFMXButton.Create(TComponent(ParentObject));
+    FButton.Parent := ParentObject;
+    ApplyOnClick;
+  except
+    if FButton <> nil then
+    begin
+      FButton.Free;
+      FButton := nil;
+    end;
+
+    FOwner.FWrapper := nil;
+    FreeAndNil(FOwner);
+    raise;
+  end;
+end;
+
+procedure TCWSButton.DestroyButton;
+begin
+  if FOwner <> nil then
+    FOwner.FWrapper := nil;
+
+  if FButton <> nil then
+  begin
+    FButton.OnClick := nil;
+    FButton.Free;
+    FButton := nil;
+  end;
+
+  FreeAndNil(FOwner);
+end;
+
+destructor TCWSButton.Destroy;
+begin
+  DestroyButton;
+  inherited;
+end;
+
+procedure TCWSButton.SetPosition(X, Y: Single);
+begin
+  RequireButton.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSButton.SetBounds(X, Y, AWidth, AHeight: Single);
+var
+  B: TCWSFMXButton;
+begin
+  B := RequireButton;
+  B.Position.Point := TPointF.Create(X, Y);
+  B.Width := AWidth;
+  B.Height := AHeight;
+end;
+
+procedure TCWSButton.SetAutoSize(AValue: Boolean);
+begin
+  RequireButton.AutoSize := AValue;
+end;
+
+procedure TCWSButton.SetText(const AValue: WideString);
+begin
+  RequireButton.Text := AValue;
+end;
+
+procedure TCWSButton.SetButtonStyle(AValue: Integer);
+begin
+  case AValue of
+    0:
+      RequireButton.ButtonStyle := cbsStandard;
+    1:
+      RequireButton.ButtonStyle := cbsAccent;
+    2:
+      RequireButton.ButtonStyle := cbsSubtle;
+  else
+    raise Exception.Create('Invalid CWStudio button style.');
+  end;
+end;
+
+procedure TCWSButton.SetEnabled(AValue: Boolean);
+begin
+  RequireButton.Enabled := AValue;
+end;
+
+procedure TCWSButton.SetVisible(AValue: Boolean);
+begin
+  RequireButton.Visible := AValue;
+end;
+
+procedure TCWSButton.SetDefault(AValue: Boolean);
+begin
+  RequireButton.Default := AValue;
+end;
+
+procedure TCWSButton.SetCancel(AValue: Boolean);
+begin
+  RequireButton.Cancel := AValue;
+end;
+
+procedure TCWSButton.SetOnClick(ACallback: NativeInt);
+begin
+  FOnClickCallback := ACallback;
+  ApplyOnClick;
+end;
+
+procedure TCWSButton.AssignIcon(AIcon: TCWSFMXIcon);
+begin
+  if AIcon = nil then
+    RequireButton.Icon.Clear
+  else
+    RequireButton.Icon.Assign(AIcon);
+end;
+
+procedure AssignIconToButton(const AButton: ICWSButton; AIcon: TCWSFMXIcon);
+var
+  ButtonAccess: ICWSButtonIconAccess;
+begin
+  if AButton = nil then
+    raise Exception.Create('A button is required to apply the icon.');
+
+  if not Supports(AButton, ICWSButtonIconAccess, ButtonAccess) then
+    raise Exception.Create
+      ('The target does not support CWStudio button icons.');
+
+  ButtonAccess.AssignIcon(AIcon);
+end;
+
+function InitCWSButton: ICWSButton;
+begin
+  Result := TCWSButton.Create;
+end;
+
+exports
+  InitCWSButton;
+
+end.
