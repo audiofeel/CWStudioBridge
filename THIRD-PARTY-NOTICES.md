@@ -25,19 +25,6 @@ The complete upstream license text is reproduced in the root [LICENSE](LICENSE),
 
 The file retains its Embarcadero copyright and proprietary-rights notice. It is not covered by the CWStudioBridge MIT license or by the CWStudio component license. Its use and redistribution remain subject to the applicable RAD Studio license and Embarcadero distribution requirements. Preserve the original notice in the source file.
 
-## External build packages
-
-### Skia4Delphi
-
-- Upstream: https://github.com/skia4delphi/skia4delphi
-- Role: External package referenced by the RAD Studio project configuration.
-- The complete Skia4Delphi library is not included in this repository. Its own source code and license remain subject to the upstream terms.
-
-### RadiantShapes FMX
-
-- Role: External FMX package referenced by the RAD Studio project configuration.
-- The RadiantShapes implementation is not included in this repository. The package is subject to its own vendor terms.
-
 ## CWStudioBridge-specific code
 
 The DLL interface wrappers, Pascal Script declarations, Inno Setup examples, and project documentation authored by audiofeel are covered by the MIT license in the root [LICENSE](LICENSE), only to the extent that these files contain original audiofeel-authored material and do not include code covered by third-party terms.
