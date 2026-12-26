@@ -1,0 +1,424 @@
+unit CWSBridge.ListView;
+
+interface
+
+uses
+  System.Classes,
+  FMX.Types,
+  CWSFMX.WinUI.ListView;
+
+type
+  ICWSListView = interface(IUnknown)
+    ['{E61B8A43-9D52-4F07-A3C6-81D5E7204B96}']
+    procedure CreateListView(AParent: NativeInt); stdcall;
+    procedure DestroyListView; stdcall;
+    function GetHandle: TFmxObject; stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    function AddItem(const AText, ADetail: WideString): Integer; stdcall;
+    procedure ClearItems; stdcall;
+    function GetCount: Integer; stdcall;
+    function GetItemText(AIndex: Integer): WideString; stdcall;
+    function GetItemDetail(AIndex: Integer): WideString; stdcall;
+    procedure SetItemText(AIndex: Integer; const AText: WideString); stdcall;
+    procedure SetItemDetail(AIndex: Integer;
+      const ADetail: WideString); stdcall;
+    procedure SetItemEnabled(AIndex: Integer; AValue: Boolean); stdcall;
+    procedure SetItemSelected(AIndex: Integer; AValue: Boolean); stdcall;
+    function GetItemSelected(AIndex: Integer): Boolean; stdcall;
+    procedure SetSelectionMode(AValue: Integer); stdcall;
+    procedure SetSelectedIndex(AIndex: Integer); stdcall;
+    function GetSelectedIndex: Integer; stdcall;
+    function GetCurrentIndex: Integer; stdcall;
+    function GetSelectedCount: Integer; stdcall;
+    procedure SelectAll; stdcall;
+    procedure ClearSelection; stdcall;
+    procedure ScrollIntoView(AIndex: Integer); stdcall;
+    procedure SetItemPreset(AValue: Integer); stdcall;
+    procedure SetItemHeight(AValue: Integer); stdcall;
+    procedure SetEmptyText(const AValue: WideString); stdcall;
+    procedure SetSmoothScrolling(AValue: Boolean); stdcall;
+    procedure SetOnItemClick(ACallback: NativeInt); stdcall;
+    procedure SetOnSelectionChanged(ACallback: NativeInt); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+  end;
+
+  TCWSListView = class;
+
+  TCWSListViewOwner = class(TComponent)
+  private
+    FWrapper: TCWSListView;
+  public
+    destructor Destroy; override;
+  end;
+
+  TCWSListViewCallback = procedure; stdcall;
+
+  TCWSListView = class(TInterfacedObject, ICWSListView)
+  private
+    FListView: TCWSFMXListView;
+    FOwner: TCWSListViewOwner;
+    FOnItemClickCallback: NativeInt;
+    FOnSelectionChangedCallback: NativeInt;
+
+    function RequireListView: TCWSFMXListView;
+    function RequireItem(AIndex: Integer): TCWSFMXListItem;
+    procedure ApplyCallbacks;
+    procedure ListItemClick(Sender: TObject; const AIndex: Integer);
+    procedure SelectionChanged(Sender: TObject);
+  public
+    destructor Destroy; override;
+
+    procedure CreateListView(AParent: NativeInt); stdcall;
+    procedure DestroyListView; stdcall;
+    function GetHandle: TFmxObject; stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    function AddItem(const AText, ADetail: WideString): Integer; stdcall;
+    procedure ClearItems; stdcall;
+    function GetCount: Integer; stdcall;
+    function GetItemText(AIndex: Integer): WideString; stdcall;
+    function GetItemDetail(AIndex: Integer): WideString; stdcall;
+    procedure SetItemText(AIndex: Integer; const AText: WideString); stdcall;
+    procedure SetItemDetail(AIndex: Integer;
+      const ADetail: WideString); stdcall;
+    procedure SetItemEnabled(AIndex: Integer; AValue: Boolean); stdcall;
+    procedure SetItemSelected(AIndex: Integer; AValue: Boolean); stdcall;
+    function GetItemSelected(AIndex: Integer): Boolean; stdcall;
+    procedure SetSelectionMode(AValue: Integer); stdcall;
+    procedure SetSelectedIndex(AIndex: Integer); stdcall;
+    function GetSelectedIndex: Integer; stdcall;
+    function GetCurrentIndex: Integer; stdcall;
+    function GetSelectedCount: Integer; stdcall;
+    procedure SelectAll; stdcall;
+    procedure ClearSelection; stdcall;
+    procedure ScrollIntoView(AIndex: Integer); stdcall;
+    procedure SetItemPreset(AValue: Integer); stdcall;
+    procedure SetItemHeight(AValue: Integer); stdcall;
+    procedure SetEmptyText(const AValue: WideString); stdcall;
+    procedure SetSmoothScrolling(AValue: Boolean); stdcall;
+    procedure SetOnItemClick(ACallback: NativeInt); stdcall;
+    procedure SetOnSelectionChanged(ACallback: NativeInt); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
+  end;
+
+function InitCWSListView: ICWSListView; stdcall;
+
+implementation
+
+uses
+  System.Types, System.SysUtils,
+  FMX.Forms, FMX.Controls;
+
+destructor TCWSListViewOwner.Destroy;
+begin
+  if FWrapper <> nil then
+  begin
+    FWrapper.FListView := nil;
+    FWrapper.FOwner := nil;
+    FWrapper.FOnItemClickCallback := 0;
+    FWrapper.FOnSelectionChangedCallback := 0;
+  end;
+
+  inherited;
+end;
+
+function TCWSListView.RequireListView: TCWSFMXListView;
+begin
+  if FListView = nil then
+    raise Exception.Create('CWStudio list view has not been created.');
+
+  Result := FListView;
+end;
+
+function TCWSListView.RequireItem(AIndex: Integer): TCWSFMXListItem;
+var
+  List: TCWSFMXListView;
+begin
+  List := RequireListView;
+  if (AIndex < 0) or (AIndex >= List.Items.Count) then
+    raise Exception.Create('Invalid list view item index.');
+
+  Result := List.Items[AIndex];
+end;
+
+procedure TCWSListView.ApplyCallbacks;
+begin
+  if FListView = nil then
+    Exit;
+
+  if FOnItemClickCallback = 0 then
+    FListView.OnItemClick := nil
+  else
+    FListView.OnItemClick := ListItemClick;
+
+  if FOnSelectionChangedCallback = 0 then
+    FListView.OnSelectionChanged := nil
+  else
+    FListView.OnSelectionChanged := SelectionChanged;
+end;
+
+procedure TCWSListView.ListItemClick(Sender: TObject; const AIndex: Integer);
+var
+  Callback: TCWSListViewCallback;
+begin
+  if FOnItemClickCallback = 0 then
+    Exit;
+
+  Callback := TCWSListViewCallback(Pointer(FOnItemClickCallback));
+  Callback;
+end;
+
+procedure TCWSListView.SelectionChanged(Sender: TObject);
+var
+  Callback: TCWSListViewCallback;
+begin
+  if FOnSelectionChangedCallback = 0 then
+    Exit;
+
+  Callback := TCWSListViewCallback(Pointer(FOnSelectionChangedCallback));
+  Callback;
+end;
+
+procedure TCWSListView.CreateListView(AParent: NativeInt);
+var
+  ParentObject: TFmxObject;
+begin
+  if FListView <> nil then
+    raise Exception.Create('CWStudio list view has already been created.');
+
+  if AParent = 0 then
+    raise Exception.Create('Invalid FMX parent handle.');
+
+  ParentObject := TFmxObject(Pointer(AParent));
+  if (ParentObject = nil) or not((ParentObject is TControl) or
+    (ParentObject is TCommonCustomForm)) then
+    raise Exception.Create('List view parent must be an FMX control or form.');
+
+  FOwner := TCWSListViewOwner.Create(TComponent(ParentObject));
+  FOwner.FWrapper := Self;
+
+  try
+    FListView := TCWSFMXListView.Create(TComponent(ParentObject));
+    FListView.Parent := ParentObject;
+    ApplyCallbacks;
+  except
+    FreeAndNil(FListView);
+    FOwner.FWrapper := nil;
+    FreeAndNil(FOwner);
+    raise;
+  end;
+end;
+
+procedure TCWSListView.DestroyListView;
+begin
+  if FOwner <> nil then
+    FOwner.FWrapper := nil;
+
+  if FListView <> nil then
+  begin
+    FListView.OnItemClick := nil;
+    FListView.OnSelectionChanged := nil;
+    FOnItemClickCallback := 0;
+    FOnSelectionChangedCallback := 0;
+    FListView.Free;
+    FListView := nil;
+  end;
+
+  FreeAndNil(FOwner);
+end;
+
+destructor TCWSListView.Destroy;
+begin
+  DestroyListView;
+  inherited;
+end;
+
+function TCWSListView.GetHandle: TFmxObject;
+begin
+  Result := RequireListView;
+end;
+
+procedure TCWSListView.SetBounds(X, Y, AWidth, AHeight: Single);
+var
+  List: TCWSFMXListView;
+begin
+  List := RequireListView;
+  List.Position.Point := TPointF.Create(X, Y);
+  List.Width := AWidth;
+  List.Height := AHeight;
+end;
+
+function TCWSListView.AddItem(const AText, ADetail: WideString): Integer;
+var
+  List: TCWSFMXListView;
+begin
+  List := RequireListView;
+  Result := List.Items.Count;
+  List.Items.Add(AText, ADetail);
+end;
+
+procedure TCWSListView.ClearItems;
+var
+  List: TCWSFMXListView;
+begin
+  List := RequireListView;
+  List.ClearSelection;
+  List.Items.Clear;
+end;
+
+function TCWSListView.GetCount: Integer;
+begin
+  Result := RequireListView.Count;
+end;
+
+function TCWSListView.GetItemText(AIndex: Integer): WideString;
+begin
+  Result := RequireItem(AIndex).Text;
+end;
+
+function TCWSListView.GetItemDetail(AIndex: Integer): WideString;
+begin
+  Result := RequireItem(AIndex).Detail;
+end;
+
+procedure TCWSListView.SetItemText(AIndex: Integer; const AText: WideString);
+begin
+  RequireItem(AIndex).Text := AText;
+end;
+
+procedure TCWSListView.SetItemDetail(AIndex: Integer;
+  const ADetail: WideString);
+begin
+  RequireItem(AIndex).Detail := ADetail;
+end;
+
+procedure TCWSListView.SetItemEnabled(AIndex: Integer; AValue: Boolean);
+begin
+  RequireItem(AIndex).Enabled := AValue;
+end;
+
+procedure TCWSListView.SetItemSelected(AIndex: Integer; AValue: Boolean);
+begin
+  RequireListView.Selected[AIndex] := AValue;
+end;
+
+function TCWSListView.GetItemSelected(AIndex: Integer): Boolean;
+begin
+  Result := RequireListView.Selected[AIndex];
+end;
+
+procedure TCWSListView.SetSelectionMode(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXListSelectionMode))) or
+    (AValue > Ord(High(TCWSFMXListSelectionMode))) then
+    raise Exception.Create('Invalid list view selection mode.');
+
+  RequireListView.SelectionMode := TCWSFMXListSelectionMode(AValue);
+end;
+
+procedure TCWSListView.SetSelectedIndex(AIndex: Integer);
+var
+  List: TCWSFMXListView;
+begin
+  List := RequireListView;
+  if (AIndex < -1) or (AIndex >= List.Items.Count) then
+    raise Exception.Create('Invalid selected list view index.');
+
+  List.SelectedIndex := AIndex;
+end;
+
+function TCWSListView.GetSelectedIndex: Integer;
+begin
+  Result := RequireListView.SelectedIndex;
+end;
+
+function TCWSListView.GetCurrentIndex: Integer;
+begin
+  Result := RequireListView.CurrentIndex;
+end;
+
+function TCWSListView.GetSelectedCount: Integer;
+begin
+  Result := RequireListView.SelectedCount;
+end;
+
+procedure TCWSListView.SelectAll;
+begin
+  RequireListView.SelectAll;
+end;
+
+procedure TCWSListView.ClearSelection;
+begin
+  RequireListView.ClearSelection;
+end;
+
+procedure TCWSListView.ScrollIntoView(AIndex: Integer);
+var
+  List: TCWSFMXListView;
+begin
+  List := RequireListView;
+  if (AIndex < 0) or (AIndex >= List.Count) then
+    raise Exception.Create('Invalid list view item index.');
+
+  List.ScrollIntoView(AIndex);
+end;
+
+procedure TCWSListView.SetItemPreset(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXListPreset))) or
+    (AValue > Ord(High(TCWSFMXListPreset))) then
+    raise Exception.Create('Invalid list view item preset.');
+
+  RequireListView.ItemTemplate.Preset := TCWSFMXListPreset(AValue);
+end;
+
+procedure TCWSListView.SetItemHeight(AValue: Integer);
+begin
+  if AValue < 1 then
+    raise Exception.Create('List view item height must be positive.');
+
+  RequireListView.ItemTemplate.ItemHeight := AValue;
+end;
+
+procedure TCWSListView.SetEmptyText(const AValue: WideString);
+begin
+  RequireListView.EmptyText := AValue;
+end;
+
+procedure TCWSListView.SetSmoothScrolling(AValue: Boolean);
+begin
+  RequireListView.SmoothScrolling := AValue;
+end;
+
+procedure TCWSListView.SetOnItemClick(ACallback: NativeInt);
+begin
+  FOnItemClickCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSListView.SetOnSelectionChanged(ACallback: NativeInt);
+begin
+  FOnSelectionChangedCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSListView.SetEnabled(AValue: Boolean);
+begin
+  RequireListView.Enabled := AValue;
+end;
+
+procedure TCWSListView.SetVisible(AValue: Boolean);
+begin
+  RequireListView.Visible := AValue;
+end;
+
+function InitCWSListView: ICWSListView;
+begin
+  Result := TCWSListView.Create;
+end;
+
+exports
+  InitCWSListView;
+
+end.
