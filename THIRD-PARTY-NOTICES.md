@@ -23,7 +23,7 @@ The complete upstream license text is reproduced in the root [LICENSE](LICENSE),
 - **Copyright notice in source:** Copyright (c) 2011–2026 Embarcadero Technologies, Inc.
 - **Origin:** Embarcadero Delphi / FireMonkey source, modified for this project.
 
-The file retains its Embarcadero copyright and proprietary-rights notice. It is not covered by the CWStudioBridge MIT license or by the CWStudio component license. Its use and redistribution remain subject to the applicable RAD Studio license and Embarcadero distribution requirements. Preserve the original notice in the source file.
+This modified copy retains its Embarcadero copyright and “All rights reserved” notice. It is excluded from the CWStudioBridge MIT license and the CWStudio component license. Its use and redistribution must comply with the applicable RAD Studio license and Embarcadero distribution requirements. Preserve the original notice in the source file.
 
 ## CWStudioBridge-specific code
 
