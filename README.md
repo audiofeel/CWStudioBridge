@@ -56,7 +56,6 @@ Source: "Modules\\CWStudioBridge.dll"; Flags: dontcopy
 - **Inno Setup x64.** Проект предназначен для 64-разрядного процесса установщика и DLL Win64.
 - **Embarcadero RAD Studio 13.2 Florence / Delphi 13.2** — среда разработки проекта.
 - **FireMonkey (FMX)** — основа визуальных компонентов.
-- **RadiantShapes FMX и Skia4Delphi** — пакеты, указанные в настройках проекта RAD Studio. Их исходники и установочные файлы в репозитории не поставляются.
 
 ## Структура проекта
 
@@ -84,7 +83,7 @@ Source: "Modules\\CWStudioBridge.dll"; Flags: dontcopy
 
 Выходной каталог задаётся настройками проекта и включает платформу и конфигурацию: `Win64/Release/`.
 
-Для сборки на другой машине должны быть доступны FMX и внешние пакеты, указанные в `.dproj`.
+Для сборки на другой машине должна быть установлена RAD Studio 13.2 с поддержкой FireMonkey.
 
 ## Использование из Inno Setup
 
