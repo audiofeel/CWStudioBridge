@@ -9,23 +9,17 @@ documentation, to the extent that these files contain original code authored
 by audiofeel.
 
 It does not apply to the original CWStudio FMX Components Library source in
-`Source/`, the modified Embarcadero FireMonkey platform source in
-`Fixes/D13/FMX.Platform.Win.pas`, third-party code, third-party binaries or
-resources, or external products and packages. Files identified in
-`THIRD-PARTY-NOTICES.md`, or carrying their own copyright/license notices,
-remain subject to those separate terms. This file does not grant permission
-to redistribute or sublicense third-party code, binaries, resources, platform
-source, or external packages.
+`Source/`, code copied or derived from Embarcadero RAD Studio/FireMonkey
+source, third-party code, third-party binaries or resources, or external
+products and packages. Files identified in `THIRD-PARTY-NOTICES.md`, or
+carrying their own copyright/license notices, remain subject to those separate
+terms. This file does not grant permission to redistribute or sublicense
+third-party code, binaries, resources, platform source, or external packages.
 
 The CWStudio source files under `Source/` remain subject to the upstream
 MIT License with attribution requirement, Copyright (c) 2026 Czesław
 Włudarczyk, CWStudio. The complete upstream license text is reproduced below
 in a separate section; it is not part of the CWStudioBridge license.
-
-The modified Embarcadero file `Fixes/D13/FMX.Platform.Win.pas` retains its
-Embarcadero copyright and proprietary-rights notice and is excluded from this
-license. Its use and redistribution remain subject to the applicable
-Embarcadero terms.
 
 MIT License
 
