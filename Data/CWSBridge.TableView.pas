@@ -115,7 +115,7 @@ type
     procedure TableSelectionChanged(Sender: TObject);
     procedure TableSorted(Sender: TObject; const AColumn: TCWSFMXTableColumn;
       const ADirection: TCWSFMXTableSortDirection);
-    procedure GetCellText(Sender: TObject; const AColumn: TCWSFMXTableColumn;
+    procedure TableGetCellText(Sender: TObject; const AColumn: TCWSFMXTableColumn;
       const ARow: Integer; var AText: string; var ALoaded: Boolean);
     procedure RangeNeeded(Sender: TObject; const AFirst, ALast: Integer);
     procedure LoadMore(Sender: TObject);
@@ -257,7 +257,7 @@ begin
   if FOnGetCellTextCallback = 0 then
     FTable.OnGetCellText := nil
   else
-    FTable.OnGetCellText := GetCellText;
+    FTable.OnGetCellText := TableGetCellText;
 
   if FOnRangeNeededCallback = 0 then
     FTable.OnRangeNeeded := nil
@@ -294,7 +294,7 @@ begin
   Callback;
 end;
 
-procedure TCWSTableView.GetCellText(Sender: TObject;
+procedure TCWSTableView.TableGetCellText(Sender: TObject;
   const AColumn: TCWSFMXTableColumn; const ARow: Integer;
   var AText: string; var ALoaded: Boolean);
 var
