@@ -31,6 +31,8 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetNavigationView(AView: NativeInt); stdcall;
     function Navigate(const APageKey: WideString): Boolean; stdcall;
     function GetCurrentPageContent: NativeInt; stdcall;
@@ -78,6 +80,8 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetNavigationView(AView: NativeInt); stdcall;
     function Navigate(const APageKey: WideString): Boolean; stdcall;
     function GetCurrentPageContent: NativeInt; stdcall;
@@ -101,12 +105,11 @@ function InitCWSFrame: ICWSFrame; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
+  System.Types, System.SysUtils, System.UITypes,
   FMX.Controls;
 
 constructor TCWSBridgeBlankPage.Create(AOwner: TComponent);
 begin
-  // Frame создаёт страницу в runtime, поэтому .fmx-ресурс ей не нужен.
   inherited CreateNew(AOwner);
 
   NavigationCacheMode := ncmDisabled;
@@ -246,6 +249,39 @@ end;
 procedure TCWSFrame.SetPosition(X, Y: Single);
 begin
   RequireFrame.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSFrame.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid frame alignment.');
+
+  RequireFrame.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSFrame.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid frame anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireFrame.Anchors := Anchors;
 end;
 
 procedure TCWSFrame.SetBounds(X, Y, AWidth, AHeight: Single);
