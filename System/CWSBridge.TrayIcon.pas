@@ -13,6 +13,12 @@ type
     function GetVisible: Boolean; stdcall;
     procedure SetHint(const AValue: WideString); stdcall;
     function GetHint: WideString; stdcall;
+
+    procedure HideToTray; stdcall;
+    procedure RestoreFromTray; stdcall;
+    function GetInTray: Boolean; stdcall;
+    procedure SetMinimizeToTray(AValue: Boolean); stdcall;
+
     procedure SetIconGlyph(const AValue: WideString); stdcall;
     procedure SetIconFontFamily(const AValue: WideString); stdcall;
     procedure SetBalloonTitle(const AValue: WideString); stdcall;
@@ -48,6 +54,12 @@ type
     function GetVisible: Boolean; stdcall;
     procedure SetHint(const AValue: WideString); stdcall;
     function GetHint: WideString; stdcall;
+
+    procedure HideToTray; stdcall;
+    procedure RestoreFromTray; stdcall;
+    function GetInTray: Boolean; stdcall;
+    procedure SetMinimizeToTray(AValue: Boolean); stdcall;
+
     procedure SetIconGlyph(const AValue: WideString); stdcall;
     procedure SetIconFontFamily(const AValue: WideString); stdcall;
     procedure SetBalloonTitle(const AValue: WideString); stdcall;
@@ -180,6 +192,26 @@ end;
 function TCWSTrayIcon.GetHint: WideString;
 begin
   Result := RequireTrayIcon.Hint;
+end;
+
+procedure TCWSTrayIcon.HideToTray;
+begin
+  RequireTrayIcon.HideToTray;
+end;
+
+procedure TCWSTrayIcon.RestoreFromTray;
+begin
+  RequireTrayIcon.RestoreFromTray;
+end;
+
+function TCWSTrayIcon.GetInTray: Boolean;
+begin
+  Result := RequireTrayIcon.InTray;
+end;
+
+procedure TCWSTrayIcon.SetMinimizeToTray(AValue: Boolean);
+begin
+  RequireTrayIcon.MinimizeToTray := AValue;
 end;
 
 procedure TCWSTrayIcon.SetIconGlyph(const AValue: WideString);
