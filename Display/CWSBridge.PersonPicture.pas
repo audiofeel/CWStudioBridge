@@ -3,7 +3,7 @@ unit CWSBridge.PersonPicture;
 interface
 
 uses
-  System.Classes,
+  System.Classes, System.Messaging,
   CWSFMX.WinUI.PersonPicture;
 
 type
@@ -43,8 +43,16 @@ type
   private
     FPersonPicture: TCWSFMXPersonPicture;
     FOwner: TCWSPersonPictureOwner;
+    FFileName: string;
+    FDeviceRestoredId: TMessageSubscriptionId;
+    FDeviceRestoredSubscribed: Boolean;
 
     function RequirePersonPicture: TCWSFMXPersonPicture;
+    procedure LoadProfilePictureFile(const AFileName: string; AStoreFileName: Boolean);
+    procedure SubscribeToDeviceRestored;
+    procedure UnsubscribeFromDeviceRestored;
+    procedure DeviceRestoredHandler(const Sender: TObject; const M: TMessage);
+    procedure PersonPictureDestroyedByOwner;
   public
     destructor Destroy; override;
 
@@ -75,14 +83,15 @@ implementation
 
 uses
   System.UITypes, System.Types, System.SysUtils,
-  FMX.Types;
+  FMX.Graphics, FMX.Types,
+  CWSFMX.WinUI.Graphics;
 
 destructor TCWSPersonPictureOwner.Destroy;
 begin
   if FWrapper <> nil then
   begin
-    FWrapper.FPersonPicture := nil;
-    FWrapper.FOwner := nil;
+    FWrapper.PersonPictureDestroyedByOwner;
+    FWrapper := nil;
   end;
 
   inherited;
@@ -94,6 +103,76 @@ begin
     raise Exception.Create('CWStudio person picture has not been created.');
 
   Result := FPersonPicture;
+end;
+
+procedure TCWSPersonPicture.LoadProfilePictureFile(const AFileName: string;
+  AStoreFileName: Boolean);
+var
+  P: TCWSFMXPersonPicture;
+  Bitmap: TBitmap;
+begin
+  if AFileName = '' then
+    raise Exception.Create('Person picture file name is empty.');
+
+  if not FileExists(AFileName) then
+    raise Exception.CreateFmt('Person picture file not found: %s', [AFileName]);
+
+  P := RequirePersonPicture;
+  Bitmap := TBitmap.Create;
+  try
+    Bitmap.LoadFromFile(AFileName);
+    if Bitmap.IsEmpty then
+      raise Exception.CreateFmt('Unable to load person picture file: %s',
+        [AFileName]);
+
+    P.ProfilePicture.Assign(Bitmap);
+
+    if AStoreFileName then
+      FFileName := AFileName;
+  finally
+    Bitmap.Free;
+  end;
+end;
+
+procedure TCWSPersonPicture.SubscribeToDeviceRestored;
+begin
+  if FDeviceRestoredSubscribed then
+    Exit;
+
+  FDeviceRestoredId := TMessageManager.DefaultManager.SubscribeToMessage
+    (TCWSFMXDeviceRestoredMessage, DeviceRestoredHandler);
+  FDeviceRestoredSubscribed := True;
+end;
+
+procedure TCWSPersonPicture.UnsubscribeFromDeviceRestored;
+begin
+  if not FDeviceRestoredSubscribed then
+    Exit;
+
+  TMessageManager.DefaultManager.Unsubscribe(TCWSFMXDeviceRestoredMessage,
+    FDeviceRestoredId);
+  FDeviceRestoredSubscribed := False;
+end;
+
+procedure TCWSPersonPicture.DeviceRestoredHandler(const Sender: TObject;
+  const M: TMessage);
+begin
+  if (FPersonPicture = nil) or (FFileName = '') then
+    Exit;
+
+  try
+    LoadProfilePictureFile(FFileName, False);
+  except
+    FPersonPicture.ProfilePicture.SetSize(0, 0);
+  end;
+end;
+
+procedure TCWSPersonPicture.PersonPictureDestroyedByOwner;
+begin
+  UnsubscribeFromDeviceRestored;
+  FPersonPicture := nil;
+  FOwner := nil;
+  FFileName := '';
 end;
 
 procedure TCWSPersonPicture.CreatePersonPicture(AParent: NativeInt);
@@ -116,7 +195,10 @@ begin
   try
     FPersonPicture := TCWSFMXPersonPicture.Create(TComponent(ParentObject));
     FPersonPicture.Parent := ParentObject;
+    SubscribeToDeviceRestored;
   except
+    UnsubscribeFromDeviceRestored;
+
     if FPersonPicture <> nil then
     begin
       FPersonPicture.Free;
@@ -134,12 +216,15 @@ begin
   if FOwner <> nil then
     FOwner.FWrapper := nil;
 
+  UnsubscribeFromDeviceRestored;
+
   if FPersonPicture <> nil then
   begin
     FPersonPicture.Free;
     FPersonPicture := nil;
   end;
 
+  FFileName := '';
   FreeAndNil(FOwner);
 end;
 
@@ -213,22 +298,15 @@ begin
 end;
 
 procedure TCWSPersonPicture.SetProfilePictureFile(const AFileName: WideString);
-var
-  P: TCWSFMXPersonPicture;
 begin
-  P := RequirePersonPicture;
-  P.ProfilePicture.SetSize(0, 0);
-
   if AFileName = '' then
+  begin
+    RequirePersonPicture.ProfilePicture.SetSize(0, 0);
+    FFileName := '';
     Exit;
+  end;
 
-  if not FileExists(AFileName) then
-    raise Exception.CreateFmt('Person picture file not found: %s', [AFileName]);
-
-  P.ProfilePicture.LoadFromFile(AFileName);
-  if P.ProfilePicture.IsEmpty then
-    raise Exception.CreateFmt('Unable to load person picture file: %s',
-      [AFileName]);
+  LoadProfilePictureFile(AFileName, True);
 end;
 
 procedure TCWSPersonPicture.SetBadgeNumber(AValue: Integer);
