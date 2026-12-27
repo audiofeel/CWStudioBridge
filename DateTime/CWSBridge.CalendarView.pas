@@ -12,6 +12,8 @@ type
     procedure CreateCalendarView(AParent: NativeInt); stdcall;
     procedure DestroyCalendarView; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetSelectedDate(AValue: Double); stdcall;
     function GetSelectedDate: Double; stdcall;
     function GetSelectedDateText: WideString; stdcall;
@@ -63,6 +65,8 @@ type
     procedure CreateCalendarView(AParent: NativeInt); stdcall;
     procedure DestroyCalendarView; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetSelectedDate(AValue: Double); stdcall;
     function GetSelectedDate: Double; stdcall;
     function GetSelectedDateText: WideString; stdcall;
@@ -90,7 +94,7 @@ function InitCWSCalendarView: ICWSCalendarView; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
+  System.Types, System.SysUtils, System.UITypes,
   FMX.Types;
 
 destructor TCWSCalendarViewOwner.Destroy;
@@ -224,6 +228,39 @@ end;
 procedure TCWSCalendarView.SetPosition(X, Y: Single);
 begin
   RequireCalendarView.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSCalendarView.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid calendar view alignment.');
+
+  RequireCalendarView.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSCalendarView.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid calendar view anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireCalendarView.Anchors := Anchors;
 end;
 
 procedure TCWSCalendarView.SetSelectedDate(AValue: Double);

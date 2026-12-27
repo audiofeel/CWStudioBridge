@@ -13,6 +13,8 @@ type
     procedure DestroyCalendarDatePicker; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetDate(AValue: Double); stdcall;
     function GetDate: Double; stdcall;
@@ -60,6 +62,8 @@ type
     procedure DestroyCalendarDatePicker; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetDate(AValue: Double); stdcall;
     function GetDate: Double; stdcall;
@@ -85,7 +89,7 @@ function InitCWSCalendarDatePicker: ICWSCalendarDatePicker; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
+  System.Types, System.SysUtils, System.UITypes,
   FMX.Types;
 
 destructor TCWSCalendarDatePickerOwner.Destroy;
@@ -205,6 +209,39 @@ begin
   C.Position.Point := TPointF.Create(X, Y);
   C.Width := AWidth;
   C.Height := AHeight;
+end;
+
+procedure TCWSCalendarDatePicker.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid calendar date picker alignment.');
+
+  RequireDatePicker.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSCalendarDatePicker.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid calendar date picker anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireDatePicker.Anchors := Anchors;
 end;
 
 procedure TCWSCalendarDatePicker.SetAutoSize(AValue: Boolean);
