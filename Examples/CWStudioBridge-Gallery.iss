@@ -117,7 +117,6 @@ procedure CreatePageHeading(const ATitle, ASubtitle: String);
 begin
   CreatePageText(CWSPageTitle, CurrentPageContent, 30, 22, 730, 42, ATitle, CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
   CreatePageText(CWSPageSubtitle, CurrentPageContent, 32, 68, 730, 42, ASubtitle, CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
-  CWSPageSubtitle.SetAnchors(CWS_ANCHOR_LEFT or CWS_ANCHOR_TOP or CWS_ANCHOR_RIGHT);
 end;
 
 procedure CreatePageStatus(const AText: String);
