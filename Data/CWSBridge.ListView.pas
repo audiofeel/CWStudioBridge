@@ -14,6 +14,8 @@ type
     procedure DestroyListView; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     function AddItem(const AText, ADetail: WideString): Integer; stdcall;
     procedure ClearItems; stdcall;
     function GetCount: Integer; stdcall;
@@ -73,6 +75,8 @@ type
     procedure DestroyListView; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     function AddItem(const AText, ADetail: WideString): Integer; stdcall;
     procedure ClearItems; stdcall;
     function GetCount: Integer; stdcall;
@@ -107,7 +111,7 @@ function InitCWSListView: ICWSListView; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
+  System.Types, System.SysUtils, System.UITypes,
   FMX.Forms, FMX.Controls;
 
 destructor TCWSListViewOwner.Destroy;
@@ -247,6 +251,39 @@ begin
   List.Position.Point := TPointF.Create(X, Y);
   List.Width := AWidth;
   List.Height := AHeight;
+end;
+
+procedure TCWSListView.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid list view alignment.');
+
+  RequireListView.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSListView.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid list view anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireListView.Anchors := Anchors;
 end;
 
 function TCWSListView.AddItem(const AText, ADetail: WideString): Integer;

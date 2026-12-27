@@ -14,6 +14,8 @@ type
     procedure DestroyTableView; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     function AddColumn(const AHeader: WideString; AWidth: Integer)
       : Integer; stdcall;
     procedure DeleteColumn(AIndex: Integer); stdcall;
@@ -101,6 +103,8 @@ type
     procedure DestroyTableView; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     function AddColumn(const AHeader: WideString; AWidth: Integer)
       : Integer; stdcall;
     procedure DeleteColumn(AIndex: Integer); stdcall;
@@ -162,7 +166,7 @@ function InitCWSTableView: ICWSTableView; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
+  System.Types, System.SysUtils, System.UITypes,
   FMX.Forms, FMX.Controls;
 
 destructor TCWSTableViewOwner.Destroy;
@@ -305,6 +309,39 @@ begin
   Table.Position.Point := TPointF.Create(X, Y);
   Table.Width := AWidth;
   Table.Height := AHeight;
+end;
+
+procedure TCWSTableView.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid table view alignment.');
+
+  RequireTable.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSTableView.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid table view anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireTable.Anchors := Anchors;
 end;
 
 function TCWSTableView.AddColumn(const AHeader: WideString;
