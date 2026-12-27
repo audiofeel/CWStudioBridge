@@ -80,6 +80,17 @@ uses
   System.Types, System.SysUtils, System.UITypes,
   FMX.Types;
 
+type
+  TCWSBridgeSlider = class(TCWSFMXSlider)
+  public
+    procedure InitializeVisualState;
+  end;
+
+procedure TCWSBridgeSlider.InitializeVisualState;
+begin
+  StateChanged(False);
+end;
+
 destructor TCWSSliderOwner.Destroy;
 begin
   if FWrapper <> nil then
@@ -133,6 +144,7 @@ begin
     raise Exception.Create('Invalid FMX parent handle.');
 
   ParentObject := TFmxObject(Pointer(AParent));
+
   if ParentObject = nil then
     raise Exception.Create('Invalid FMX parent handle.');
 
@@ -142,6 +154,7 @@ begin
   try
     FSlider := TCWSFMXSlider.Create(TComponent(ParentObject));
     FSlider.Parent := ParentObject;
+    TCWSBridgeSlider(FSlider).InitializeVisualState;
     ApplyOnChange;
   except
     if FSlider <> nil then
