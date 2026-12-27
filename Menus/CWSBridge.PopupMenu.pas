@@ -94,7 +94,8 @@ implementation
 
 uses
   System.Types, System.SysUtils,
-  FMX.Controls, FMX.Forms;
+  FMX.Controls, FMX.Forms,
+  CWSFMX.WinUI.Theme;
 
 destructor TCWSPopupMenuOwner.Destroy;
 begin
@@ -104,6 +105,7 @@ begin
     FWrapper.FPopupOwnerObject := nil;
     FWrapper.FOwner := nil;
     FWrapper.FOnClosedCallback := 0;
+
     if FWrapper.FItems <> nil then
       FWrapper.FItems.Clear;
   end;
@@ -139,6 +141,7 @@ begin
     Exit;
 
   CallbackAddress := TMenuItem(Sender).Tag;
+
   if CallbackAddress = 0 then
     Exit;
 
@@ -179,6 +182,7 @@ begin
     raise Exception.Create('Invalid FMX parent handle.');
 
   ParentObject := TFmxObject(Pointer(AParent));
+
   if (ParentObject = nil) or not((ParentObject is TControl) or
     (ParentObject is TCommonCustomForm)) then
     raise Exception.Create('Popup menu parent must be an FMX control or form.');
@@ -357,9 +361,12 @@ var
   P: TPointF;
   OwnerObject: TFmxObject;
   M: TCWSFMXPopupMenu;
+  Pal: TCWSFMXPalette;
+  PaletteSource: ICWSFMXPaletteSource;
 begin
   M := RequirePopupMenu;
   OwnerObject := FPopupOwnerObject;
+
   if OwnerObject = nil then
     raise Exception.Create('Popup menu owner object is no longer available.');
 
@@ -369,6 +376,20 @@ begin
     P := TControl(OwnerObject).LocalToScreen(TPointF.Create(X, Y))
   else
     raise Exception.Create('Popup menu owner must be an FMX control or form.');
+
+  if Supports(OwnerObject, ICWSFMXPaletteSource, PaletteSource) then
+    Pal := PaletteSource.GetPalette
+  else
+    Pal := FindPalette(OwnerObject);
+
+  M.BackgroundColor := Pal.AcrylicBackgroundFillDefaultFallback;
+  M.BorderColor := Pal.SurfaceStrokeFlyout;
+  M.TextColor := Pal.TextFillPrimary;
+  M.DisabledTextColor := Pal.TextFillDisabled;
+  M.ShortcutColor := Pal.TextFillSecondary;
+  M.HoverColor := Pal.SubtleFillSecondary;
+  M.PressedColor := Pal.SubtleFillTertiary;
+  M.SeparatorColor := Pal.DividerStrokeDefault;
 
   M.PopupComponent := OwnerObject;
   M.Popup(P.X, P.Y);
@@ -387,6 +408,7 @@ end;
 procedure TCWSPopupMenu.SetOnClosed(ACallback: NativeInt);
 begin
   FOnClosedCallback := ACallback;
+
   ApplyOnClosed;
 end;
 
