@@ -253,7 +253,6 @@ type
     procedure DestroyRailButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    procedure SetAnchors(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
     procedure SetIconFontFamily(const AValue: WideString);
@@ -608,6 +607,7 @@ type
     procedure DestroyTextBlock;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAnchors(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetStyle(AValue: Integer);
     procedure SetFontSize(AValue: Single);
