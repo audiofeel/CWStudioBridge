@@ -32,6 +32,13 @@ const
   CWS_CORNERS_ROUND       = 2;
   CWS_CORNERS_ROUND_SMALL = 3;
 
+  CWS_ALIGN_NONE   = 0;
+  CWS_ALIGN_TOP    = 1;
+  CWS_ALIGN_LEFT   = 5;
+  CWS_ALIGN_RIGHT  = 9;
+  CWS_ALIGN_BOTTOM = 13;
+  CWS_ALIGN_CLIENT = 21;
+
 type
   ICWSForm = interface(IUnknown)
     '{8A15C69D-1C61-4D17-AE34-0F877C3E21A8}'
@@ -595,6 +602,7 @@ type
     procedure DestroyTextBlock;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetStyle(AValue: Integer);
     procedure SetFontSize(AValue: Single);
@@ -1707,6 +1715,7 @@ type
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
     function AddMenuItem(const AText, AGlyph, APageKey: WideString): Integer;
     function AddFooterItem(const AText, AGlyph, APageKey: WideString): Integer;
     function AddMenuSeparator: Integer;
