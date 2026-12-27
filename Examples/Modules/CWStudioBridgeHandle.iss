@@ -253,6 +253,7 @@ type
     procedure DestroyRailButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAnchors(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
     procedure SetIconFontFamily(const AValue: WideString);
@@ -595,6 +596,11 @@ const
   CWS_TEXTBLOCK_TRIMMING_CHARACTER_ELLIPSIS = 1;
   CWS_TEXTBLOCK_TRIMMING_WORD_ELLIPSIS      = 2;
 
+  CWS_ANCHOR_LEFT   = $01;
+  CWS_ANCHOR_TOP    = $02;
+  CWS_ANCHOR_RIGHT  = $04;
+  CWS_ANCHOR_BOTTOM = $08;
+
 type
   ICWSTextBlock = interface(IUnknown)
     '{B2D7A941-5F63-4C8E-9A21-D6F0B3C75842}'
@@ -602,7 +608,6 @@ type
     procedure DestroyTextBlock;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    procedure SetAlign(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetStyle(AValue: Integer);
     procedure SetFontSize(AValue: Single);
