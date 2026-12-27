@@ -15,6 +15,8 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetDescription(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
@@ -61,6 +63,8 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetDescription(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
@@ -178,8 +182,6 @@ begin
   begin
     E.OnExpandedChanged := nil;
 
-    // AddItem creates rows owned by the outer FMX owner, not by the expander.
-    // Free them here so an explicit Destroy also removes every row and its children.
     for I := E.ItemsHost.ChildrenCount - 1 downto 0 do
       E.ItemsHost.Children[I].Free;
 
@@ -215,6 +217,39 @@ begin
   E.Position.Point := TPointF.Create(X, Y);
   E.Width := AWidth;
   E.Height := AHeight;
+end;
+
+procedure TCWSSettingsExpander.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid settings expander alignment.');
+
+  RequireSettingsExpander.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSSettingsExpander.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid settings expander anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireSettingsExpander.Anchors := Anchors;
 end;
 
 procedure TCWSSettingsExpander.SetHeader(const AValue: WideString);

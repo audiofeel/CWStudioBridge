@@ -15,6 +15,8 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetDescription(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
@@ -58,6 +60,8 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetDescription(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
@@ -197,6 +201,39 @@ begin
   C.Position.Point := TPointF.Create(X, Y);
   C.Width := AWidth;
   C.Height := AHeight;
+end;
+
+procedure TCWSSettingsCard.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid settings card alignment.');
+
+  RequireSettingsCard.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSSettingsCard.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid settings card anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireSettingsCard.Anchors := Anchors;
 end;
 
 procedure TCWSSettingsCard.SetHeader(const AValue: WideString);
