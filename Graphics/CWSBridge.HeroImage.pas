@@ -15,6 +15,8 @@ type
     function GetHandle: NativeInt; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure LoadFromFile(const AFileName: WideString); stdcall;
     procedure LoadThemeFiles(const ALightFile, ADarkFile: WideString); stdcall;
     procedure SetFadeHeight(AValue: Single); stdcall;
@@ -77,6 +79,8 @@ type
     function GetHandle: NativeInt; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure LoadFromFile(const AFileName: WideString); stdcall;
     procedure LoadThemeFiles(const ALightFile, ADarkFile: WideString); stdcall;
     procedure SetFadeHeight(AValue: Single); stdcall;
@@ -90,7 +94,7 @@ function InitCWSHeroImage: ICWSHeroImage; stdcall;
 implementation
 
 uses
-  System.SysUtils, System.Math,
+  System.SysUtils, System.Math, System.UITypes,
   FMX.Types,
   CWSFMX.WinUI.Graphics;
 
@@ -448,6 +452,39 @@ begin
   RequireHero.Position.Point := TPointF.Create(X, Y);
   RequireHero.Width := AWidth;
   RequireHero.Height := AHeight;
+end;
+
+procedure TCWSHeroImage.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid hero image alignment.');
+
+  RequireHero.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSHeroImage.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid hero image anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireHero.Anchors := Anchors;
 end;
 
 procedure TCWSHeroImage.LoadFromFile(const AFileName: WideString);
