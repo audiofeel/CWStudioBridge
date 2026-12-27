@@ -15,6 +15,8 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMenu(const AMenu: ICWSPopupMenu); stdcall;
     function GetTitleCount: Integer; stdcall;
     function GetOpenIndex: Integer; stdcall;
@@ -50,6 +52,8 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMenu(const AMenu: ICWSPopupMenu); stdcall;
     function GetTitleCount: Integer; stdcall;
     function GetOpenIndex: Integer; stdcall;
@@ -160,6 +164,39 @@ begin
   M.Position.Point := TPointF.Create(X, Y);
   M.Width := AWidth;
   M.Height := AHeight;
+end;
+
+procedure TCWSMenuBar.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid menu bar alignment.');
+
+  RequireMenuBar.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSMenuBar.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid menu bar anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireMenuBar.Anchors := Anchors;
 end;
 
 procedure TCWSMenuBar.SetMenu(const AMenu: ICWSPopupMenu);
