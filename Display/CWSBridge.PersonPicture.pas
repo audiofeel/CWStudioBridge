@@ -298,13 +298,15 @@ begin
 end;
 
 procedure TCWSPersonPicture.SetProfilePictureFile(const AFileName: WideString);
+var
+  P: TCWSFMXPersonPicture;
 begin
+  P := RequirePersonPicture;
+  P.ProfilePicture.SetSize(0, 0);
+  FFileName := '';
+
   if AFileName = '' then
-  begin
-    RequirePersonPicture.ProfilePicture.SetSize(0, 0);
-    FFileName := '';
     Exit;
-  end;
 
   LoadProfilePictureFile(AFileName, True);
 end;
