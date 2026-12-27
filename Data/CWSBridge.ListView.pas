@@ -28,6 +28,8 @@ type
     procedure SetItemSelected(AIndex: Integer; AValue: Boolean); stdcall;
     function GetItemSelected(AIndex: Integer): Boolean; stdcall;
     procedure SetSelectionMode(AValue: Integer); stdcall;
+    procedure SetSelectionFollowsFocus(AValue: Boolean); stdcall;
+    function GetSelectionFollowsFocus: Boolean; stdcall;
     procedure SetSelectedIndex(AIndex: Integer); stdcall;
     function GetSelectedIndex: Integer; stdcall;
     function GetCurrentIndex: Integer; stdcall;
@@ -89,6 +91,8 @@ type
     procedure SetItemSelected(AIndex: Integer; AValue: Boolean); stdcall;
     function GetItemSelected(AIndex: Integer): Boolean; stdcall;
     procedure SetSelectionMode(AValue: Integer); stdcall;
+    procedure SetSelectionFollowsFocus(AValue: Boolean); stdcall;
+    function GetSelectionFollowsFocus: Boolean; stdcall;
     procedure SetSelectedIndex(AIndex: Integer); stdcall;
     function GetSelectedIndex: Integer; stdcall;
     function GetCurrentIndex: Integer; stdcall;
@@ -352,6 +356,16 @@ begin
     raise Exception.Create('Invalid list view selection mode.');
 
   RequireListView.SelectionMode := TCWSFMXListSelectionMode(AValue);
+end;
+
+procedure TCWSListView.SetSelectionFollowsFocus(AValue: Boolean);
+begin
+  RequireListView.SelectionFollowsFocus := AValue;
+end;
+
+function TCWSListView.GetSelectionFollowsFocus: Boolean;
+begin
+  Result := RequireListView.SelectionFollowsFocus;
 end;
 
 procedure TCWSListView.SetSelectedIndex(AIndex: Integer);
