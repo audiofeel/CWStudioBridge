@@ -595,7 +595,6 @@ const
   CWS_TEXTBLOCK_TRIMMING_CHARACTER_ELLIPSIS = 1;
   CWS_TEXTBLOCK_TRIMMING_WORD_ELLIPSIS      = 2;
 
-
 type
   ICWSTextBlock = interface(IUnknown)
     '{B2D7A941-5F63-4C8E-9A21-D6F0B3C75842}'
@@ -603,6 +602,7 @@ type
     procedure DestroyTextBlock;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetStyle(AValue: Integer);
     procedure SetFontSize(AValue: Single);
