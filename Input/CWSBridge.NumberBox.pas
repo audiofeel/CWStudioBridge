@@ -13,6 +13,8 @@ type
     procedure DestroyNumberBox; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     function GetText: WideString; stdcall;
@@ -69,6 +71,8 @@ type
     procedure DestroyNumberBox; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     function GetText: WideString; stdcall;
@@ -101,7 +105,7 @@ function InitCWSNumberBox: ICWSNumberBox; stdcall;
 implementation
 
 uses
-  System.SysUtils, System.Types, System.Math,
+  System.SysUtils, System.Types, System.Math, System.UITypes,
   FMX.Types;
 
 destructor TCWSNumberBoxOwner.Destroy;
@@ -236,6 +240,39 @@ begin
   B.Position.Point := TPointF.Create(X, Y);
   B.Width := AWidth;
   B.Height := AHeight;
+end;
+
+procedure TCWSNumberBox.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid number box alignment.');
+
+  RequireNumberBox.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSNumberBox.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid number box anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireNumberBox.Anchors := Anchors;
 end;
 
 procedure TCWSNumberBox.SetAutoSize(AValue: Boolean);
