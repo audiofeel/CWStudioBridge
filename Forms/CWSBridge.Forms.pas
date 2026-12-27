@@ -6,7 +6,8 @@ uses
   System.UITypes,
   Winapi.Windows,
   FMX.Types,
-  CWSFMX.WinUI.Theme, CWSFMX.WinUI.WindowChrome, CWSFMX.WinUI.Form;
+  CWSFMX.WinUI.Theme, CWSFMX.WinUI.WindowChrome, CWSFMX.WinUI.Graphics,
+  CWSFMX.WinUI.Form;
 
 type
   ICWSForm = interface(IUnknown)
@@ -33,6 +34,8 @@ type
     function GetResizable: Boolean; stdcall;
     procedure SetBorderIcons(AValue: Integer); stdcall;
     function GetBorderIcons: Integer; stdcall;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
+    function GetXYFocusKeyboardNavigation: Integer; stdcall;
     function IsDarkTheme: Boolean; stdcall;
     function IsBackdropActive: Boolean; stdcall;
     function IsCustomChromeActive: Boolean; stdcall;
@@ -58,6 +61,7 @@ type
     FBorderIcons: TBorderIcons;
 
     FResizable: Boolean;
+    FXYFocusKeyboardNavigation: TCWSFMXXYFocusNavigation;
 
     function FormReady: Boolean;
     procedure ApplySettings;
@@ -89,6 +93,8 @@ type
     function GetResizable: Boolean; stdcall;
     procedure SetBorderIcons(AValue: Integer); stdcall;
     function GetBorderIcons: Integer; stdcall;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
+    function GetXYFocusKeyboardNavigation: Integer; stdcall;
     function IsDarkTheme: Boolean; stdcall;
     function IsBackdropActive: Boolean; stdcall;
     function IsCustomChromeActive: Boolean; stdcall;
@@ -151,6 +157,7 @@ begin
     TBorderIcon.biMaximize];
 
   FResizable := True;
+  FXYFocusKeyboardNavigation := xyfAuto;
 end;
 
 function ApplicationStateRunning: TApplicationState;
@@ -217,6 +224,8 @@ begin
 
   if FForm.BorderIcons <> FBorderIcons then
     FForm.BorderIcons := FBorderIcons;
+
+  FForm.XYFocusKeyboardNavigation := FXYFocusKeyboardNavigation;
 end;
 
 procedure TCWSForm.SetTheme(ATheme: Integer);
@@ -400,6 +409,23 @@ begin
     Result := BorderIconsToMask(FForm.BorderIcons)
   else
     Result := BorderIconsToMask(FBorderIcons);
+end;
+
+procedure TCWSForm.SetXYFocusKeyboardNavigation(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXXYFocusNavigation))) or
+    (AValue > Ord(High(TCWSFMXXYFocusNavigation))) then
+    raise Exception.Create('Invalid XY focus keyboard navigation mode.');
+
+  FXYFocusKeyboardNavigation := TCWSFMXXYFocusNavigation(AValue);
+
+  if Assigned(FForm) then
+    FForm.XYFocusKeyboardNavigation := FXYFocusKeyboardNavigation;
+end;
+
+function TCWSForm.GetXYFocusKeyboardNavigation: Integer;
+begin
+  Result := Ord(FXYFocusKeyboardNavigation);
 end;
 
 function TCWSForm.IsDarkTheme: Boolean;
