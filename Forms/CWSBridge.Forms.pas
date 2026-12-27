@@ -18,6 +18,8 @@ type
     procedure DestroyForm; stdcall;
     procedure SetTheme(ATheme: Integer); stdcall;
     function GetTheme: Integer; stdcall;
+    procedure SetOnThemeChanged(ACallback: NativeInt); stdcall;
+    procedure SetOnDeviceRestored(ACallback: NativeInt); stdcall;
     procedure SetBackdrop(ABackdrop: Integer); stdcall;
     function GetBackdrop: Integer; stdcall;
     procedure SetUseThemeBackground(AValue: Boolean); stdcall;
@@ -32,6 +34,7 @@ type
     function GetCorners: Integer; stdcall;
     procedure SetResizable(AValue: Boolean); stdcall;
     function GetResizable: Boolean; stdcall;
+    procedure SetStayOnTop(AValue: Boolean); stdcall;
     procedure SetBorderIcons(AValue: Integer); stdcall;
     function GetBorderIcons: Integer; stdcall;
     procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
@@ -44,6 +47,8 @@ type
   end;
 
 type
+  TCWSFormNotifyCallback = procedure; stdcall;
+
   TCWSForm = class(TInterfacedObject, ICWSForm)
   private
     FForm: TCWSFMXFormWinUI;
@@ -51,6 +56,8 @@ type
     FHostHWND: HWND;
 
     FTheme: TCWSFMXTheme;
+    FOnThemeChangedCallback: NativeInt;
+    FOnDeviceRestoredCallback: NativeInt;
     FBackdrop: TCWSFMXBackdrop;
     FUseThemeBackground: Boolean;
     FAccentColor: TAlphaColor;
@@ -61,12 +68,17 @@ type
     FBorderIcons: TBorderIcons;
 
     FResizable: Boolean;
+    FStayOnTop: Boolean;
     FXYFocusKeyboardNavigation: TCWSFMXXYFocusNavigation;
 
     function FormReady: Boolean;
     procedure ApplySettings;
     procedure UpdateFormHWND;
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure ApplyOnThemeChanged;
+    procedure ApplyOnDeviceRestored;
+    procedure FormThemeChanged(Sender: TObject);
+    procedure FormDeviceRestored(Sender: TObject);
   public
     constructor Create; reintroduce;
     destructor Destroy; override;
@@ -77,6 +89,8 @@ type
     procedure DestroyForm; stdcall;
     procedure SetTheme(ATheme: Integer); stdcall;
     function GetTheme: Integer; stdcall;
+    procedure SetOnThemeChanged(ACallback: NativeInt); stdcall;
+    procedure SetOnDeviceRestored(ACallback: NativeInt); stdcall;
     procedure SetBackdrop(ABackdrop: Integer); stdcall;
     function GetBackdrop: Integer; stdcall;
     procedure SetUseThemeBackground(AValue: Boolean); stdcall;
@@ -91,6 +105,7 @@ type
     function GetCorners: Integer; stdcall;
     procedure SetResizable(AValue: Boolean); stdcall;
     function GetResizable: Boolean; stdcall;
+    procedure SetStayOnTop(AValue: Boolean); stdcall;
     procedure SetBorderIcons(AValue: Integer); stdcall;
     function GetBorderIcons: Integer; stdcall;
     procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
@@ -157,6 +172,7 @@ begin
     TBorderIcon.biMaximize];
 
   FResizable := True;
+  FStayOnTop := False;
   FXYFocusKeyboardNavigation := xyfAuto;
 end;
 
@@ -208,6 +224,14 @@ begin
   if not Assigned(FForm) then
     Exit;
 
+  ApplyOnThemeChanged;
+  ApplyOnDeviceRestored;
+
+  if FStayOnTop then
+    FForm.FormStyle := TFormStyle.StayOnTop
+  else
+    FForm.FormStyle := TFormStyle.Normal;
+
   FForm.Theme := FTheme;
   FForm.UseThemeBackground := FUseThemeBackground;
   FForm.AccentColor := FAccentColor;
@@ -248,6 +272,62 @@ end;
 function TCWSForm.GetTheme: Integer;
 begin
   Result := Ord(FTheme);
+end;
+
+procedure TCWSForm.ApplyOnThemeChanged;
+begin
+  if not Assigned(FForm) then
+    Exit;
+
+  if FOnThemeChangedCallback = 0 then
+    FForm.OnThemeChanged := nil
+  else
+    FForm.OnThemeChanged := FormThemeChanged;
+end;
+
+procedure TCWSForm.ApplyOnDeviceRestored;
+begin
+  if not Assigned(FForm) then
+    Exit;
+
+  if FOnDeviceRestoredCallback = 0 then
+    FForm.OnDeviceRestored := nil
+  else
+    FForm.OnDeviceRestored := FormDeviceRestored;
+end;
+
+procedure TCWSForm.FormThemeChanged(Sender: TObject);
+var
+  Callback: TCWSFormNotifyCallback;
+begin
+  if FOnThemeChangedCallback = 0 then
+    Exit;
+
+  Callback := TCWSFormNotifyCallback(Pointer(FOnThemeChangedCallback));
+  Callback;
+end;
+
+procedure TCWSForm.FormDeviceRestored(Sender: TObject);
+var
+  Callback: TCWSFormNotifyCallback;
+begin
+  if FOnDeviceRestoredCallback = 0 then
+    Exit;
+
+  Callback := TCWSFormNotifyCallback(Pointer(FOnDeviceRestoredCallback));
+  Callback;
+end;
+
+procedure TCWSForm.SetOnThemeChanged(ACallback: NativeInt);
+begin
+  FOnThemeChangedCallback := ACallback;
+  ApplyOnThemeChanged;
+end;
+
+procedure TCWSForm.SetOnDeviceRestored(ACallback: NativeInt);
+begin
+  FOnDeviceRestoredCallback := ACallback;
+  ApplyOnDeviceRestored;
 end;
 
 procedure TCWSForm.SetBackdrop(ABackdrop: Integer);
@@ -384,6 +464,19 @@ end;
 function TCWSForm.GetResizable: Boolean;
 begin
   Result := FResizable;
+end;
+
+procedure TCWSForm.SetStayOnTop(AValue: Boolean);
+begin
+  FStayOnTop := AValue;
+
+  if Assigned(FForm) then
+  begin
+    if AValue then
+      FForm.FormStyle := TFormStyle.StayOnTop
+    else
+      FForm.FormStyle := TFormStyle.Normal;
+  end;
 end;
 
 procedure TCWSForm.SetBorderIcons(AValue: Integer);

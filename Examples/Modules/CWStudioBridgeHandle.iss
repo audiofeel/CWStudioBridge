@@ -57,6 +57,8 @@ type
     procedure DestroyForm;
     procedure SetTheme(ATheme: Integer);
     function GetTheme: Integer;
+    procedure SetOnThemeChanged(ACallback: NativeInt);
+    procedure SetOnDeviceRestored(ACallback: NativeInt);
     procedure SetBackdrop(ABackdrop: Integer);
     function GetBackdrop: Integer;
     procedure SetUseThemeBackground(AValue: Boolean);
@@ -71,6 +73,7 @@ type
     function GetCorners: Integer;
     procedure SetResizable(AValue: Boolean);
     function GetResizable: Boolean;
+    procedure SetStayOnTop(AValue: Boolean);
     procedure SetBorderIcons(AValue: Integer);
     function GetBorderIcons: Integer;
     procedure SetXYFocusKeyboardNavigation(AValue: Integer);
