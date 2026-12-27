@@ -13,7 +13,6 @@ type
     procedure DestroyTextBlock; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
-    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetStyle(AValue: Integer); stdcall;
     procedure SetFontSize(AValue: Single); stdcall;
@@ -52,7 +51,6 @@ type
     procedure DestroyTextBlock; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
-    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetStyle(AValue: Integer); stdcall;
     procedure SetFontSize(AValue: Single); stdcall;
@@ -162,28 +160,6 @@ begin
   T.Position.Point := TPointF.Create(X, Y);
   T.Width := AWidth;
   T.Height := AHeight;
-end;
-
-procedure TCWSTextBlock.SetAnchors(AValue: Integer);
-var
-  Anchors: TAnchors;
-  TextBlock: TCWSFMXTextBlock;
-begin
-  if (AValue and not $0F) <> 0 then
-    raise EArgumentException.Create('Invalid text block anchors.');
-
-  Anchors := [];
-  if (AValue and $01) <> 0 then
-    Include(Anchors, akLeft);
-  if (AValue and $02) <> 0 then
-    Include(Anchors, akTop);
-  if (AValue and $04) <> 0 then
-    Include(Anchors, akRight);
-  if (AValue and $08) <> 0 then
-    Include(Anchors, akBottom);
-
-  TextBlock := RequireTextBlock;
-  TextBlock.Anchors := Anchors;
 end;
 
 procedure TCWSTextBlock.SetText(const AValue: WideString);
