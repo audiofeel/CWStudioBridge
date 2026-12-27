@@ -18,7 +18,6 @@ type
     procedure SetPlacement(AValue: Integer); stdcall;
     procedure SetMaxWidth(AValue: Single); stdcall;
     procedure SetAcrylic(AValue: Boolean); stdcall;
-    { AControl may be a TControl or a TFmxObject container; containers apply the hint to child controls. }
     procedure SetControlHint(AControl: NativeInt;
       const AText: WideString); stdcall;
     procedure Hide; stdcall;

@@ -13,6 +13,8 @@ type
     procedure DestroyPersonPicture; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetDisplayName(const AValue: WideString); stdcall;
     procedure SetInitials(const AValue: WideString); stdcall;
     procedure SetIsGroup(AValue: Boolean); stdcall;
@@ -50,6 +52,8 @@ type
     procedure DestroyPersonPicture; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetDisplayName(const AValue: WideString); stdcall;
     procedure SetInitials(const AValue: WideString); stdcall;
     procedure SetIsGroup(AValue: Boolean); stdcall;
@@ -158,6 +162,39 @@ begin
   P.Position.Point := TPointF.Create(X, Y);
   P.Width := AWidth;
   P.Height := AHeight;
+end;
+
+procedure TCWSPersonPicture.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid person picture alignment.');
+
+  RequirePersonPicture.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSPersonPicture.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid person picture anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequirePersonPicture.Anchors := Anchors;
 end;
 
 procedure TCWSPersonPicture.SetDisplayName(const AValue: WideString);

@@ -13,6 +13,8 @@ type
     procedure DestroyTextBlock; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetStyle(AValue: Integer); stdcall;
     procedure SetFontSize(AValue: Single); stdcall;
@@ -51,6 +53,8 @@ type
     procedure DestroyTextBlock; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetStyle(AValue: Integer); stdcall;
     procedure SetFontSize(AValue: Single); stdcall;
@@ -160,6 +164,42 @@ begin
   T.Position.Point := TPointF.Create(X, Y);
   T.Width := AWidth;
   T.Height := AHeight;
+end;
+
+procedure TCWSTextBlock.SetAlign(AValue: Integer);
+var
+  TextBlock: TCWSFMXTextBlock;
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise EArgumentException.Create('Invalid text block alignment.');
+
+  TextBlock := RequireTextBlock;
+  TextBlock.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSTextBlock.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid text block anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireTextBlock.Anchors := Anchors;
 end;
 
 procedure TCWSTextBlock.SetText(const AValue: WideString);
