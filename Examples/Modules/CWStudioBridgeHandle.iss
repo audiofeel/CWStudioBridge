@@ -39,6 +39,11 @@ const
   CWS_ALIGN_BOTTOM = 13;
   CWS_ALIGN_CLIENT = 21;
 
+  CWS_ANCHOR_LEFT   = 1;
+  CWS_ANCHOR_TOP    = 2;
+  CWS_ANCHOR_RIGHT  = 4;
+  CWS_ANCHOR_BOTTOM = 8;
+
 type
   ICWSForm = interface(IUnknown)
     '{8A15C69D-1C61-4D17-AE34-0F877C3E21A8}'
@@ -85,10 +90,12 @@ const
 type
   ICWSButton = interface(IUnknown)
     '{A54ED94C-7F2B-4A66-9B9B-847E0E2A3D75}'
-    procedure CreateButton(AParent: TFmxObject);
+    procedure CreateButton(AParent: NativeInt);
     procedure DestroyButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetButtonStyle(AValue: Integer);
@@ -108,10 +115,12 @@ function InitCWSButton: ICWSButton;
 type
   ICWSToggleButton = interface(IUnknown)
     '{DBB3F9C6-6B28-4C23-B4DB-3BFA8A8B241F}'
-    procedure CreateToggleButton(AParent: TFmxObject);
+    procedure CreateToggleButton(AParent: NativeInt);
     procedure DestroyToggleButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetButtonStyle(AValue: Integer);
@@ -131,10 +140,12 @@ function InitCWSToggleButton: ICWSToggleButton;
 type
   ICWSRepeatButton = interface(IUnknown)
     '{F85F4A73-7DA9-49D8-9D7C-4D0AE9D8392B}'
-    procedure CreateRepeatButton(AParent: TFmxObject);
+    procedure CreateRepeatButton(AParent: NativeInt);
     procedure DestroyRepeatButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetButtonStyle(AValue: Integer);
@@ -154,10 +165,12 @@ function InitCWSRepeatButton: ICWSRepeatButton;
 type
   ICWSHyperlinkButton = interface(IUnknown)
     '{4F7AA6AD-63B6-4D0A-9E9C-93D02AFB95BC}'
-    procedure CreateHyperlinkButton(AParent: TFmxObject);
+    procedure CreateHyperlinkButton(AParent: NativeInt);
     procedure DestroyHyperlinkButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetEnabled(AValue: Boolean);
@@ -175,16 +188,19 @@ function InitCWSHyperlinkButton: ICWSHyperlinkButton;
 type
   ICWSDropDownButton = interface(IUnknown)
     '{CD7AEF72-CCB0-41C9-91E8-8D5D0F153CBD}'
-    procedure CreateDropDownButton(AParent: TFmxObject);
+    procedure CreateDropDownButton(AParent: NativeInt);
     procedure DestroyDropDownButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetButtonStyle(AValue: Integer);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
-    procedure AddMenuItem(const AText: WideString; ACallback: NativeInt);
+    procedure AddMenuItem(const AText: WideString;
+      ACallback: NativeInt);
     procedure AddMenuSeparator;
   end;
 
@@ -197,16 +213,19 @@ function InitCWSDropDownButton: ICWSDropDownButton;
 type
   ICWSSplitButton = interface(IUnknown)
     '{6A2E53C1-1D29-4F86-9C67-2F9A6B8C41D0}'
-    procedure CreateSplitButton(AParent: TFmxObject);
+    procedure CreateSplitButton(AParent: NativeInt);
     procedure DestroySplitButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
     procedure SetOnClick(ACallback: NativeInt);
-    procedure AddMenuItem(const AText: WideString; ACallback: NativeInt);
+    procedure AddMenuItem(const AText: WideString;
+      ACallback: NativeInt);
     procedure AddMenuSeparator;
   end;
 
@@ -219,10 +238,12 @@ function InitCWSSplitButton: ICWSSplitButton;
 type
   ICWSToggleSplitButton = interface(IUnknown)
     '{B7D52B3E-2A6C-4D91-8F37-6A2E4C0B9D15}'
-    procedure CreateToggleSplitButton(AParent: TFmxObject);
+    procedure CreateToggleSplitButton(AParent: NativeInt);
     procedure DestroyToggleSplitButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetEnabled(AValue: Boolean);
@@ -230,7 +251,8 @@ type
     procedure SetChecked(AValue: Boolean);
     function GetChecked: Boolean;
     procedure SetOnClick(ACallback: NativeInt);
-    procedure AddMenuItem(const AText: WideString; ACallback: NativeInt);
+    procedure AddMenuItem(const AText: WideString;
+      ACallback: NativeInt);
     procedure AddMenuSeparator;
   end;
 
@@ -249,10 +271,12 @@ const
 type
   ICWSRailButton = interface(IUnknown)
     '{D9AC4F72-8E31-4B65-A27D-5C8193F04E26}'
-    procedure CreateRailButton(AParent: TFmxObject);
+    procedure CreateRailButton(AParent: NativeInt);
     procedure DestroyRailButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
     procedure SetIconFontFamily(const AValue: WideString);
@@ -281,10 +305,12 @@ const
 type
   ICWSCheckBox = interface(IUnknown)
     '{E76C87E5-4A2D-4D9C-9C12-B6E1A3F570D8}'
-    procedure CreateCheckBox(AParent: TFmxObject);
+    procedure CreateCheckBox(AParent: NativeInt);
     procedure DestroyCheckBox;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetEnabled(AValue: Boolean);
@@ -304,10 +330,12 @@ function InitCWSCheckBox: ICWSCheckBox;
 type
   ICWSRadioButton = interface(IUnknown)
     '{4E7B93D1-8C25-4A60-AF31-6D92B5E70C48}'
-    procedure CreateRadioButton(AParent: TFmxObject);
+    procedure CreateRadioButton(AParent: NativeInt);
     procedure DestroyRadioButton;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetGroupName(const AValue: WideString);
@@ -327,10 +355,12 @@ function InitCWSRadioButton: ICWSRadioButton;
 type
   ICWSRadioButtons = interface(IUnknown)
     '{73F9C2A1-5E64-4D8B-9B21-C76A0F3E8D52}'
-    procedure CreateRadioButtons(AParent: TFmxObject);
+    procedure CreateRadioButtons(AParent: NativeInt);
     procedure DestroyRadioButtons;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetHeader(const AValue: WideString);
     procedure AddItem(const AValue: WideString);
@@ -351,10 +381,12 @@ function InitCWSRadioButtons: ICWSRadioButtons;
 type
   ICWSToggleSwitch = interface(IUnknown)
     '{C9A6E5B4-7D31-4F82-9B63-1D8A5E2C740F}'
-    procedure CreateToggleSwitch(AParent: TFmxObject);
+    procedure CreateToggleSwitch(AParent: NativeInt);
     procedure DestroyToggleSwitch;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetOnText(const AValue: WideString);
@@ -383,10 +415,12 @@ const
 type
   ICWSTrendLabel = interface(IUnknown)
     '{C7E52A91-3F64-4D08-A6B2-91E73C5F840D}'
-    procedure CreateTrendLabel(AParent: TFmxObject);
+    procedure CreateTrendLabel(AParent: NativeInt);
     procedure DestroyTrendLabel;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetSeverity(AValue: Integer);
     procedure SetCapsule(AValue: Boolean);
@@ -406,19 +440,21 @@ function InitCWSTrendLabel: ICWSTrendLabel;
 type
   ICWSSlider = interface(IUnknown)
     '{D5C2A84E-9B71-4F36-8C20-6A3E5D7B1F94}'
-    procedure CreateSlider(AParent: TFmxObject);
+    procedure CreateSlider(AParent: NativeInt);
     procedure DestroySlider;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetHeader(const AValue: WideString);
-    procedure SetMinimum(AValue: Extended);
-    procedure SetMaximum(AValue: Extended);
-    procedure SetValue(AValue: Extended);
-    function GetValue: Extended;
-    procedure SetStepFrequency(AValue: Extended);
-    procedure SetSmallChange(AValue: Extended);
-    procedure SetLargeChange(AValue: Extended);
+    procedure SetMinimum(AValue: Double);
+    procedure SetMaximum(AValue: Double);
+    procedure SetValue(AValue: Double);
+    function GetValue: Double;
+    procedure SetStepFrequency(AValue: Double);
+    procedure SetSmallChange(AValue: Double);
+    procedure SetLargeChange(AValue: Double);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
     procedure SetOnChange(ACallback: NativeInt);
@@ -433,14 +469,16 @@ function InitCWSSlider: ICWSSlider;
 type
   ICWSProgressBar = interface(IUnknown)
     '{83CE1A47-5B92-4E06-A7D3-29F4C861B05E}'
-    procedure CreateProgressBar(AParent: TFmxObject);
+    procedure CreateProgressBar(AParent: NativeInt);
     procedure DestroyProgressBar;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    procedure SetMinimum(AValue: Extended);
-    procedure SetMaximum(AValue: Extended);
-    procedure SetValue(AValue: Extended);
-    function GetValue: Extended;
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
+    procedure SetMinimum(AValue: Double);
+    procedure SetMaximum(AValue: Double);
+    procedure SetValue(AValue: Double);
+    function GetValue: Double;
     procedure SetIsIndeterminate(AValue: Boolean);
     procedure SetShowPaused(AValue: Boolean);
     procedure SetShowError(AValue: Boolean);
@@ -458,14 +496,16 @@ function InitCWSProgressBar: ICWSProgressBar;
 type
   ICWSProgressRing = interface(IUnknown)
     '{F74B2C19-8D63-4A05-BE91-2C7D6E4F830A}'
-    procedure CreateProgressRing(AParent: TFmxObject);
+    procedure CreateProgressRing(AParent: NativeInt);
     procedure DestroyProgressRing;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    procedure SetMinimum(AValue: Extended);
-    procedure SetMaximum(AValue: Extended);
-    procedure SetValue(AValue: Extended);
-    function GetValue: Extended;
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
+    procedure SetMinimum(AValue: Double);
+    procedure SetMaximum(AValue: Double);
+    procedure SetValue(AValue: Double);
+    function GetValue: Double;
     procedure SetIsIndeterminate(AValue: Boolean);
     procedure SetIsActive(AValue: Boolean);
     procedure SetBackgroundColor(AValue: Cardinal);
@@ -493,14 +533,16 @@ const
 type
   ICWSProgressGauge = interface(IUnknown)
     '{A31E9C62-4A7D-4F85-9B21-C6D3E8A5074F}'
-    procedure CreateProgressGauge(AParent: TFmxObject);
+    procedure CreateProgressGauge(AParent: NativeInt);
     procedure DestroyProgressGauge;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    procedure SetMinimum(AValue: Extended);
-    procedure SetMaximum(AValue: Extended);
-    procedure SetValue(AValue: Extended);
-    function GetValue: Extended;
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
+    procedure SetMinimum(AValue: Double);
+    procedure SetMaximum(AValue: Double);
+    procedure SetValue(AValue: Double);
+    function GetValue: Double;
     procedure SetShape(AValue: Integer);
     procedure SetSegments(AValue: Integer);
     procedure SetTextKind(AValue: Integer);
@@ -539,19 +581,22 @@ const
 type
   ICWSSectionProgress = interface(IUnknown)
     '{E8B4D2F1-6C93-47A5-9D20-3F71C5A8B642}'
-    procedure CreateSectionProgress(AParent: TFmxObject);
+    procedure CreateSectionProgress(AParent: NativeInt);
     procedure DestroySectionProgress;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    function AddSection(const AText: WideString; AValue: Extended): Integer;
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
+    function AddSection(const AText: WideString; AValue: Double)
+      : Integer;
     procedure ClearSections;
     function GetSectionCount: Integer;
-    procedure SetSectionValue(AIndex: Integer; AValue: Extended);
+    procedure SetSectionValue(AIndex: Integer; AValue: Double);
     procedure SetSectionColor(AIndex: Integer; AColor: Cardinal);
     procedure SetSectionVisible(AIndex: Integer; AValue: Boolean);
     procedure SetShape(AValue: Integer);
     procedure SetOrientation(AValue: Integer);
-    procedure SetMaximum(AValue: Extended);
+    procedure SetMaximum(AValue: Double);
     procedure SetShowLegend(AValue: Boolean);
     procedure SetLegendPosition(AValue: Integer);
     procedure SetLegendValues(AValue: Integer);
@@ -598,11 +643,12 @@ const
 type
   ICWSTextBlock = interface(IUnknown)
     '{B2D7A941-5F63-4C8E-9A21-D6F0B3C75842}'
-    procedure CreateTextBlock(AParent: TFmxObject);
+    procedure CreateTextBlock(AParent: NativeInt);
     procedure DestroyTextBlock;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetText(const AValue: WideString);
     procedure SetStyle(AValue: Integer);
     procedure SetFontSize(AValue: Single);
@@ -628,13 +674,15 @@ function InitCWSTextBlock: ICWSTextBlock;
 type
   ICWSRatingControl = interface(IUnknown)
     '{D4A8F271-6C35-4E91-B82D-5F7A3C9E1046}'
-    procedure CreateRatingControl(AParent: TFmxObject);
+    procedure CreateRatingControl(AParent: NativeInt);
     procedure DestroyRatingControl;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    procedure SetValue(AValue: Extended);
-    function GetValue: Extended;
-    procedure SetPlaceholderValue(AValue: Extended);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
+    procedure SetValue(AValue: Double);
+    function GetValue: Double;
+    procedure SetPlaceholderValue(AValue: Double);
     procedure SetMaxRating(AValue: Integer);
     procedure SetHalfRating(AValue: Boolean);
     procedure SetIsClearEnabled(AValue: Boolean);
@@ -660,10 +708,12 @@ const
 type
   ICWSPersonPicture = interface(IUnknown)
     '{F31C8A72-5D94-4B60-AE27-8C1D5F903B46}'
-    procedure CreatePersonPicture(AParent: TFmxObject);
+    procedure CreatePersonPicture(AParent: NativeInt);
     procedure DestroyPersonPicture;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetDisplayName(const AValue: WideString);
     procedure SetInitials(const AValue: WideString);
     procedure SetIsGroup(AValue: Boolean);
@@ -717,10 +767,12 @@ function InitCWSToolTip: ICWSToolTip;
 type
   ICWSTextBox = interface(IUnknown)
     '{A74F39C2-8D61-4B05-9E37-2C6A81F4B950}'
-    procedure CreateTextBox(AParent: TFmxObject);
+    procedure CreateTextBox(AParent: NativeInt);
     procedure DestroyTextBox;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
@@ -749,10 +801,12 @@ const
 type
   ICWSPasswordBox = interface(IUnknown)
     '{C92A71E4-5B63-4D08-AF21-7C8E3B6D9052}'
-    procedure CreatePasswordBox(AParent: TFmxObject);
+    procedure CreatePasswordBox(AParent: NativeInt);
     procedure DestroyPasswordBox;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetPassword(const AValue: WideString);
     function GetPassword: WideString;
@@ -787,30 +841,32 @@ const
 type
   ICWSNumberBox = interface(IUnknown)
     '{E3A72C91-6D54-4B08-AF39-2C7E5D1B8046}'
-    procedure CreateNumberBox(AParent: TFmxObject);
+    procedure CreateNumberBox(AParent: NativeInt);
     procedure DestroyNumberBox;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
     procedure SetHeader(const AValue: WideString);
     procedure SetPlaceholderText(const AValue: WideString);
-    procedure SetValue(AValue: Extended);
-    function GetValue: Extended;
+    procedure SetValue(AValue: Double);
+    function GetValue: Double;
     procedure ClearValue;
     function GetHasValue: Boolean;
-    procedure SetMinimum(AValue: Extended);
-    procedure SetMaximum(AValue: Extended);
-    procedure SetSmallChange(AValue: Extended);
-    procedure SetLargeChange(AValue: Extended);
+    procedure SetMinimum(AValue: Double);
+    procedure SetMaximum(AValue: Double);
+    procedure SetSmallChange(AValue: Double);
+    procedure SetLargeChange(AValue: Double);
     procedure SetAcceptsExpression(AValue: Boolean);
     procedure SetIsWrapEnabled(AValue: Boolean);
     procedure SetSpinButtonPlacementMode(AValue: Integer);
     procedure SetValidationMode(AValue: Integer);
     procedure SetFractionDigits(AValue: Integer);
     procedure ValidateInput;
-    procedure StepValue(AChange: Extended);
+    procedure StepValue(AChange: Double);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
     procedure SelectAll;
@@ -827,10 +883,12 @@ function InitCWSNumberBox: ICWSNumberBox;
 type
   ICWSComboBox = interface(IUnknown)
     '{B81D4E72-9C36-4A05-AF18-6D2E7B3C9051}'
-    procedure CreateComboBox(AParent: TFmxObject);
+    procedure CreateComboBox(AParent: NativeInt);
     procedure DestroyComboBox;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetHeader(const AValue: WideString);
     procedure SetPlaceholderText(const AValue: WideString);
@@ -858,10 +916,12 @@ function InitCWSComboBox: ICWSComboBox;
 type
   ICWSMemo = interface(IUnknown)
     '{D61A8F42-3C75-4E91-B207-5F8D2A6C9043}'
-    procedure CreateMemo(AParent: TFmxObject);
+    procedure CreateMemo(AParent: NativeInt);
     procedure DestroyMemo;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
     procedure SetHeader(const AValue: WideString);
@@ -887,10 +947,12 @@ function InitCWSMemo: ICWSMemo;
 type
   ICWSAutoSuggestBox = interface(IUnknown)
     '{F2A64B91-3D7C-4E85-A019-6B2D9F40C753}'
-    procedure CreateAutoSuggestBox(AParent: TFmxObject);
+    procedure CreateAutoSuggestBox(AParent: NativeInt);
     procedure DestroyAutoSuggestBox;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
@@ -937,10 +999,12 @@ const
 type
   ICWSColorPicker = interface(IUnknown)
     '{8E4B2D71-6C95-4FA3-B821-3D7E9A50C264}'
-    procedure CreateColorPicker(AParent: TFmxObject);
+    procedure CreateColorPicker(AParent: NativeInt);
     procedure DestroyColorPicker;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetColor(AValue: Cardinal);
     function GetColor: Cardinal;
@@ -976,10 +1040,12 @@ const
 type
   ICWSInfoBar = interface(IUnknown)
     '{C71E5A94-2F83-4D6B-A109-8C3E7F52B640}'
-    procedure CreateInfoBar(AParent: TFmxObject);
+    procedure CreateInfoBar(AParent: NativeInt);
     procedure DestroyInfoBar;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetTitle(const AValue: WideString);
     procedure SetMessage(const AValue: WideString);
@@ -1016,10 +1082,12 @@ const
 type
   ICWSInfoBadge = interface(IUnknown)
     '{3F6B2D81-9A47-4C05-BE12-7D8A5F31C604}'
-    procedure CreateInfoBadge(AParent: TFmxObject);
+    procedure CreateInfoBadge(AParent: NativeInt);
     procedure DestroyInfoBadge;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetValue(AValue: Integer);
     function GetValue: Integer;
@@ -1062,14 +1130,16 @@ const
 type
   ICWSCalendarView = interface(IUnknown)
     '{6E2A9F41-7C53-4D80-B219-5F8A3C6E7042}'
-    procedure CreateCalendarView(AParent: TFmxObject);
+    procedure CreateCalendarView(AParent: NativeInt);
     procedure DestroyCalendarView;
     procedure SetPosition(X, Y: Single);
-    procedure SetSelectedDate(AValue: Extended);
-    function GetSelectedDate: Extended;
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
+    procedure SetSelectedDate(AValue: Double);
+    function GetSelectedDate: Double;
     function GetSelectedDateText: WideString;
-    procedure SetDisplayDate(AValue: Extended);
-    function GetDisplayDate: Extended;
+    procedure SetDisplayDate(AValue: Double);
+    function GetDisplayDate: Double;
     function GetDisplayDateText: WideString;
     procedure SetDisplayMode(AValue: Integer);
     function GetDisplayMode: Integer;
@@ -1077,8 +1147,8 @@ type
     function GetSelectionMode: Integer;
     procedure SetFirstDayOfWeek(AValue: Integer);
     function GetFirstDayOfWeek: Integer;
-    procedure SetMinDate(AValue: Extended);
-    procedure SetMaxDate(AValue: Extended);
+    procedure SetMinDate(AValue: Double);
+    procedure SetMaxDate(AValue: Double);
     procedure SetLocale(const AValue: WideString);
     procedure SetAnimate(AValue: Boolean);
     procedure SetOnSelectedDateChanged(ACallback: NativeInt);
@@ -1096,19 +1166,21 @@ function InitCWSCalendarView: ICWSCalendarView;
 type
   ICWSCalendarDatePicker = interface(IUnknown)
     '{8B3D6F21-4A75-4C90-AE16-2F9D7B5C8043}'
-    procedure CreateCalendarDatePicker(AParent: TFmxObject);
+    procedure CreateCalendarDatePicker(AParent: NativeInt);
     procedure DestroyCalendarDatePicker;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
-    procedure SetDate(AValue: Extended);
-    function GetDate: Extended;
+    procedure SetDate(AValue: Double);
+    function GetDate: Double;
     function GetDateText: WideString;
     procedure SetDateFormat(const AValue: WideString);
     procedure SetHeader(const AValue: WideString);
     procedure SetPlaceholderText(const AValue: WideString);
-    procedure SetMinDate(AValue: Extended);
-    procedure SetMaxDate(AValue: Extended);
+    procedure SetMinDate(AValue: Double);
+    procedure SetMaxDate(AValue: Double);
     procedure SetFirstDayOfWeek(AValue: Integer);
     function GetFirstDayOfWeek: Integer;
     procedure SetLocale(const AValue: WideString);
@@ -1135,13 +1207,15 @@ const
 type
   ICWSDatePicker = interface(IUnknown)
     '{B1347D2A-6F51-4A92-8C3D-5E7A1B9D6048}'
-    procedure CreateDatePicker(AParent: TFmxObject);
+    procedure CreateDatePicker(AParent: NativeInt);
     procedure DestroyDatePicker;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
-    procedure SetDate(AValue: Extended);
-    function GetDate: Extended;
+    procedure SetDate(AValue: Double);
+    function GetDate: Double;
     function GetDateText: WideString;
     procedure ClearDate;
     procedure SetHasDate(AValue: Boolean);
@@ -1176,13 +1250,15 @@ const
 type
   ICWSTimePicker = interface(IUnknown)
     '{D7A21C84-5B39-4E60-9F12-8C3A6D5E704B}'
-    procedure CreateTimePicker(AParent: TFmxObject);
+    procedure CreateTimePicker(AParent: NativeInt);
     procedure DestroyTimePicker;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetAutoSize(AValue: Boolean);
-    procedure SetTime(AValue: Extended);
-    function GetTime: Extended;
+    procedure SetTime(AValue: Double);
+    function GetTime: Double;
     function GetTimeText: WideString;
     procedure ClearTime;
     procedure SetHasTime(AValue: Boolean);
@@ -1219,11 +1295,13 @@ const
 type
   ICWSPanel = interface(IUnknown)
     '{F28D9A61-3C74-4E80-91B6-A5D2C7E34052}'
-    procedure CreatePanel(AParent: TFmxObject);
+    procedure CreatePanel(AParent: NativeInt);
     procedure DestroyPanel;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetSurface(AValue: Integer);
     procedure SetFillColor(AValue: Cardinal);
     procedure SetBorderColor(AValue: Cardinal);
@@ -1249,11 +1327,13 @@ const
 type
   ICWSAcrylicPanel = interface(IUnknown)
     '{A73E8C15-2D64-4F91-B5A7-6C3D9E204851}'
-    procedure CreateAcrylicPanel(AParent: TFmxObject);
+    procedure CreateAcrylicPanel(AParent: NativeInt);
     procedure DestroyAcrylicPanel;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetSurface(AValue: Integer);
     procedure SetFillColor(AValue: Cardinal);
     procedure SetBorderColor(AValue: Cardinal);
@@ -1262,7 +1342,7 @@ type
     procedure SetCornerSmoothing(AValue: Single);
     procedure SetClipChildren(AValue: Boolean);
     procedure SetShadow(AValue: Integer);
-    procedure SetBackdropSource(AValue: TFmxObject);
+    procedure SetBackdropSource(AValue: NativeInt);
     procedure SetBlurRadius(AValue: Single);
     function GetBlurRadius: Single;
     procedure InvalidateBackdrop;
@@ -1289,11 +1369,13 @@ const
 type
   ICWSScrollBox = interface(IUnknown)
     '{D5B2A781-9C46-4E20-BF83-6A17D4C9502E}'
-    procedure CreateScrollBox(AParent: TFmxObject);
+    procedure CreateScrollBox(AParent: NativeInt);
     procedure DestroyScrollBox;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetScrollDirections(AValue: Integer);
     procedure SetShowScrollBars(AValue: Boolean);
     procedure SetSmoothScrolling(AValue: Boolean);
@@ -1327,11 +1409,13 @@ const
 type
   ICWSExpander = interface(IUnknown)
     '{A62E4F91-7C35-4B18-9D02-E6A1C8F57340}'
-    procedure CreateExpander(AParent: TFmxObject);
+    procedure CreateExpander(AParent: NativeInt);
     procedure DestroyExpander;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetHeader(const AValue: WideString);
     procedure SetIsExpanded(AValue: Boolean);
     function GetIsExpanded: Boolean;
@@ -1357,11 +1441,13 @@ function InitCWSExpander: ICWSExpander;
 type
   ICWSSettingsCard = interface(IUnknown)
     '{B73C1D84-6E2A-4F91-9C35-7A2E6D1048B5}'
-    procedure CreateSettingsCard(AParent: TFmxObject);
+    procedure CreateSettingsCard(AParent: NativeInt);
     procedure DestroySettingsCard;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetHeader(const AValue: WideString);
     procedure SetDescription(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
@@ -1386,11 +1472,13 @@ function InitCWSSettingsCard: ICWSSettingsCard;
 type
   ICWSSettingsExpander = interface(IUnknown)
     '{C84F2A71-5D93-4B06-8E21-A7C5D3409F62}'
-    procedure CreateSettingsExpander(AParent: TFmxObject);
+    procedure CreateSettingsExpander(AParent: NativeInt);
     procedure DestroySettingsExpander;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetHeader(const AValue: WideString);
     procedure SetDescription(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
@@ -1398,7 +1486,8 @@ type
     procedure SetIsExpanded(AValue: Boolean);
     function GetIsExpanded: Boolean;
     procedure SetAnimations(AValue: Boolean);
-    function AddItem(const AHeader, ADescription: WideString): TFmxObject;
+    function AddItem(const AHeader, ADescription: WideString)
+      : TFmxObject;
     function GetItemCount: Integer;
     function GetCollapsedHeight: Single;
     function GetExpandedHeight: Single;
@@ -1421,11 +1510,13 @@ const
 type
   ICWSStackPanel = interface(IUnknown)
     '{E14A6B83-2C59-4D70-9F31-8B6C5A2D7041}'
-    procedure CreateStackPanel(AParent: TFmxObject);
+    procedure CreateStackPanel(AParent: NativeInt);
     procedure DestroyStackPanel;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetOrientation(AValue: Integer);
     procedure SetSpacing(AValue: Single);
     procedure SetAutoSize(AValue: Boolean);
@@ -1478,11 +1569,13 @@ function InitCWSPopupMenu: ICWSPopupMenu;
 type
   ICWSMenuBar = interface(IUnknown)
     '{B24F8D61-7C35-4A90-9E12-6D3B5F708241}'
-    procedure CreateMenuBar(AParent: TFmxObject);
+    procedure CreateMenuBar(AParent: NativeInt);
     procedure DestroyMenuBar;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetMenu(const AMenu: ICWSPopupMenu);
     function GetTitleCount: Integer;
     function GetOpenIndex: Integer;
@@ -1519,20 +1612,24 @@ const
 type
   ICWSCommandBar = interface(IUnknown)
     '{D37A9E61-4B82-4C5F-9A13-E6B7028D451C}'
-    procedure CreateCommandBar(AParent: TFmxObject);
+    procedure CreateCommandBar(AParent: NativeInt);
     procedure DestroyCommandBar;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure SetLabelPosition(AValue: Integer);
     procedure SetCommandAlignment(AValue: Integer);
     procedure SetOverflowButtonVisibility(AValue: Integer);
     procedure SetDynamicOverflowEnabled(AValue: Boolean);
     procedure SetAutoSize(AValue: Boolean);
-    function AddPrimaryCommand(AKind: Integer; const AText, AGlyph,
-      AIconFontFamily: WideString; ACallback: NativeInt): Integer;
-    function AddSecondaryCommand(AKind: Integer; const AText, AGlyph,
-      AIconFontFamily: WideString; ACallback: NativeInt): Integer;
+    function AddPrimaryCommand(AKind: Integer;
+      const AText, AGlyph, AIconFontFamily: WideString; ACallback: NativeInt)
+      : Integer;
+    function AddSecondaryCommand(AKind: Integer;
+      const AText, AGlyph, AIconFontFamily: WideString; ACallback: NativeInt)
+      : Integer;
     function GetPrimaryCommandCount: Integer;
     function GetSecondaryCommandCount: Integer;
     procedure SetCommandEnabled(ASecondary: Boolean; AIndex: Integer;
@@ -1541,7 +1638,8 @@ type
       AValue: Boolean);
     procedure SetCommandChecked(ASecondary: Boolean; AIndex: Integer;
       AValue: Boolean);
-    function GetCommandChecked(ASecondary: Boolean; AIndex: Integer): Boolean;
+    function GetCommandChecked(ASecondary: Boolean; AIndex: Integer)
+      : Boolean;
     procedure OpenOverflow;
     procedure CloseOverflow;
     function IsOverflowOpen: Boolean;
@@ -1570,17 +1668,20 @@ const
 type
   ICWSListView = interface(IUnknown)
     '{E61B8A43-9D52-4F07-A3C6-81D5E7204B96}'
-    procedure CreateListView(AParent: TFmxObject);
+    procedure CreateListView(AParent: NativeInt);
     procedure DestroyListView;
     function GetHandle: TFmxObject;
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     function AddItem(const AText, ADetail: WideString): Integer;
     procedure ClearItems;
     function GetCount: Integer;
     function GetItemText(AIndex: Integer): WideString;
     function GetItemDetail(AIndex: Integer): WideString;
     procedure SetItemText(AIndex: Integer; const AText: WideString);
-    procedure SetItemDetail(AIndex: Integer; const ADetail: WideString);
+    procedure SetItemDetail(AIndex: Integer;
+      const ADetail: WideString);
     procedure SetItemEnabled(AIndex: Integer; AValue: Boolean);
     procedure SetItemSelected(AIndex: Integer; AValue: Boolean);
     function GetItemSelected(AIndex: Integer): Boolean;
@@ -1632,16 +1733,20 @@ const
 type
   ICWSTableView = interface(IUnknown)
     '{F52C8A71-3D94-4B60-9E17-A6C1D8042F35}'
-    procedure CreateTableView(AParent: TFmxObject);
+    procedure CreateTableView(AParent: NativeInt);
     procedure DestroyTableView;
     function GetHandle: TFmxObject;
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    function AddColumn(const AHeader: WideString; AWidth: Integer): Integer;
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
+    function AddColumn(const AHeader: WideString; AWidth: Integer)
+      : Integer;
     procedure DeleteColumn(AIndex: Integer);
     procedure ClearColumns;
     function GetColumnCount: Integer;
     function GetColumnHeader(AIndex: Integer): WideString;
-    procedure SetColumnHeader(AIndex: Integer; const AHeader: WideString);
+    procedure SetColumnHeader(AIndex: Integer;
+      const AHeader: WideString);
     function GetColumnWidth(AIndex: Integer): Integer;
     procedure SetColumnWidth(AIndex, AWidth: Integer);
     procedure SetColumnVisible(AIndex: Integer; AValue: Boolean);
@@ -1653,8 +1758,10 @@ type
     procedure ClearRows;
     function GetRowCount: Integer;
     function GetCellText(AColumn, ASourceRow: Integer): WideString;
-    procedure SetCellText(AColumn, ASourceRow: Integer; const AValue: WideString);
-    function GetDisplayCellText(AColumn, ADisplayRow: Integer): WideString;
+    procedure SetCellText(AColumn, ASourceRow: Integer;
+      const AValue: WideString);
+    function GetDisplayCellText(AColumn, ADisplayRow: Integer)
+      : WideString;
     function GetSourceRow(ADisplayRow: Integer): Integer;
     function GetDisplayRow(ASourceRow: Integer): Integer;
     procedure SetDensity(AValue: Integer);
@@ -1710,14 +1817,17 @@ const
 type
   ICWSNavigationView = interface(IUnknown)
     '{E8B42D71-5C96-4A13-8D27-1F60B3C9A542}'
-    procedure CreateNavigationView(AParent: TFmxObject);
+    procedure CreateNavigationView(AParent: NativeInt);
     procedure DestroyNavigationView;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
-    function AddMenuItem(const AText, AGlyph, APageKey: WideString): Integer;
-    function AddFooterItem(const AText, AGlyph, APageKey: WideString): Integer;
+    procedure SetAnchors(AValue: Integer);
+    function AddMenuItem(const AText, AGlyph, APageKey: WideString)
+      : Integer;
+    function AddFooterItem(const AText, AGlyph, APageKey: WideString)
+      : Integer;
     function AddMenuSeparator: Integer;
     function AddMenuHeader(const AText: WideString): Integer;
     function AddFooterSeparator: Integer;
@@ -1727,11 +1837,16 @@ type
     procedure ClearItems;
     function GetMenuItemCount: Integer;
     function GetFooterItemCount: Integer;
-    function GetItemText(AFooter: Boolean; AIndex: Integer): WideString;
-    function GetItemPageKey(AFooter: Boolean; AIndex: Integer): WideString;
-    procedure SetItemPageKey(AFooter: Boolean; AIndex: Integer; const APageKey: WideString);
-    procedure SetItemEnabled(AFooter: Boolean; AIndex: Integer; AValue: Boolean);
-    procedure SetItemVisible(AFooter: Boolean; AIndex: Integer; AValue: Boolean);
+    function GetItemText(AFooter: Boolean; AIndex: Integer)
+      : WideString;
+    function GetItemPageKey(AFooter: Boolean; AIndex: Integer)
+      : WideString;
+    procedure SetItemPageKey(AFooter: Boolean; AIndex: Integer;
+      const APageKey: WideString);
+    procedure SetItemEnabled(AFooter: Boolean; AIndex: Integer;
+      AValue: Boolean);
+    procedure SetItemVisible(AFooter: Boolean; AIndex: Integer;
+      AValue: Boolean);
     procedure SetSelectedIndex(AIndex: Integer);
     procedure SetSelectedFooterIndex(AIndex: Integer);
     function GetSelectedIndex: Integer;
@@ -1768,14 +1883,16 @@ function InitCWSNavigationView: ICWSNavigationView;
 type
   ICWSFrame = interface(IUnknown)
     '{C7A51E83-9D24-4F60-A218-6E3B5D7C9042}'
-    procedure CreateFrame(AParent: TFmxObject);
+    procedure CreateFrame(AParent: NativeInt);
     procedure DestroyFrame;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
-    procedure SetNavigationView(AView: TFmxObject);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
+    procedure SetNavigationView(AView: NativeInt);
     function Navigate(const APageKey: WideString): Boolean;
-    function GetCurrentPageContent: TFmxObject;
+    function GetCurrentPageContent: NativeInt;
     function GetCurrentPageKey: WideString;
     function GoBack: Boolean;
     function GoForward: Boolean;
@@ -2013,11 +2130,13 @@ function InitCWSTitleBar(AForm: TFmxObject): ICWSTitleBar;
 type
   ICWSHeroImage = interface(IUnknown)
     '{D54A21F8-7C36-4B91-AE50-2F8C6D13B740}'
-    procedure CreateHeroImage(AParent: TFmxObject);
+    procedure CreateHeroImage(AParent: NativeInt);
     procedure DestroyHeroImage;
-    function GetHandle: TFmxObject;
+    function GetHandle: NativeInt;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure LoadFromFile(const AFileName: WideString);
     procedure LoadThemeFiles(const ALightFile, ADarkFile: WideString);
     procedure SetFadeHeight(AValue: Single);
@@ -2035,17 +2154,19 @@ function InitCWSHeroImage: ICWSHeroImage;
 type
   ICWSImage = interface(IUnknown)
     '{A9D6C3F1-72B8-4E05-9C41-6F2D8A7B305E}'
-    procedure CreateImage(AParent: TFmxObject);
+    procedure CreateImage(AParent: NativeInt);
     procedure DestroyImage;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetAlign(AValue: Integer);
+    procedure SetAnchors(AValue: Integer);
     procedure LoadFromFile(const AFileName: WideString);
     procedure ClearImage;
     procedure SetWrapMode(AValue: Integer);
     procedure SetOpacity(AValue: Single);
     procedure SetHitTest(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
-    function GetHandle: TFmxObject;
+    function GetHandle: NativeInt;
   end;
 
 function InitCWSImage: ICWSImage;
