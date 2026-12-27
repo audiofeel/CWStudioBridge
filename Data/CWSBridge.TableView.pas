@@ -34,6 +34,12 @@ type
     procedure DeleteRow(ASourceRow: Integer); stdcall;
     procedure ClearRows; stdcall;
     function GetRowCount: Integer; stdcall;
+    procedure SetVirtualMode(AValue: Boolean); stdcall;
+    procedure SetRowCount(AValue: Integer); stdcall;
+    procedure SetHasMoreItems(AValue: Boolean); stdcall;
+    function GetHasMoreItems: Boolean; stdcall;
+    procedure SetVirtualCellText(const AValue: WideString); stdcall;
+    procedure SetVirtualCellLoaded(AValue: Boolean); stdcall;
     function GetCellText(AColumn, ASourceRow: Integer): WideString; stdcall;
     procedure SetCellText(AColumn, ASourceRow: Integer;
       const AValue: WideString); stdcall;
@@ -66,6 +72,11 @@ type
     function GetSortColumn: Integer; stdcall;
     function GetSortDirection: Integer; stdcall;
     procedure SortByColumn(AColumn, ADirection: Integer); stdcall;
+    procedure SetOnGetCellText(ACallback: NativeInt); stdcall;
+    procedure SetOnRangeNeeded(ACallback: NativeInt); stdcall;
+    procedure SetOnLoadMore(ACallback: NativeInt); stdcall;
+    procedure InvalidateRows(AFirst, ALast: Integer); stdcall;
+    procedure RefreshData; stdcall;
     procedure SetOnSelectionChanged(ACallback: NativeInt); stdcall;
     procedure SetOnSorted(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -82,6 +93,8 @@ type
   end;
 
   TCWSTableViewCallback = procedure; stdcall;
+  TCWSTableViewCellCallback = procedure(AColumn, ARow: Integer); stdcall;
+  TCWSTableViewRangeCallback = procedure(AFirst, ALast: Integer); stdcall;
 
   TCWSTableView = class(TInterfacedObject, ICWSTableView)
   private
@@ -89,6 +102,12 @@ type
     FOwner: TCWSTableViewOwner;
     FOnSelectionChangedCallback: NativeInt;
     FOnSortedCallback: NativeInt;
+    FOnGetCellTextCallback: NativeInt;
+    FOnRangeNeededCallback: NativeInt;
+    FOnLoadMoreCallback: NativeInt;
+    FVirtualCellText: string;
+    FVirtualCellLoaded: Boolean;
+    FVirtualCellActive: Boolean;
 
     function RequireTable: TCWSFMXTableView;
     function RequireColumn(AIndex: Integer): TCWSFMXTableColumn;
@@ -96,6 +115,10 @@ type
     procedure TableSelectionChanged(Sender: TObject);
     procedure TableSorted(Sender: TObject; const AColumn: TCWSFMXTableColumn;
       const ADirection: TCWSFMXTableSortDirection);
+    procedure GetCellText(Sender: TObject; const AColumn: TCWSFMXTableColumn;
+      const ARow: Integer; var AText: string; var ALoaded: Boolean);
+    procedure RangeNeeded(Sender: TObject; const AFirst, ALast: Integer);
+    procedure LoadMore(Sender: TObject);
   public
     destructor Destroy; override;
 
@@ -123,6 +146,12 @@ type
     procedure DeleteRow(ASourceRow: Integer); stdcall;
     procedure ClearRows; stdcall;
     function GetRowCount: Integer; stdcall;
+    procedure SetVirtualMode(AValue: Boolean); stdcall;
+    procedure SetRowCount(AValue: Integer); stdcall;
+    procedure SetHasMoreItems(AValue: Boolean); stdcall;
+    function GetHasMoreItems: Boolean; stdcall;
+    procedure SetVirtualCellText(const AValue: WideString); stdcall;
+    procedure SetVirtualCellLoaded(AValue: Boolean); stdcall;
     function GetCellText(AColumn, ASourceRow: Integer): WideString; stdcall;
     procedure SetCellText(AColumn, ASourceRow: Integer;
       const AValue: WideString); stdcall;
@@ -155,6 +184,11 @@ type
     function GetSortColumn: Integer; stdcall;
     function GetSortDirection: Integer; stdcall;
     procedure SortByColumn(AColumn, ADirection: Integer); stdcall;
+    procedure SetOnGetCellText(ACallback: NativeInt); stdcall;
+    procedure SetOnRangeNeeded(ACallback: NativeInt); stdcall;
+    procedure SetOnLoadMore(ACallback: NativeInt); stdcall;
+    procedure InvalidateRows(AFirst, ALast: Integer); stdcall;
+    procedure RefreshData; stdcall;
     procedure SetOnSelectionChanged(ACallback: NativeInt); stdcall;
     procedure SetOnSorted(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -177,6 +211,10 @@ begin
     FWrapper.FOwner := nil;
     FWrapper.FOnSelectionChangedCallback := 0;
     FWrapper.FOnSortedCallback := 0;
+    FWrapper.FOnGetCellTextCallback := 0;
+    FWrapper.FOnRangeNeededCallback := 0;
+    FWrapper.FOnLoadMoreCallback := 0;
+    FWrapper.FVirtualCellActive := False;
   end;
 
   inherited;
@@ -215,6 +253,21 @@ begin
     FTable.OnSorted := nil
   else
     FTable.OnSorted := TableSorted;
+
+  if FOnGetCellTextCallback = 0 then
+    FTable.OnGetCellText := nil
+  else
+    FTable.OnGetCellText := GetCellText;
+
+  if FOnRangeNeededCallback = 0 then
+    FTable.OnRangeNeeded := nil
+  else
+    FTable.OnRangeNeeded := RangeNeeded;
+
+  if FOnLoadMoreCallback = 0 then
+    FTable.OnLoadMore := nil
+  else
+    FTable.OnLoadMore := LoadMore;
 end;
 
 procedure TCWSTableView.TableSelectionChanged(Sender: TObject);
@@ -238,6 +291,52 @@ begin
     Exit;
 
   Callback := TCWSTableViewCallback(Pointer(FOnSortedCallback));
+  Callback;
+end;
+
+procedure TCWSTableView.GetCellText(Sender: TObject;
+  const AColumn: TCWSFMXTableColumn; const ARow: Integer;
+  var AText: string; var ALoaded: Boolean);
+var
+  Callback: TCWSTableViewCellCallback;
+begin
+  FVirtualCellText := '';
+  FVirtualCellLoaded := True;
+  FVirtualCellActive := True;
+  try
+    if FOnGetCellTextCallback <> 0 then
+    begin
+      Callback := TCWSTableViewCellCallback(Pointer(FOnGetCellTextCallback));
+      Callback(AColumn.Index, ARow);
+    end;
+
+    AText := FVirtualCellText;
+    ALoaded := FVirtualCellLoaded;
+  finally
+    FVirtualCellActive := False;
+  end;
+end;
+
+procedure TCWSTableView.RangeNeeded(Sender: TObject;
+  const AFirst, ALast: Integer);
+var
+  Callback: TCWSTableViewRangeCallback;
+begin
+  if FOnRangeNeededCallback = 0 then
+    Exit;
+
+  Callback := TCWSTableViewRangeCallback(Pointer(FOnRangeNeededCallback));
+  Callback(AFirst, ALast);
+end;
+
+procedure TCWSTableView.LoadMore(Sender: TObject);
+var
+  Callback: TCWSTableViewCallback;
+begin
+  if FOnLoadMoreCallback = 0 then
+    Exit;
+
+  Callback := TCWSTableViewCallback(Pointer(FOnLoadMoreCallback));
   Callback;
 end;
 
@@ -280,8 +379,15 @@ begin
   begin
     FTable.OnSelectionChanged := nil;
     FTable.OnSorted := nil;
+    FTable.OnGetCellText := nil;
+    FTable.OnRangeNeeded := nil;
+    FTable.OnLoadMore := nil;
     FOnSelectionChangedCallback := 0;
     FOnSortedCallback := 0;
+    FOnGetCellTextCallback := 0;
+    FOnRangeNeededCallback := 0;
+    FOnLoadMoreCallback := 0;
+    FVirtualCellActive := False;
     FTable.EndEdit(False);
     FTable.Free;
     FTable := nil;
@@ -449,6 +555,42 @@ end;
 function TCWSTableView.GetRowCount: Integer;
 begin
   Result := RequireTable.RowCount;
+end;
+
+procedure TCWSTableView.SetVirtualMode(AValue: Boolean);
+begin
+  RequireTable.VirtualMode := AValue;
+end;
+
+procedure TCWSTableView.SetRowCount(AValue: Integer);
+begin
+  RequireTable.RowCount := AValue;
+end;
+
+procedure TCWSTableView.SetHasMoreItems(AValue: Boolean);
+begin
+  RequireTable.HasMoreItems := AValue;
+end;
+
+function TCWSTableView.GetHasMoreItems: Boolean;
+begin
+  Result := RequireTable.HasMoreItems;
+end;
+
+procedure TCWSTableView.SetVirtualCellText(const AValue: WideString);
+begin
+  if not FVirtualCellActive then
+    raise EInvalidOpException.Create('Virtual cell setters are only valid inside OnGetCellText.');
+
+  FVirtualCellText := AValue;
+end;
+
+procedure TCWSTableView.SetVirtualCellLoaded(AValue: Boolean);
+begin
+  if not FVirtualCellActive then
+    raise EInvalidOpException.Create('Virtual cell setters are only valid inside OnGetCellText.');
+
+  FVirtualCellLoaded := AValue;
 end;
 
 function TCWSTableView.GetCellText(AColumn, ASourceRow: Integer): WideString;
@@ -651,6 +793,34 @@ begin
     Column := RequireColumn(AColumn);
 
   Table.SortBy(Column, TCWSFMXTableSortDirection(ADirection));
+end;
+
+procedure TCWSTableView.SetOnGetCellText(ACallback: NativeInt);
+begin
+  FOnGetCellTextCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSTableView.SetOnRangeNeeded(ACallback: NativeInt);
+begin
+  FOnRangeNeededCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSTableView.SetOnLoadMore(ACallback: NativeInt);
+begin
+  FOnLoadMoreCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSTableView.InvalidateRows(AFirst, ALast: Integer);
+begin
+  RequireTable.InvalidateRows(AFirst, ALast);
+end;
+
+procedure TCWSTableView.RefreshData;
+begin
+  RequireTable.RefreshData;
 end;
 
 procedure TCWSTableView.SetOnSelectionChanged(ACallback: NativeInt);

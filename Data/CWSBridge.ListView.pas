@@ -19,6 +19,14 @@ type
     function AddItem(const AText, ADetail: WideString): Integer; stdcall;
     procedure ClearItems; stdcall;
     function GetCount: Integer; stdcall;
+    procedure SetVirtualMode(AValue: Boolean); stdcall;
+    procedure SetItemCount(AValue: Integer); stdcall;
+    procedure SetHasMoreItems(AValue: Boolean); stdcall;
+    function GetHasMoreItems: Boolean; stdcall;
+    procedure SetVirtualItemText(const AValue: WideString); stdcall;
+    procedure SetVirtualItemDetail(const AValue: WideString); stdcall;
+    procedure SetVirtualItemEnabled(AValue: Boolean); stdcall;
+    procedure SetVirtualItemLoaded(AValue: Boolean); stdcall;
     function GetItemText(AIndex: Integer): WideString; stdcall;
     function GetItemDetail(AIndex: Integer): WideString; stdcall;
     procedure SetItemText(AIndex: Integer; const AText: WideString); stdcall;
@@ -41,6 +49,11 @@ type
     procedure SetItemHeight(AValue: Integer); stdcall;
     procedure SetEmptyText(const AValue: WideString); stdcall;
     procedure SetSmoothScrolling(AValue: Boolean); stdcall;
+    procedure SetOnGetItem(ACallback: NativeInt); stdcall;
+    procedure SetOnRangeNeeded(ACallback: NativeInt); stdcall;
+    procedure SetOnLoadMore(ACallback: NativeInt); stdcall;
+    procedure InvalidateItems(AFirst, ALast: Integer); stdcall;
+    procedure RefreshItems; stdcall;
     procedure SetOnItemClick(ACallback: NativeInt); stdcall;
     procedure SetOnSelectionChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -57,6 +70,8 @@ type
   end;
 
   TCWSListViewCallback = procedure; stdcall;
+  TCWSListViewGetItemCallback = procedure(AIndex: Integer); stdcall;
+  TCWSListViewRangeCallback = procedure(AFirst, ALast: Integer); stdcall;
 
   TCWSListView = class(TInterfacedObject, ICWSListView)
   private
@@ -64,12 +79,20 @@ type
     FOwner: TCWSListViewOwner;
     FOnItemClickCallback: NativeInt;
     FOnSelectionChangedCallback: NativeInt;
+    FOnGetItemCallback: NativeInt;
+    FOnRangeNeededCallback: NativeInt;
+    FOnLoadMoreCallback: NativeInt;
+    FVirtualItem: TCWSFMXListItem;
 
     function RequireListView: TCWSFMXListView;
     function RequireItem(AIndex: Integer): TCWSFMXListItem;
     procedure ApplyCallbacks;
     procedure ListItemClick(Sender: TObject; const AIndex: Integer);
     procedure SelectionChanged(Sender: TObject);
+    procedure GetVirtualItem(Sender: TObject; const AIndex: Integer;
+      const AItem: TCWSFMXListItem);
+    procedure RangeNeeded(Sender: TObject; const AFirst, ALast: Integer);
+    procedure LoadMore(Sender: TObject);
   public
     destructor Destroy; override;
 
@@ -82,6 +105,14 @@ type
     function AddItem(const AText, ADetail: WideString): Integer; stdcall;
     procedure ClearItems; stdcall;
     function GetCount: Integer; stdcall;
+    procedure SetVirtualMode(AValue: Boolean); stdcall;
+    procedure SetItemCount(AValue: Integer); stdcall;
+    procedure SetHasMoreItems(AValue: Boolean); stdcall;
+    function GetHasMoreItems: Boolean; stdcall;
+    procedure SetVirtualItemText(const AValue: WideString); stdcall;
+    procedure SetVirtualItemDetail(const AValue: WideString); stdcall;
+    procedure SetVirtualItemEnabled(AValue: Boolean); stdcall;
+    procedure SetVirtualItemLoaded(AValue: Boolean); stdcall;
     function GetItemText(AIndex: Integer): WideString; stdcall;
     function GetItemDetail(AIndex: Integer): WideString; stdcall;
     procedure SetItemText(AIndex: Integer; const AText: WideString); stdcall;
@@ -104,6 +135,11 @@ type
     procedure SetItemHeight(AValue: Integer); stdcall;
     procedure SetEmptyText(const AValue: WideString); stdcall;
     procedure SetSmoothScrolling(AValue: Boolean); stdcall;
+    procedure SetOnGetItem(ACallback: NativeInt); stdcall;
+    procedure SetOnRangeNeeded(ACallback: NativeInt); stdcall;
+    procedure SetOnLoadMore(ACallback: NativeInt); stdcall;
+    procedure InvalidateItems(AFirst, ALast: Integer); stdcall;
+    procedure RefreshItems; stdcall;
     procedure SetOnItemClick(ACallback: NativeInt); stdcall;
     procedure SetOnSelectionChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -126,6 +162,10 @@ begin
     FWrapper.FOwner := nil;
     FWrapper.FOnItemClickCallback := 0;
     FWrapper.FOnSelectionChangedCallback := 0;
+    FWrapper.FOnGetItemCallback := 0;
+    FWrapper.FOnRangeNeededCallback := 0;
+    FWrapper.FOnLoadMoreCallback := 0;
+    FWrapper.FVirtualItem := nil;
   end;
 
   inherited;
@@ -164,6 +204,21 @@ begin
     FListView.OnSelectionChanged := nil
   else
     FListView.OnSelectionChanged := SelectionChanged;
+
+  if FOnGetItemCallback = 0 then
+    FListView.OnGetItem := nil
+  else
+    FListView.OnGetItem := GetVirtualItem;
+
+  if FOnRangeNeededCallback = 0 then
+    FListView.OnRangeNeeded := nil
+  else
+    FListView.OnRangeNeeded := RangeNeeded;
+
+  if FOnLoadMoreCallback = 0 then
+    FListView.OnLoadMore := nil
+  else
+    FListView.OnLoadMore := LoadMore;
 end;
 
 procedure TCWSListView.ListItemClick(Sender: TObject; const AIndex: Integer);
@@ -185,6 +240,45 @@ begin
     Exit;
 
   Callback := TCWSListViewCallback(Pointer(FOnSelectionChangedCallback));
+  Callback;
+end;
+
+procedure TCWSListView.GetVirtualItem(Sender: TObject; const AIndex: Integer;
+  const AItem: TCWSFMXListItem);
+var
+  Callback: TCWSListViewGetItemCallback;
+begin
+  FVirtualItem := AItem;
+  try
+    if FOnGetItemCallback = 0 then
+      Exit;
+
+    Callback := TCWSListViewGetItemCallback(Pointer(FOnGetItemCallback));
+    Callback(AIndex);
+  finally
+    FVirtualItem := nil;
+  end;
+end;
+
+procedure TCWSListView.RangeNeeded(Sender: TObject; const AFirst, ALast: Integer);
+var
+  Callback: TCWSListViewRangeCallback;
+begin
+  if FOnRangeNeededCallback = 0 then
+    Exit;
+
+  Callback := TCWSListViewRangeCallback(Pointer(FOnRangeNeededCallback));
+  Callback(AFirst, ALast);
+end;
+
+procedure TCWSListView.LoadMore(Sender: TObject);
+var
+  Callback: TCWSListViewCallback;
+begin
+  if FOnLoadMoreCallback = 0 then
+    Exit;
+
+  Callback := TCWSListViewCallback(Pointer(FOnLoadMoreCallback));
   Callback;
 end;
 
@@ -227,8 +321,15 @@ begin
   begin
     FListView.OnItemClick := nil;
     FListView.OnSelectionChanged := nil;
+    FListView.OnGetItem := nil;
+    FListView.OnRangeNeeded := nil;
+    FListView.OnLoadMore := nil;
     FOnItemClickCallback := 0;
     FOnSelectionChangedCallback := 0;
+    FOnGetItemCallback := 0;
+    FOnRangeNeededCallback := 0;
+    FOnLoadMoreCallback := 0;
+    FVirtualItem := nil;
     FListView.Free;
     FListView := nil;
   end;
@@ -311,6 +412,58 @@ end;
 function TCWSListView.GetCount: Integer;
 begin
   Result := RequireListView.Count;
+end;
+
+procedure TCWSListView.SetVirtualMode(AValue: Boolean);
+begin
+  RequireListView.VirtualMode := AValue;
+end;
+
+procedure TCWSListView.SetItemCount(AValue: Integer);
+begin
+  RequireListView.ItemCount := AValue;
+end;
+
+procedure TCWSListView.SetHasMoreItems(AValue: Boolean);
+begin
+  RequireListView.HasMoreItems := AValue;
+end;
+
+function TCWSListView.GetHasMoreItems: Boolean;
+begin
+  Result := RequireListView.HasMoreItems;
+end;
+
+procedure TCWSListView.SetVirtualItemText(const AValue: WideString);
+begin
+  if FVirtualItem = nil then
+    raise EInvalidOpException.Create('Virtual item setters are only valid inside OnGetItem.');
+
+  FVirtualItem.Text := AValue;
+end;
+
+procedure TCWSListView.SetVirtualItemDetail(const AValue: WideString);
+begin
+  if FVirtualItem = nil then
+    raise EInvalidOpException.Create('Virtual item setters are only valid inside OnGetItem.');
+
+  FVirtualItem.Detail := AValue;
+end;
+
+procedure TCWSListView.SetVirtualItemEnabled(AValue: Boolean);
+begin
+  if FVirtualItem = nil then
+    raise EInvalidOpException.Create('Virtual item setters are only valid inside OnGetItem.');
+
+  FVirtualItem.Enabled := AValue;
+end;
+
+procedure TCWSListView.SetVirtualItemLoaded(AValue: Boolean);
+begin
+  if FVirtualItem = nil then
+    raise EInvalidOpException.Create('Virtual item setters are only valid inside OnGetItem.');
+
+  FVirtualItem.Loaded := AValue;
 end;
 
 function TCWSListView.GetItemText(AIndex: Integer): WideString;
@@ -440,6 +593,34 @@ end;
 procedure TCWSListView.SetSmoothScrolling(AValue: Boolean);
 begin
   RequireListView.SmoothScrolling := AValue;
+end;
+
+procedure TCWSListView.SetOnGetItem(ACallback: NativeInt);
+begin
+  FOnGetItemCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSListView.SetOnRangeNeeded(ACallback: NativeInt);
+begin
+  FOnRangeNeededCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSListView.SetOnLoadMore(ACallback: NativeInt);
+begin
+  FOnLoadMoreCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSListView.InvalidateItems(AFirst, ALast: Integer);
+begin
+  RequireListView.InvalidateItems(AFirst, ALast);
+end;
+
+procedure TCWSListView.RefreshItems;
+begin
+  RequireListView.RefreshItems;
 end;
 
 procedure TCWSListView.SetOnItemClick(ACallback: NativeInt);
