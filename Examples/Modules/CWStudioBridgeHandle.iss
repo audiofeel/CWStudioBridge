@@ -32,6 +32,10 @@ const
   CWS_CORNERS_ROUND       = 2;
   CWS_CORNERS_ROUND_SMALL = 3;
 
+  CWS_XY_FOCUS_AUTO     = 0;
+  CWS_XY_FOCUS_ENABLED  = 1;
+  CWS_XY_FOCUS_DISABLED = 2;
+
   CWS_ALIGN_NONE   = 0;
   CWS_ALIGN_TOP    = 1;
   CWS_ALIGN_LEFT   = 5;
@@ -69,6 +73,8 @@ type
     function GetResizable: Boolean;
     procedure SetBorderIcons(AValue: Integer);
     function GetBorderIcons: Integer;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer);
+    function GetXYFocusKeyboardNavigation: Integer;
     function IsDarkTheme: Boolean;
     function IsBackdropActive: Boolean;
     function IsCustomChromeActive: Boolean;
@@ -1686,6 +1692,8 @@ type
     procedure SetItemSelected(AIndex: Integer; AValue: Boolean);
     function GetItemSelected(AIndex: Integer): Boolean;
     procedure SetSelectionMode(AValue: Integer);
+    procedure SetSelectionFollowsFocus(AValue: Boolean);
+    function GetSelectionFollowsFocus: Boolean;
     procedure SetSelectedIndex(AIndex: Integer);
     function GetSelectedIndex: Integer;
     function GetCurrentIndex: Integer;
