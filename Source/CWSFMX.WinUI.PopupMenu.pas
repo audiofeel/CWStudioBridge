@@ -337,10 +337,7 @@ function TCWSFMXPopupMenu.BuildStyle: TCWSFMXMenuStyle;
 var
   Pal: TCWSFMXPalette;
 begin
-  if PopupComponent is TFmxObject then
-    Pal := FindPalette(PopupComponent)
-  else
-    Pal := FindPalette(Self);
+  Pal := FindPalette(Self);
   Result := TCWSFMXMenuStyle.FromPalette(Pal);
   // MenuFlyout look of WinUI controls: 14 px Segoe UI Variable Text.
   Result.FontFamily := WinUITextFontFamily;
