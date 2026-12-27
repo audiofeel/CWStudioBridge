@@ -22,6 +22,7 @@ var
   CWSDescription: ICWSTextBlock;
   CWSStatus: ICWSTextBlock;
   CWSToggleButton: ICWSButton;
+  CWSMinimizeToTray: ICWSCheckBox;
 
 procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
 begin
@@ -34,15 +35,23 @@ begin
     CWSStatus.SetText(AText);
 end;
 
+procedure MinimizeToTrayChanged;
+begin
+  CWSTray.SetMinimizeToTray(CWSMinimizeToTray.GetState = CWS_CHECK_STATE_CHECKED);
+  if CWSMinimizeToTray.GetState = CWS_CHECK_STATE_CHECKED then
+    SetStatus('Minimizing the window will send it back to the system tray.')
+  else
+    SetStatus('Minimizing the window will use normal taskbar behavior.');
+end;
+
 procedure TrayIconClick;
 begin
-  CWSForm.Show;
-  SetStatus('The tray icon was clicked. The demo window is still available.');
+  SetStatus('The tray icon was clicked. The demo window is being restored.');
 end;
 
 procedure TrayMenuOpenClick;
 begin
-  CWSForm.Show;
+  CWSTray.RestoreFromTray;
   SetStatus('Open demo selected from the tray context menu.');
 end;
 
@@ -63,7 +72,7 @@ end;
 
 procedure TrayBalloonClick;
 begin
-  CWSForm.Show;
+  CWSTray.RestoreFromTray;
   SetStatus('The notification balloon was clicked.');
 end;
 
@@ -113,7 +122,7 @@ begin
   CWSDescription.SetStyle(CWS_TEXTBLOCK_STYLE_BODY);
   CWSDescription.SetForeground(CWS_TEXTBLOCK_FOREGROUND_SECONDARY);
   CWSDescription.SetTextWrapping(CWS_TEXTBLOCK_WRAP);
-  CWSDescription.SetText('The icon appears in the Windows notification area. Left-click opens this window; right-click opens its context menu. Windows may place it inside the hidden-icons flyout.');
+  CWSDescription.SetText('The demo starts in the system tray. Left-click its icon to open the window; right-click for the context menu. Minimize to tray is enabled by default.');
 
   CWSStatus := InitCWSTextBlock;
   CWSStatus.CreateTextBlock(CWSForm.Handle);
@@ -129,6 +138,13 @@ begin
   CWSToggleButton.SetText('Hide tray icon');
   CWSToggleButton.SetButtonStyle(CWS_BUTTON_STYLE_ACCENT);
   CWSToggleButton.SetOnClick(CreateCallback(@ToggleTrayVisibilityClick));
+
+  CWSMinimizeToTray := InitCWSCheckBox;
+  CWSMinimizeToTray.CreateCheckBox(CWSForm.Handle);
+  CWSMinimizeToTray.SetAutoSize(False);
+  CWSMinimizeToTray.SetBounds(36, 322, 300, 34);
+  CWSMinimizeToTray.SetText('Minimize window to tray');
+  CWSMinimizeToTray.SetState(CWS_CHECK_STATE_CHECKED);
 
   CWSTrayMenu := InitCWSPopupMenu;
   CWSTrayMenu.CreatePopupMenu(CWSForm.Handle);
@@ -149,11 +165,11 @@ begin
   CWSTray.SetOnClick(CreateCallback(@TrayIconClick));
   CWSTray.SetOnBalloonClick(CreateCallback(@TrayBalloonClick));
   CWSTray.SetOnBalloonClose(CreateCallback(@TrayBalloonClose));
-  CWSTray.SetVisible(True);
+  CWSMinimizeToTray.SetOnChange(CreateCallback(@MinimizeToTrayChanged));
+  CWSTray.SetMinimizeToTray(CWSMinimizeToTray.GetState = CWS_CHECK_STATE_CHECKED);
+  CWSTray.HideToTray;
 
-  SetStatus('The tray icon is visible. Right-click it to open the context menu.');
-
-  CWSForm.Show;
+  SetStatus('The application starts in the system tray. Click the tray icon to open the demo window.');
 end;
 
 procedure DeinitializeSetup;
