@@ -13,6 +13,8 @@ type
     procedure DestroyRadioButtons; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure AddItem(const AValue: WideString); stdcall;
@@ -51,6 +53,8 @@ type
     procedure DestroyRadioButtons; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure AddItem(const AValue: WideString); stdcall;
@@ -67,7 +71,7 @@ function InitCWSRadioButtons: ICWSRadioButtons; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
+  System.Types, System.SysUtils, System.UITypes,
   FMX.Types;
 
 destructor TCWSRadioButtonsOwner.Destroy;
@@ -182,6 +186,39 @@ begin
   B.Position.Point := TPointF.Create(X, Y);
   B.Width := AWidth;
   B.Height := AHeight;
+end;
+
+procedure TCWSRadioButtons.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid check box alignment.');
+
+  RequireRadioButtons.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSRadioButtons.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid radio buttons anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireRadioButtons.Anchors := Anchors;
 end;
 
 procedure TCWSRadioButtons.SetAutoSize(AValue: Boolean);

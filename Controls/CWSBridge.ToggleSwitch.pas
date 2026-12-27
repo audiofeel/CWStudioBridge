@@ -13,6 +13,8 @@ type
     procedure DestroyToggleSwitch; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetOnText(const AValue: WideString); stdcall;
@@ -51,6 +53,8 @@ type
     procedure DestroyToggleSwitch; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetAlign(AValue: Integer); stdcall;
+    procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetOnText(const AValue: WideString); stdcall;
@@ -67,7 +71,7 @@ function InitCWSToggleSwitch: ICWSToggleSwitch; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
+  System.Types, System.SysUtils, System.UITypes,
   FMX.Types;
 
 destructor TCWSToggleSwitchOwner.Destroy;
@@ -182,6 +186,39 @@ begin
   S.Position.Point := TPointF.Create(X, Y);
   S.Width := AWidth;
   S.Height := AHeight;
+end;
+
+procedure TCWSToggleSwitch.SetAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TAlignLayout))) or
+    (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create('Invalid toggle switch alignment.');
+
+  RequireToggleSwitch.Align := TAlignLayout(AValue);
+end;
+
+procedure TCWSToggleSwitch.SetAnchors(AValue: Integer);
+var
+  Anchors: TAnchors;
+begin
+  if (AValue < 0) or (AValue > 15) then
+    raise Exception.Create('Invalid toggle switch anchors.');
+
+  Anchors := [];
+
+  if (AValue and 1) <> 0 then
+    Include(Anchors, TAnchorKind.akLeft);
+
+  if (AValue and 2) <> 0 then
+    Include(Anchors, TAnchorKind.akTop);
+
+  if (AValue and 4) <> 0 then
+    Include(Anchors, TAnchorKind.akRight);
+
+  if (AValue and 8) <> 0 then
+    Include(Anchors, TAnchorKind.akBottom);
+
+  RequireToggleSwitch.Anchors := Anchors;
 end;
 
 procedure TCWSToggleSwitch.SetAutoSize(AValue: Boolean);
