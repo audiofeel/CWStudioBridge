@@ -1949,6 +1949,12 @@ type
     function GetVisible: Boolean;
     procedure SetHint(const AValue: WideString);
     function GetHint: WideString;
+
+    procedure HideToTray;
+    procedure RestoreFromTray;
+    function GetInTray: Boolean;
+    procedure SetMinimizeToTray(AValue: Boolean);
+
     procedure SetIconGlyph(const AValue: WideString);
     procedure SetIconFontFamily(const AValue: WideString);
     procedure SetBalloonTitle(const AValue: WideString);
