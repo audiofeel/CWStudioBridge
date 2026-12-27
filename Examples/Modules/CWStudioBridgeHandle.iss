@@ -1826,6 +1826,8 @@ type
     procedure RefreshData;
     procedure SetOnSelectionChanged(ACallback: NativeInt);
     procedure SetOnSorted(ACallback: NativeInt);
+    procedure SetOnCellClick(ACallback: NativeInt);
+    procedure SetOnCellValueChanged(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
   end;
