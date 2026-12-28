@@ -64,7 +64,7 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppSafeName}}"; Filename: "{uninstallexe
 [Files]
 Source: "Files\LibraryHero-Light.jpg"; Flags: dontcopy
 Source: "Files\LibraryHero-Dark.jpg"; Flags: dontcopy
-Source: "Modules\CWStudioBridge.dll"; Flags: dontcopy
+Source: "..\Modules\CWStudioBridge.dll"; Flags: dontcopy
 Source: "Modules\FAExtract.dll"; Flags: dontcopy
 Source: "Unpack\unarc.dll"; Flags: dontcopy
 Source: "Files\setup.ico"; Flags: dontcopy
