@@ -42,6 +42,7 @@ var
   CWSColorPicker: ICWSColorPicker;
   CWSResetColorButton: ICWSButton;
   CWSAccentColor: Cardinal;
+  CWSAccentDefault: Boolean;
   CWSBorderColor: Cardinal;
   CWSUpdatingColorPicker: Boolean;
 
@@ -216,7 +217,10 @@ begin
     if CWSColorTargetOptions.GetItemIndex = 0 then
     begin
       CWSColorPicker.SetColor(CWSAccentColor);
-      CWSColorInfo.SetText('Accent color');
+      if CWSAccentDefault then
+        CWSColorInfo.SetText('System accent (edit to override)')
+      else
+        CWSColorInfo.SetText('Accent color: ' + CWSColorPicker.GetColorHex);
       CWSResetColorButton.SetText('Reset accent');
     end
     else
@@ -238,6 +242,7 @@ begin
   if CWSColorTargetOptions.GetItemIndex = 0 then
   begin
     CWSAccentColor := CWSColorPicker.GetColor;
+    CWSAccentDefault := False;
     CWSForm.SetAccentColor(CWSAccentColor);
   end
   else
@@ -257,6 +262,7 @@ begin
   begin
     CWSForm.ResetAccentColor;
     CWSAccentColor := $FF0078D4;
+    CWSAccentDefault := True;
   end
   else
   begin
