@@ -13,12 +13,10 @@ type
     function GetVisible: Boolean; stdcall;
     procedure SetHint(const AValue: WideString); stdcall;
     function GetHint: WideString; stdcall;
-
     procedure HideToTray; stdcall;
     procedure RestoreFromTray; stdcall;
     function GetInTray: Boolean; stdcall;
     procedure SetMinimizeToTray(AValue: Boolean); stdcall;
-
     procedure SetIconGlyph(const AValue: WideString); stdcall;
     procedure SetIconFontFamily(const AValue: WideString); stdcall;
     procedure SetBalloonTitle(const AValue: WideString); stdcall;
@@ -54,12 +52,10 @@ type
     function GetVisible: Boolean; stdcall;
     procedure SetHint(const AValue: WideString); stdcall;
     function GetHint: WideString; stdcall;
-
     procedure HideToTray; stdcall;
     procedure RestoreFromTray; stdcall;
     function GetInTray: Boolean; stdcall;
     procedure SetMinimizeToTray(AValue: Boolean); stdcall;
-
     procedure SetIconGlyph(const AValue: WideString); stdcall;
     procedure SetIconFontFamily(const AValue: WideString); stdcall;
     procedure SetBalloonTitle(const AValue: WideString); stdcall;
@@ -283,10 +279,12 @@ begin
       ('The supplied popup menu does not expose a CWStudio FMX menu.');
 
   MenuHandle := Access.GetFMXMenu;
+
   if MenuHandle = 0 then
     raise Exception.Create('The supplied popup menu has not been created.');
 
   MenuObject := TObject(Pointer(MenuHandle));
+
   if not(MenuObject is TPopupMenu) then
     raise Exception.Create('The supplied FMX menu handle is invalid.');
 
