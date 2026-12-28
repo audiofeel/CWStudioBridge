@@ -92,6 +92,18 @@ var
   CWSNavigation: ICWSNavigationView;
   CWSFrame: ICWSFrame;
   CWSThemeButtonIndex: Integer;
+  CWSAppearanceThemeTitle: ICWSTextBlock;
+  CWSAppearanceThemeDescription: ICWSTextBlock;
+  CWSAppearanceBackdropTitle: ICWSTextBlock;
+  CWSAppearanceBackdropDescription: ICWSTextBlock;
+  CWSAppearanceCornersTitle: ICWSTextBlock;
+  CWSAppearanceCornersDescription: ICWSTextBlock;
+  CWSAppearanceBorderModeTitle: ICWSTextBlock;
+  CWSAppearanceBorderModeDescription: ICWSTextBlock;
+  CWSAppearanceBorderColorTitle: ICWSTextBlock;
+  CWSAppearanceBorderColorDescription: ICWSTextBlock;
+  CWSAppearanceAccentTitle: ICWSTextBlock;
+  CWSAppearanceAccentDescription: ICWSTextBlock;
   CWSAppearanceThemePanel: ICWSPanel;
   CWSAppearanceThemeCombo: ICWSComboBox;
   CWSAppearanceBackdropPanel: ICWSPanel;
@@ -931,6 +943,18 @@ end;
 
 procedure ReleasePageControls;
 begin
+  CWSAppearanceAccentDescription := nil;
+  CWSAppearanceAccentTitle := nil;
+  CWSAppearanceBorderColorDescription := nil;
+  CWSAppearanceBorderColorTitle := nil;
+  CWSAppearanceBorderModeDescription := nil;
+  CWSAppearanceBorderModeTitle := nil;
+  CWSAppearanceCornersDescription := nil;
+  CWSAppearanceCornersTitle := nil;
+  CWSAppearanceBackdropDescription := nil;
+  CWSAppearanceBackdropTitle := nil;
+  CWSAppearanceThemeDescription := nil;
+  CWSAppearanceThemeTitle := nil;
   CWSAppearanceAccentValue := nil;
   CWSAppearanceAccentPicker := nil;
   CWSAppearanceAccentPanel := nil;
@@ -1538,9 +1562,9 @@ begin
 
   { Theme }
   CreatePagePanel(CWSAppearanceThemePanel, Parent, 24, 112, 407, 100, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSPageStatus, CWSAppearanceThemePanel.GetHandle, 18, 10, 371, 22,
+  CreatePageText(CWSAppearanceThemeTitle, CWSAppearanceThemePanel.GetHandle, 18, 10, 371, 22,
     'App theme', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSPageSubtitle, CWSAppearanceThemePanel.GetHandle, 18, 33, 371, 20,
+  CreatePageText(CWSAppearanceThemeDescription, CWSAppearanceThemePanel.GetHandle, 18, 33, 371, 20,
     'Follow Windows or choose a theme.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSAppearanceThemeCombo := InitCWSComboBox;
@@ -1554,9 +1578,9 @@ begin
 
   { Window backdrop }
   CreatePagePanel(CWSAppearanceBackdropPanel, Parent, 447, 112, 420, 100, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSPageStatus, CWSAppearanceBackdropPanel.GetHandle, 18, 10, 384, 22,
+  CreatePageText(CWSAppearanceBackdropTitle, CWSAppearanceBackdropPanel.GetHandle, 18, 10, 384, 22,
     'Window background', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSPageSubtitle, CWSAppearanceBackdropPanel.GetHandle, 18, 33, 384, 20,
+  CreatePageText(CWSAppearanceBackdropDescription, CWSAppearanceBackdropPanel.GetHandle, 18, 33, 384, 20,
     'Choose the window material.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSAppearanceBackdropCombo := InitCWSComboBox;
@@ -1571,9 +1595,9 @@ begin
 
   { Window corners }
   CreatePagePanel(CWSAppearanceCornersPanel, Parent, 24, 224, 407, 100, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSPageStatus, CWSAppearanceCornersPanel.GetHandle, 18, 10, 371, 22,
+  CreatePageText(CWSAppearanceCornersTitle, CWSAppearanceCornersPanel.GetHandle, 18, 10, 371, 22,
     'Window corners', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSPageSubtitle, CWSAppearanceCornersPanel.GetHandle, 18, 33, 371, 20,
+  CreatePageText(CWSAppearanceCornersDescription, CWSAppearanceCornersPanel.GetHandle, 18, 33, 371, 20,
     'Select the corner style.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSAppearanceCornersCombo := InitCWSComboBox;
@@ -1588,9 +1612,9 @@ begin
 
   { Window border }
   CreatePagePanel(CWSAppearanceBorderModePanel, Parent, 447, 224, 420, 100, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSPageStatus, CWSAppearanceBorderModePanel.GetHandle, 18, 10, 384, 22,
+  CreatePageText(CWSAppearanceBorderModeTitle, CWSAppearanceBorderModePanel.GetHandle, 18, 10, 384, 22,
     'Window border', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSPageSubtitle, CWSAppearanceBorderModePanel.GetHandle, 18, 33, 384, 20,
+  CreatePageText(CWSAppearanceBorderModeDescription, CWSAppearanceBorderModePanel.GetHandle, 18, 33, 384, 20,
     'System, hidden or custom color.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSAppearanceBorderModeCombo := InitCWSComboBox;
@@ -1604,9 +1628,9 @@ begin
 
   { Border color picker }
   CreatePagePanel(CWSAppearanceBorderColorPanel, Parent, 24, 336, 407, 330, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSPageStatus, CWSAppearanceBorderColorPanel.GetHandle, 18, 10, 371, 22,
+  CreatePageText(CWSAppearanceBorderColorTitle, CWSAppearanceBorderColorPanel.GetHandle, 18, 10, 371, 22,
     'Border color', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSPageSubtitle, CWSAppearanceBorderColorPanel.GetHandle, 18, 33, 371, 20,
+  CreatePageText(CWSAppearanceBorderColorDescription, CWSAppearanceBorderColorPanel.GetHandle, 18, 33, 371, 20,
     'Picking a color enables the custom border.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   BorderColor := $FF808080;
@@ -1614,11 +1638,11 @@ begin
     BorderColor := CWSForm.GetBorderColor;
 
   CreateAppearanceColorPicker(CWSAppearanceBorderColorPicker, CWSAppearanceBorderColorPanel.GetHandle,
-    75, 58, BorderColor, CreateCallback(@AppearanceBorderColorChanged));
+    75, 52, BorderColor, CreateCallback(@AppearanceBorderColorChanged));
 
   CWSAppearanceBorderColorValue := InitCWSTextBlock;
   CWSAppearanceBorderColorValue.CreateTextBlock(CWSAppearanceBorderColorPanel.GetHandle);
-  CWSAppearanceBorderColorValue.SetBounds(18, 306, 371, 18);
+  CWSAppearanceBorderColorValue.SetBounds(18, 310, 371, 18);
   CWSAppearanceBorderColorValue.SetStyle(CWS_TEXTBLOCK_STYLE_CAPTION);
   CWSAppearanceBorderColorValue.SetForeground(CWS_TEXTBLOCK_FOREGROUND_SECONDARY);
   CWSAppearanceBorderColorValue.SetTextWrapping(CWS_TEXTBLOCK_NOWRAP);
@@ -1626,17 +1650,17 @@ begin
 
   { Accent color picker }
   CreatePagePanel(CWSAppearanceAccentPanel, Parent, 447, 336, 420, 330, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSPageStatus, CWSAppearanceAccentPanel.GetHandle, 18, 10, 384, 22,
+  CreatePageText(CWSAppearanceAccentTitle, CWSAppearanceAccentPanel.GetHandle, 18, 10, 384, 22,
     'Accent color', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSPageSubtitle, CWSAppearanceAccentPanel.GetHandle, 18, 33, 384, 20,
+  CreatePageText(CWSAppearanceAccentDescription, CWSAppearanceAccentPanel.GetHandle, 18, 33, 384, 20,
     'Choose a custom accent for controls.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CreateAppearanceColorPicker(CWSAppearanceAccentPicker, CWSAppearanceAccentPanel.GetHandle,
-    82, 58, $FF0078D4, CreateCallback(@AppearanceAccentColorChanged));
+    82, 52, $FF0078D4, CreateCallback(@AppearanceAccentColorChanged));
 
   CWSAppearanceAccentValue := InitCWSTextBlock;
   CWSAppearanceAccentValue.CreateTextBlock(CWSAppearanceAccentPanel.GetHandle);
-  CWSAppearanceAccentValue.SetBounds(18, 306, 384, 18);
+  CWSAppearanceAccentValue.SetBounds(18, 310, 384, 18);
   CWSAppearanceAccentValue.SetStyle(CWS_TEXTBLOCK_STYLE_CAPTION);
   CWSAppearanceAccentValue.SetForeground(CWS_TEXTBLOCK_FOREGROUND_SECONDARY);
   CWSAppearanceAccentValue.SetTextWrapping(CWS_TEXTBLOCK_NOWRAP);
