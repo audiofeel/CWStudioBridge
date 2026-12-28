@@ -91,8 +91,12 @@ var
   CWSTitleBar: ICWSTitleBar;
   CWSNavigation: ICWSNavigationView;
   CWSFrame: ICWSFrame;
-  CWSDarkTheme: Boolean;
   CWSThemeButtonIndex: Integer;
+  CWSAppearanceThemeCard: ICWSSettingsCard;
+  CWSAppearanceThemeCombo: ICWSComboBox;
+  CWSAppearanceBackdropCard: ICWSSettingsCard;
+  CWSAppearanceBackdropCombo: ICWSComboBox;
+  CWSAppearanceNote: ICWSTextBlock;
 
   CWSPageTitle: ICWSTextBlock;
   CWSPageSubtitle: ICWSTextBlock;
@@ -918,6 +922,12 @@ end;
 
 procedure ReleasePageControls;
 begin
+  CWSAppearanceNote := nil;
+  CWSAppearanceBackdropCombo := nil;
+  CWSAppearanceBackdropCard := nil;
+  CWSAppearanceThemeCombo := nil;
+  CWSAppearanceThemeCard := nil;
+
   CWSInstallStart := nil;
   CWSInstallBack := nil;
   CWSCancelButton := nil;
@@ -1035,13 +1045,52 @@ begin
 end;
 
 procedure ToggleThemeClick;
+var
+  ThemeValue: Integer;
 begin
-  if CWSDarkTheme then
-    CWSForm.SetTheme(CWS_THEME_LIGHT)
+  if CWSForm.IsDarkTheme then
+    ThemeValue := CWS_THEME_LIGHT
   else
-    CWSForm.SetTheme(CWS_THEME_DARK);
+    ThemeValue := CWS_THEME_DARK;
 
-  CWSDarkTheme := not CWSDarkTheme;
+  CWSForm.SetTheme(ThemeValue);
+
+  if CWSAppearanceThemeCombo <> nil then
+    CWSAppearanceThemeCombo.SetItemIndex(ThemeValue);
+
+  if CWSHeroOverlay <> nil then
+    CWSHeroOverlay.InvalidateBackdrop;
+end;
+
+procedure AppearanceThemeChanged;
+var
+  ThemeValue: Integer;
+begin
+  if CWSAppearanceThemeCombo = nil then
+    Exit;
+
+  ThemeValue := CWSAppearanceThemeCombo.GetItemIndex;
+  if (ThemeValue < CWS_THEME_SYSTEM) or (ThemeValue > CWS_THEME_DARK) then
+    Exit;
+
+  CWSForm.SetTheme(ThemeValue);
+
+  if CWSHeroOverlay <> nil then
+    CWSHeroOverlay.InvalidateBackdrop;
+end;
+
+procedure AppearanceBackdropChanged;
+var
+  BackdropValue: Integer;
+begin
+  if CWSAppearanceBackdropCombo = nil then
+    Exit;
+
+  BackdropValue := CWSAppearanceBackdropCombo.GetItemIndex;
+  if (BackdropValue < CWS_BACKDROP_NONE) or (BackdropValue > CWS_BACKDROP_ACRYLIC) then
+    Exit;
+
+  CWSForm.SetBackdrop(BackdropValue);
 
   if CWSHeroOverlay <> nil then
     CWSHeroOverlay.InvalidateBackdrop;
@@ -1389,6 +1438,59 @@ begin
   CWSCancelButton.SetEnabled(False);
 end;
 
+procedure BuildAppearancePage;
+var
+  Parent: TFmxObject;
+  CardY: Integer;
+begin
+  Parent := CWSFrame.GetCurrentPageContent;
+  CreatePageHeading('Appearance', 'Choose the theme and background material for this installer window.');
+
+  CardY := 112;
+
+  CWSAppearanceThemeCard := InitCWSSettingsCard;
+  CWSAppearanceThemeCard.CreateSettingsCard(Parent);
+  CWSAppearanceThemeCard.SetBounds(24, CardY, 843, 68);
+  CWSAppearanceThemeCard.SetHeader('App theme');
+  CWSAppearanceThemeCard.SetDescription('Follow Windows or choose a light or dark appearance.');
+  CWSAppearanceThemeCard.SetIconGlyph(#$E793);
+  CWSAppearanceThemeCard.SetAutoSize(True);
+
+  CWSAppearanceThemeCombo := InitCWSComboBox;
+  CWSAppearanceThemeCombo.CreateComboBox(CWSAppearanceThemeCard.GetHandle);
+  CWSAppearanceThemeCombo.SetBounds(0, 0, 170, 34);
+  CWSAppearanceThemeCombo.AddItem('System');
+  CWSAppearanceThemeCombo.AddItem('Light');
+  CWSAppearanceThemeCombo.AddItem('Dark');
+  CWSAppearanceThemeCombo.SetItemIndex(CWSForm.GetTheme);
+  CWSAppearanceThemeCombo.SetOnChange(CreateCallback(@AppearanceThemeChanged));
+
+  CardY := CardY + Round(CWSAppearanceThemeCard.GetDesiredHeight) + 10;
+
+  CWSAppearanceBackdropCard := InitCWSSettingsCard;
+  CWSAppearanceBackdropCard.CreateSettingsCard(Parent);
+  CWSAppearanceBackdropCard.SetBounds(24, CardY, 843, 68);
+  CWSAppearanceBackdropCard.SetHeader('Window background');
+  CWSAppearanceBackdropCard.SetDescription('Choose the material used behind the installer content.');
+  CWSAppearanceBackdropCard.SetIconGlyph(#$E7F4);
+  CWSAppearanceBackdropCard.SetAutoSize(True);
+
+  CWSAppearanceBackdropCombo := InitCWSComboBox;
+  CWSAppearanceBackdropCombo.CreateComboBox(CWSAppearanceBackdropCard.GetHandle);
+  CWSAppearanceBackdropCombo.SetBounds(0, 0, 170, 34);
+  CWSAppearanceBackdropCombo.AddItem('None');
+  CWSAppearanceBackdropCombo.AddItem('Mica');
+  CWSAppearanceBackdropCombo.AddItem('Mica Alt');
+  CWSAppearanceBackdropCombo.AddItem('Acrylic');
+  CWSAppearanceBackdropCombo.SetItemIndex(CWSForm.GetBackdrop);
+  CWSAppearanceBackdropCombo.SetOnChange(CreateCallback(@AppearanceBackdropChanged));
+
+  CardY := CardY + Round(CWSAppearanceBackdropCard.GetDesiredHeight) + 18;
+
+  CreatePageText(CWSAppearanceNote, Parent, 26, CardY, 843, 28,
+    'Changes are applied immediately.', CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+end;
+
 procedure PageNavigated;
 var
   PageKey: String;
@@ -1405,7 +1507,9 @@ begin
   else if PageKey = 'options' then
     BuildContentPage
   else if PageKey = 'installation' then
-    BuildInstallPage;
+    BuildInstallPage
+  else if PageKey = 'appearance' then
+    BuildAppearancePage;
 end;
 
 procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
@@ -1486,8 +1590,6 @@ begin
   CWSCancelDialog.SetDefaultButton(CWS_DIALOG_BUTTON_SECONDARY);
   CWSCancelDialog.SetAnimations(True);
 
-  CWSDarkTheme := CWSForm.IsDarkTheme;
-
   CWSTitleBar := InitCWSTitleBar(CWSForm.Handle);
   CWSTitleBar.SetTitle('{#MyAppName}  |  GAME INSTALLER');
   CWSTitleBar.SetShowTitle(True);
@@ -1514,13 +1616,14 @@ begin
   CWSNavigation.SetShowBackButton(False);
   CWSNavigation.SetShowPaneToggleButton(True);
   CWSNavigation.SetShowContentBackground(True);
-  CWSNavigation.SetShowFooterSeparator(False);
+  CWSNavigation.SetShowFooterSeparator(True);
   CWSNavigation.SetAlwaysShowHeader(False);
   CWSNavigation.SetAnimations(True);
 
   CWSNavigation.AddMenuItem('Game', #$E7FC, 'overview');
   CWSNavigation.AddMenuItem('Content', #$E8B7, 'options');
   CWSNavigation.AddMenuItem('Install', #$E896, 'installation');
+  CWSNavigation.AddFooterItem('Settings', #$E713, 'appearance');
 
   CWSFrame := InitCWSFrame;
   CWSFrame.CreateFrame(CWSNavigation.GetHandle);
