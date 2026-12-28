@@ -53,6 +53,7 @@ procedure ShowHiddenClick;
 begin
   CWSShowHidden := not CWSShowHidden;
   CWSPopupMenu.SetItemChecked(CWSShowHiddenMenuIndex, CWSShowHidden);
+
   if CWSShowHidden then
     CWSStatus.SetText('Hidden files are now shown.')
   else
@@ -74,8 +75,8 @@ begin
   EmptyWizardForm(760, 470);
 
   CWSForm := InitCWSFormHandle;
-  CWSForm.SetTheme(CWS_THEME_SYSTEM);
-  CWSForm.SetBackdrop(CWS_BACKDROP_MICA);
+  CWSForm.SetTheme(CWS_THEME_DARK);
+  CWSForm.SetBackdrop(CWS_BACKDROP_MICA_ALT);
   CWSForm.SetUseThemeBackground(True);
   CWSForm.SetResizable(False);
   CWSForm.SetBorderIcons(CWS_BORDERICON_MINIMIZE);

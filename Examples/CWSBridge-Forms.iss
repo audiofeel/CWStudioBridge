@@ -1,3 +1,4 @@
+
 [Setup]
 AppName=CWSBridge-Forms
 AppVersion=1.0
@@ -313,7 +314,7 @@ begin
 
   CWSStatus := InitCWSTextBlock;
   CWSStatus.CreateTextBlock(CWSForm.Handle);
-  CWSStatus.SetBounds(36, 100, 968, 28);
+  CWSStatus.SetBounds(36, 110, 968, 28);
   CWSStatus.SetStyle(CWS_TEXTBLOCK_STYLE_CAPTION);
   CWSStatus.SetTextWrapping(CWS_TEXTBLOCK_NOWRAP);
 
@@ -366,7 +367,7 @@ begin
   CWSColorPicker := InitCWSColorPicker;
   CWSColorPicker.CreateColorPicker(CWSForm.Handle);
   CWSColorPicker.SetAutoSize(False);
-  CWSColorPicker.SetBounds(36, 520, 360, 340);
+  CWSColorPicker.SetBounds(36, 530, 360, 340);
   CWSColorPicker.SetColorSpectrumShape(CWS_COLOR_SPECTRUM_BOX);
   CWSColorPicker.SetColorChannelTextInputVisible(False);
   CWSColorPicker.SetHexInputVisible(True);
@@ -417,7 +418,7 @@ begin
   CWSThemeBackgroundSwitch := InitCWSToggleSwitch;
   CWSThemeBackgroundSwitch.CreateToggleSwitch(CWSForm.Handle);
   CWSThemeBackgroundSwitch.SetAutoSize(True);
-  CWSThemeBackgroundSwitch.SetPosition(560, 205);
+  CWSThemeBackgroundSwitch.SetPosition(560, 215);
   CWSThemeBackgroundSwitch.SetText('Theme background');
   CWSThemeBackgroundSwitch.SetOnText('On');
   CWSThemeBackgroundSwitch.SetOffText('Off');
@@ -426,7 +427,7 @@ begin
   CWSMinimizeSwitch := InitCWSToggleSwitch;
   CWSMinimizeSwitch.CreateToggleSwitch(CWSForm.Handle);
   CWSMinimizeSwitch.SetAutoSize(True);
-  CWSMinimizeSwitch.SetPosition(790, 205);
+  CWSMinimizeSwitch.SetPosition(790, 215);
   CWSMinimizeSwitch.SetText('Minimize button');
   CWSMinimizeSwitch.SetOnText('On');
   CWSMinimizeSwitch.SetOffText('Off');
@@ -435,7 +436,7 @@ begin
   CWSMaximizeSwitch := InitCWSToggleSwitch;
   CWSMaximizeSwitch.CreateToggleSwitch(CWSForm.Handle);
   CWSMaximizeSwitch.SetAutoSize(True);
-  CWSMaximizeSwitch.SetPosition(560, 265);
+  CWSMaximizeSwitch.SetPosition(560, 285);
   CWSMaximizeSwitch.SetText('Maximize button');
   CWSMaximizeSwitch.SetOnText('On');
   CWSMaximizeSwitch.SetOffText('Off');
@@ -444,7 +445,7 @@ begin
   CWSTitleVisibleSwitch := InitCWSToggleSwitch;
   CWSTitleVisibleSwitch.CreateToggleSwitch(CWSForm.Handle);
   CWSTitleVisibleSwitch.SetAutoSize(True);
-  CWSTitleVisibleSwitch.SetPosition(790, 265);
+  CWSTitleVisibleSwitch.SetPosition(790, 285);
   CWSTitleVisibleSwitch.SetText('Show title');
   CWSTitleVisibleSwitch.SetOnText('On');
   CWSTitleVisibleSwitch.SetOffText('Off');
@@ -453,7 +454,7 @@ begin
   CWSIconVisibleSwitch := InitCWSToggleSwitch;
   CWSIconVisibleSwitch.CreateToggleSwitch(CWSForm.Handle);
   CWSIconVisibleSwitch.SetAutoSize(True);
-  CWSIconVisibleSwitch.SetPosition(560, 325);
+  CWSIconVisibleSwitch.SetPosition(560, 355);
   CWSIconVisibleSwitch.SetText('Show icon');
   CWSIconVisibleSwitch.SetOnText('On');
   CWSIconVisibleSwitch.SetOffText('Off');
@@ -462,7 +463,7 @@ begin
   CWSCloseButtonSwitch := InitCWSToggleSwitch;
   CWSCloseButtonSwitch.CreateToggleSwitch(CWSForm.Handle);
   CWSCloseButtonSwitch.SetAutoSize(True);
-  CWSCloseButtonSwitch.SetPosition(790, 325);
+  CWSCloseButtonSwitch.SetPosition(790, 355);
   CWSCloseButtonSwitch.SetText('Close button');
   CWSCloseButtonSwitch.SetOnText('On');
   CWSCloseButtonSwitch.SetOffText('Off');
@@ -471,7 +472,7 @@ begin
   CWSBorderKindOptions := InitCWSRadioButtons;
   CWSBorderKindOptions.CreateRadioButtons(CWSForm.Handle);
   CWSBorderKindOptions.SetAutoSize(True);
-  CWSBorderKindOptions.SetPosition(560, 390);
+  CWSBorderKindOptions.SetPosition(560, 440);
   CWSBorderKindOptions.SetHeader('Window border');
   CWSBorderKindOptions.AddItem('System');
   CWSBorderKindOptions.AddItem('None');
@@ -482,7 +483,7 @@ begin
   CWSCornersOptions := InitCWSRadioButtons;
   CWSCornersOptions.CreateRadioButtons(CWSForm.Handle);
   CWSCornersOptions.SetAutoSize(True);
-  CWSCornersOptions.SetPosition(560, 505);
+  CWSCornersOptions.SetPosition(560, 525);
   CWSCornersOptions.SetHeader('Window corners');
   CWSCornersOptions.AddItem('Default');
   CWSCornersOptions.AddItem('Square');
@@ -494,7 +495,7 @@ begin
   CWSTitleAlignmentOptions := InitCWSRadioButtons;
   CWSTitleAlignmentOptions.CreateRadioButtons(CWSForm.Handle);
   CWSTitleAlignmentOptions.SetAutoSize(True);
-  CWSTitleAlignmentOptions.SetPosition(560, 635);
+  CWSTitleAlignmentOptions.SetPosition(560, 655);
   CWSTitleAlignmentOptions.SetHeader('Title alignment');
   CWSTitleAlignmentOptions.AddItem('Left');
   CWSTitleAlignmentOptions.AddItem('Center');
@@ -504,7 +505,7 @@ begin
   CWSTitleHeightOptions := InitCWSRadioButtons;
   CWSTitleHeightOptions.CreateRadioButtons(CWSForm.Handle);
   CWSTitleHeightOptions.SetAutoSize(True);
-  CWSTitleHeightOptions.SetPosition(790, 635);
+  CWSTitleHeightOptions.SetPosition(790, 655);
   CWSTitleHeightOptions.SetHeader('Title bar height');
   CWSTitleHeightOptions.AddItem('Standard');
   CWSTitleHeightOptions.AddItem('Tall');

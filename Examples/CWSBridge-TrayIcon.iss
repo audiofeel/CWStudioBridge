@@ -38,6 +38,7 @@ end;
 procedure MinimizeToTrayChanged;
 begin
   CWSTray.SetMinimizeToTray(CWSMinimizeToTray.GetState = CWS_CHECK_STATE_CHECKED);
+
   if CWSMinimizeToTray.GetState = CWS_CHECK_STATE_CHECKED then
     SetStatus('Minimizing the window will send it back to the system tray.')
   else
