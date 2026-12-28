@@ -32,10 +32,6 @@ const
   CWS_CORNERS_ROUND       = 2;
   CWS_CORNERS_ROUND_SMALL = 3;
 
-  CWS_XY_FOCUS_AUTO     = 0;
-  CWS_XY_FOCUS_ENABLED  = 1;
-  CWS_XY_FOCUS_DISABLED = 2;
-
   CWS_ALIGN_NONE   = 0;
   CWS_ALIGN_TOP    = 1;
   CWS_ALIGN_LEFT   = 5;
@@ -47,6 +43,10 @@ const
   CWS_ANCHOR_TOP    = 2;
   CWS_ANCHOR_RIGHT  = 4;
   CWS_ANCHOR_BOTTOM = 8;
+
+  CWS_XY_FOCUS_AUTO     = 0;
+  CWS_XY_FOCUS_ENABLED  = 1;
+  CWS_XY_FOCUS_DISABLED = 2;
 
 type
   ICWSForm = interface(IUnknown)
@@ -1986,12 +1986,10 @@ type
     function GetVisible: Boolean;
     procedure SetHint(const AValue: WideString);
     function GetHint: WideString;
-
     procedure HideToTray;
     procedure RestoreFromTray;
     function GetInTray: Boolean;
     procedure SetMinimizeToTray(AValue: Boolean);
-
     procedure SetIconGlyph(const AValue: WideString);
     procedure SetIconFontFamily(const AValue: WideString);
     procedure SetBalloonTitle(const AValue: WideString);
