@@ -86,7 +86,6 @@ end;
 procedure FormDeviceRestored;
 begin
   CWSStatus.SetText('Graphics device restored.');
-  UpdateFormStatus;
 end;
 
 procedure TitleBarInfoClick;
@@ -179,7 +178,10 @@ end;
 
 procedure BorderKindChanged;
 begin
-  CWSForm.SetBorderKind(CWSBorderKindOptions.GetItemIndex);
+  if CWSBorderKindOptions.GetItemIndex = CWS_BORDER_CUSTOM then
+    CWSForm.SetBorderColor(CWSBorderColor)
+  else
+    CWSForm.SetBorderKind(CWSBorderKindOptions.GetItemIndex);
 end;
 
 procedure CornersChanged;
