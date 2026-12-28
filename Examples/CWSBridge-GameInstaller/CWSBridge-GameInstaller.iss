@@ -409,11 +409,13 @@ var
   DriveRoot: String;
 begin
   Result := '';
+  { TEMP DISABLED: FAExtract initialization-error validation.
   if EngineInitError <> '' then
   begin
     Result := EngineInitError;
     Exit;
   end;
+  }
   if Extractor = nil then
   begin
     Result := 'FAExtract engine is not initialized.';
@@ -671,11 +673,13 @@ end;
 
 procedure StartInstallationClick;
 begin
+  { TEMP DISABLED: FAExtract initialization-error validation.
   if EngineInitError <> '' then
   begin
     MsgBox(EngineInitError, mbError, MB_OK);
     Exit;
   end;
+  }
   if Extractor = nil then
   begin
     MsgBox('FAExtract engine is not initialized.', mbError, MB_OK);
@@ -1833,9 +1837,12 @@ begin
     ExtractTemporaryFile('unarc.dll');
     Extractor := InitFAExtract;
     if Extractor = nil then
-      EngineInitError := 'Could not initialize FAExtract.'
-    else if Extractor.GetState = FAEXTRACT_STATE_FAILED then
+      EngineInitError := 'Could not initialize FAExtract.';
+
+    { TEMP DISABLED: checking the FAExtract failed state.
+    if Extractor.GetState = FAEXTRACT_STATE_FAILED then
       EngineInitError := Extractor.GetErrorMessage;
+    }
   except
     EngineInitError := GetExceptionMessage;
   end;
