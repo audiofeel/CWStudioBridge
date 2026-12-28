@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <meta name="description" content="CWStudioBridge — WinUI-inspired FireMonkey components for Inno Setup, exposed through a Delphi DLL and Pascal Script wrappers.">
+  <title>CWStudioBridge — WinUI-inspired FMX for Inno Setup</title>
+  <link rel="icon" type="image/svg+xml" href="assets/cws-mark.svg">
+  <link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="CWStudioBridge home">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="17" height="17" rx="4" fill="#2878d0"/>
+        <rect x="21" y="2" width="17" height="17" rx="4" fill="#66a5e8"/>
+        <rect x="2" y="21" width="17" height="17" rx="4" fill="#66a5e8"/>
+        <rect x="21" y="21" width="17" height="17" rx="4" fill="#2878d0"/>
+      </svg>
+      <span>CWStudio<span class="brand-light">Bridge</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#overview" data-i18n="navOverview">Overview</a>
+      <a href="#components" data-i18n="navComponents">Components</a>
+      <a href="#examples" data-i18n="navExamples">Examples</a>
+      <a href="#integration" data-i18n="navIntegration">Integration</a>
+    </nav>
+    <div class="top-actions">
+      <button class="plain-button" id="languageToggle" type="button" aria-label="Switch language">RU</button>
+      <button class="theme-button" id="themeToggle" type="button" aria-label="Toggle color theme"><span id="themeGlyph">☾</span></button>
+      <a class="github-link" href="https://github.com/audiofeel/CWStudioBridge" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap" id="overview">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span><span data-i18n="heroEyebrow">DELPHI · FIREMONKEY · INNO SETUP</span></div>
+        <h1 data-i18n="heroTitle">A WinUI-inspired<br><em>installer interface.</em></h1>
+        <p class="hero-lead" data-i18n="heroLead">CWStudioBridge exposes CWStudio FireMonkey components to Inno Setup through a Win64 DLL and a Pascal Script interface. Build installer windows with familiar Fluent-style controls, navigation, dialogs and Windows appearance.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#examples"><span data-i18n="heroPrimary">Explore examples</span><b>↗</b></a>
+          <a class="button button-secondary" href="https://github.com/audiofeel/CWStudioBridge" target="_blank" rel="noreferrer"><span data-i18n="heroSecondary">View source</span></a>
+        </div>
+        <div class="hero-meta"><span>WIN64 ONLY</span><i></i><span>INNO SETUP 7.1.1+</span><i></i><span>RAD STUDIO 13.2</span></div>
+        <div class="hero-disclaimer"><span>i</span><span data-i18n="disclaimer">WinUI-inspired styling — not native Microsoft WinUI 3 controls.</span></div>
+      </div>
+
+      <div class="hero-preview">
+        <div class="wallpaper wallpaper-light"></div>
+        <div class="wallpaper wallpaper-dark"></div>
+        <div class="preview-window">
+          <div class="preview-titlebar">
+            <div class="window-caption"><span class="app-symbol">C</span><span>Setup Center <small>INSTALLATION SETTINGS</small></span></div>
+            <div class="window-actions"><i></i><i></i><i></i></div>
+          </div>
+          <div class="preview-body">
+            <aside class="preview-nav">
+              <div class="nav-search"><span>⌕</span> Search settings</div>
+              <div class="nav-section">SETUP</div>
+              <div class="nav-row active"><b>▦</b> Overview</div>
+              <div class="nav-row"><b>◫</b> Components</div>
+              <div class="nav-row"><b>⇩</b> Installation</div>
+              <div class="nav-row"><b>⚙</b> Preferences</div>
+              <div class="nav-foot"><span class="user-avatar">CW</span><span>Setup profile<small>Administrator</small></span><b>•••</b></div>
+            </aside>
+            <section class="preview-content">
+              <div class="preview-heading">
+                <div><small>SETUP CENTER / OVERVIEW</small><h3>Welcome back.</h3></div>
+                <span class="preview-badge">BETA</span>
+              </div>
+              <div class="preview-callout"><span class="callout-icon">✓</span><span><b>Everything is ready</b><small>Your installation can continue.</small></span><b class="callout-arrow">›</b></div>
+              <div class="preview-subtitle">QUICK SETTINGS</div>
+              <div class="setting-card"><span class="setting-icon blue">◈</span><span><b>Desktop shortcut</b><small>Create a shortcut on your desktop</small></span><i class="toggle on"><b></b></i></div>
+              <div class="setting-card"><span class="setting-icon green">↻</span><span><b>Automatic updates</b><small>Keep the application up to date</small></span><i class="toggle"><b></b></i></div>
+              <div class="preview-progress"><div><span>Installation progress</span><b>68%</b></div><i><b></b></i><small>Preparing application files…</small></div>
+              <div class="preview-footer"><span><i></i> CONNECTED</span><span>POWERED BY CWSTUDIOBRIDGE</span></div>
+            </section>
+          </div>
+        </div>
+        <div class="preview-float float-mica"><span class="float-swatch"></span><span>Mica backdrop<small>Window material</small></span></div>
+        <div class="preview-float float-theme"><span class="theme-mini">◐</span><span>Light / Dark<small>Theme aware</small></span></div>
+      </div>
+    </section>
+
+    <section class="metrics-strip">
+      <div class="wrap metrics-inner">
+        <div><b>59</b><span data-i18n="metricModules">wrapper modules</span></div>
+        <div><b>31</b><span data-i18n="metricExamples">Inno Setup examples</span></div>
+        <div><b>Win64</b><span data-i18n="metricTarget">target platform</span></div>
+        <div><b>FMX</b><span data-i18n="metricFramework">component framework</span></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="components">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-number">01</span><span data-i18n="componentsEyebrow">COMPONENT LIBRARY</span></div><h2 data-i18n="componentsTitle">Familiar controls.<br><em>One installer window.</em></h2></div>
+        <p data-i18n="componentsLead">A practical set of wrappers around CWStudio FMX components, arranged around the parts of an installer interface you actually build.</p>
+      </div>
+      <div class="component-grid">
+        <article class="component-card card-large">
+          <div class="component-top"><span class="component-index">01 / WINDOW</span><span class="component-icon icon-window"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="4"/><path d="M3 11h26M20 5v6"/></svg></span></div>
+          <h3 data-i18n="windowTitle">Forms &amp; window appearance</h3>
+          <p data-i18n="windowText">Forms, dialog windows, system menus and custom title bars. Configure light, dark or system theme, Mica, Mica Alt, Acrylic, accent color, borders and corners.</p>
+          <div class="window-swatches"><span class="swatch mica"></span><span class="swatch acrylic"></span><span class="swatch solid"></span><span class="swatch-label">MICA · ACRYLIC · CUSTOM</span></div>
+          <div class="component-tags"><i>Forms</i><i>DialogForm</i><i>TitleBar</i><i>SystemMenu</i></div>
+        </article>
+        <article class="component-card">
+          <div class="component-top"><span class="component-index">02 / BUTTONS</span><span class="component-icon icon-buttons">↗</span></div>
+          <h3 data-i18n="buttonsTitle">Buttons &amp; actions</h3>
+          <p data-i18n="buttonsText">Standard, accent and subtle actions, toggle and split buttons, repeat buttons and hyperlinks.</p>
+          <div class="button-showcase"><span class="demo-button accent">Continue</span><span class="demo-button subtle">Cancel</span><span class="demo-icon-button">•••</span></div>
+          <div class="component-tags"><i>Button</i><i>SplitButton</i><i>ToggleButton</i></div>
+        </article>
+        <article class="component-card">
+          <div class="component-top"><span class="component-index">03 / INPUT</span><span class="component-icon icon-input">⌨</span></div>
+          <h3 data-i18n="inputTitle">Input &amp; selection</h3>
+          <p data-i18n="inputText">TextBox, PasswordBox, ComboBox, AutoSuggestBox, NumberBox, Memo and ColorPicker.</p>
+          <div class="input-showcase"><span>Installation folder</span><div class="fake-input">C:\Program Files\App <b>⌄</b></div></div>
+          <div class="component-tags"><i>TextBox</i><i>ComboBox</i><i>NumberBox</i></div>
+        </article>
+        <article class="component-card">
+          <div class="component-top"><span class="component-index">04 / DATA</span><span class="component-icon icon-data">▤</span></div>
+          <h3 data-i18n="dataTitle">Lists &amp; tables</h3>
+          <p data-i18n="dataText">ListView and TableView wrappers for displaying structured data and selectable rows.</p>
+          <div class="table-showcase"><div><b>Component</b><b>Status</b></div><div><span>Core files</span><i>Ready</i></div><div><span>Optional tools</span><i>Ready</i></div></div>
+          <div class="component-tags"><i>ListView</i><i>TableView</i></div>
+        </article>
+        <article class="component-card">
+          <div class="component-top"><span class="component-index">05 / NAVIGATION</span><span class="component-icon icon-navigation">☷</span></div>
+          <h3 data-i18n="navigationTitle">Navigation &amp; menus</h3>
+          <p data-i18n="navigationText">NavigationView and Frame, with CommandBar, MenuBar and PopupMenu components.</p>
+          <div class="navigation-showcase"><span class="nav-mini selected">⌂</span><span class="nav-mini">▦</span><span class="nav-mini">⚙</span><span class="nav-mini">ⓘ</span></div>
+          <div class="component-tags"><i>NavigationView</i><i>Frame</i><i>CommandBar</i></div>
+        </article>
+        <article class="component-card">
+          <div class="component-top"><span class="component-index">06 / FEEDBACK</span><span class="component-icon icon-feedback">!</span></div>
+          <h3 data-i18n="feedbackTitle">Feedback &amp; progress</h3>
+          <p data-i18n="feedbackText">InfoBar, InfoBadge, progress bars, rings, gauges and section progress indicators.</p>
+          <div class="feedback-showcase"><span class="info-mini">✓ Ready</span><div class="bar-mini"><i></i></div><div class="rings-mini"><i></i><b>68%</b></div></div>
+          <div class="component-tags"><i>InfoBar</i><i>ProgressRing</i><i>ProgressGauge</i></div>
+        </article>
+        <article class="component-card">
+          <div class="component-top"><span class="component-index">07 / DISPLAY</span><span class="component-icon icon-display">▧</span></div>
+          <h3 data-i18n="displayTitle">Display &amp; graphics</h3>
+          <p data-i18n="displayText">TextBlock, ToolTip, PersonPicture, RatingControl, HeroImage, Icon and Image.</p>
+          <div class="display-showcase"><span class="person-mini">CW</span><span class="rating-mini">★★★★★</span><span class="display-tooltip">More information</span></div>
+          <div class="component-tags"><i>PersonPicture</i><i>HeroImage</i><i>RatingControl</i></div>
+        </article>
+        <article class="component-card">
+          <div class="component-top"><span class="component-index">08 / SYSTEM</span><span class="component-icon icon-system">⌘</span></div>
+          <h3 data-i18n="systemTitle">System integration</h3>
+          <p data-i18n="systemText">AppVersion and TrayIcon, plus the window and display utilities exposed by the bridge.</p>
+          <div class="system-showcase"><span class="tray-mini">▣</span><span>App status <b>● Active</b></span></div>
+          <div class="component-tags"><i>AppVersion</i><i>TrayIcon</i><i>WinUtils</i></div>
+        </article>
+      </div>
+      <div class="section-footnote"><span>59</span><p data-i18n="componentNote">The repository includes 59 wrapper modules. This page groups them by purpose rather than listing every method in the Pascal Script API.</p><a href="https://github.com/audiofeel/CWStudioBridge/tree/main" target="_blank" rel="noreferrer" data-i18n="browseSource">Browse source tree ↗</a></div>
+    </section>
+
+    <section class="fluent-section">
+      <div class="wrap fluent-inner">
+        <div class="fluent-copy">
+          <div class="eyebrow"><span class="eyebrow-number">02</span><span data-i18n="fluentEyebrow">WINDOW APPEARANCE</span></div>
+          <h2 data-i18n="fluentTitle">A familiar Windows<br><em>look and feel.</em></h2>
+          <p data-i18n="fluentLead">Theme and window options are part of the form interface. Use the system theme or choose light and dark modes, select a backdrop material, and adjust accent and border appearance.</p>
+          <div class="fluent-options"><span><i class="option-dot dot-light"></i>Light</span><span><i class="option-dot dot-dark"></i>Dark</span><span><i class="option-dot dot-system"></i>System</span></div>
+          <div class="fluent-options"><span class="material-pill">Mica</span><span class="material-pill">Mica Alt</span><span class="material-pill">Acrylic</span></div>
+        </div>
+        <div class="material-demo">
+          <div class="material-wallpaper wallpaper-light"></div><div class="material-wallpaper wallpaper-dark"></div>
+          <div class="material-card">
+            <div class="material-card-head"><span class="material-app-icon">CW</span><span><b>Personalization</b><small>Appearance settings</small></span><span class="material-more">•••</span></div>
+            <div class="material-row"><span>Choose your mode</span><div class="mode-options"><i class="mode-light">☼</i><i class="mode-dark">☾</i><i class="mode-system">◐</i></div></div>
+            <div class="material-row"><span>Accent color</span><div class="accent-options"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="material-row"><span>Window material</span><b class="material-value">Mica <span>⌄</span></b></div>
+            <div class="material-card-foot"><span><i></i> Changes apply to the FMX window</span><b>↗</b></div>
+          </div>
+          <div class="material-label">MATERIAL / THEME PREVIEW</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="examples">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-number">03</span><span data-i18n="examplesEyebrow">DEMO PROJECTS</span></div><h2 data-i18n="examplesTitle">See the components<br><em>working together.</em></h2></div>
+        <div class="examples-heading-side"><p data-i18n="examplesLead">31 Inno Setup scripts cover individual components, component groups, dialogs, navigation, forms and system integration. The cards below are illustrative previews, not screenshots of running installers.</p><a href="https://github.com/audiofeel/CWStudioBridge/tree/main/Examples" target="_blank" rel="noreferrer" class="text-link" data-i18n="allExamples">All examples on GitHub ↗</a></div>
+      </div>
+      <div class="examples-grid">
+        <a class="example-card example-feature" href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/CWSBridge-GameInstaller/CWSBridge-GameInstaller.iss" target="_blank" rel="noreferrer">
+          <div class="example-art art-game">
+            <div class="game-wallpaper"></div>
+            <div class="game-window"><div class="game-window-title"><span>GAME LIBRARY</span><i>— □ ×</i></div><div class="game-window-content"><span>YOUR COLLECTION</span><b>Ready to<br>play.</b><div class="game-tags"><i>INSTALLED</i><i>UPDATE AVAILABLE</i></div><div class="game-button">INSTALL <b>→</b></div></div></div>
+            <span class="art-caption">CWSBRIDGE / GAME INSTALLER</span>
+          </div>
+          <div class="example-info"><span>FULL INSTALLER DEMO</span><h3>Game Installer</h3><p data-i18n="exGame">A larger installer example combining CWStudioBridge UI with archive extraction.</p><b>↗</b></div>
+        </a>
+        <a class="example-card" href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/CWSBridge-Forms.iss" target="_blank" rel="noreferrer">
+          <div class="example-art art-forms"><div class="forms-pane"><div class="pane-title">Window appearance</div><div class="pane-label">THEME</div><div class="radio-row"><i class="radio-on"></i>System <i class="radio"></i>Light <i class="radio"></i>Dark</div><div class="pane-label">WINDOW MATERIAL</div><div class="select-row">Mica <b>⌄</b></div><div class="pane-label">ACCENT COLOR</div><div class="color-row"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="example-info"><span>FORMS &amp; WINDOWS</span><h3>Forms</h3><p data-i18n="exForms">Theme, backdrop, accent color and window appearance options.</p><b>↗</b></div>
+        </a>
+        <a class="example-card" href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/CWSBridge-Buttons.iss" target="_blank" rel="noreferrer">
+          <div class="example-art art-buttons"><div class="button-demo-window"><span>BUTTON STYLES</span><div><i>Standard</i><i class="blue">Accent</i><i>Subtle</i></div><div><i class="split">Split button <b>⌄</b></i><i class="link-button">Hyperlink ↗</i></div></div></div>
+          <div class="example-info"><span>BUTTON CONTROLS</span><h3>Buttons</h3><p data-i18n="exButtons">Standard, accent, subtle, toggle and split button variants.</p><b>↗</b></div>
+        </a>
+        <a class="example-card" href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/CWSBridge-Navigation.iss" target="_blank" rel="noreferrer">
+          <div class="example-art art-navigation"><div class="nav-demo-window"><aside><b>◈</b><i class="active">⌂</i><i>▦</i><i>◷</i><i>⚙</i></aside><div><small>OVERVIEW</small><strong>NavigationView</strong><span>Organize pages in a familiar navigation layout.</span><div class="nav-demo-cards"><i></i><i></i><i></i></div></div></div></div>
+          <div class="example-info"><span>NAVIGATION</span><h3>NavigationView</h3><p data-i18n="exNavigation">Navigation pane and page switching with the Frame wrapper.</p><b>↗</b></div>
+        </a>
+        <a class="example-card" href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/CWSBridge-TableView.iss" target="_blank" rel="noreferrer">
+          <div class="example-art art-table"><div class="table-demo"><div><b>Name</b><b>Type</b><b>Status</b></div><div><span>Core files</span><span>Required</span><i>Ready</i></div><div><span>Language pack</span><span>Optional</span><i>Ready</i></div><div><span>Extra tools</span><span>Optional</span><i>Available</i></div></div></div>
+          <div class="example-info"><span>DATA COMPONENTS</span><h3>TableView</h3><p data-i18n="exTable">Tabular data with column and row interaction.</p><b>↗</b></div>
+        </a>
+        <a class="example-card" href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/CWSBridge-Progress.iss" target="_blank" rel="noreferrer">
+          <div class="example-art art-progress"><div class="progress-demo"><span>INSTALLATION</span><div class="progress-track"><i></i></div><div class="progress-stats"><b>68%</b><small>Preparing files…</small></div><div class="progress-rings"><i><b>72%</b></i><i><b>38%</b></i></div></div></div>
+          <div class="example-info"><span>PROGRESS INDICATORS</span><h3>Progress</h3><p data-i18n="exProgress">ProgressBar, ProgressRing, ProgressGauge and SectionProgress.</p><b>↗</b></div>
+        </a>
+        <a class="example-card" href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/CWSBridge-Dialogs.iss" target="_blank" rel="noreferrer">
+          <div class="example-art art-dialog"><div class="dialog-back"><div class="dialog-box"><span class="dialog-info">i</span><b>Continue installation?</b><p>Your choices can still be changed later.</p><div><i>Cancel</i><i>Continue</i></div></div></div></div>
+          <div class="example-info"><span>FORMS &amp; DIALOGS</span><h3>Dialogs</h3><p data-i18n="exDialogs">DialogForm and ContentDialog demonstrations.</p><b>↗</b></div>
+        </a>
+        <a class="example-card" href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/CWSBridge-TrayIcon.iss" target="_blank" rel="noreferrer">
+          <div class="example-art art-tray"><div class="tray-panel"><span class="tray-symbol">CW</span><div><b>System tray</b><small>Visibility and minimize behaviour</small></div><i class="tray-toggle"><b></b></i></div><div class="tray-context"><span>Open window</span><span>────────────</span><span>Settings</span><span>Exit</span></div></div>
+          <div class="example-info"><span>WINDOWS INTEGRATION</span><h3>Tray Icon</h3><p data-i18n="exTray">Hide and restore the FMX window through the system tray.</p><b>↗</b></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="integration-section" id="integration">
+      <div class="wrap">
+        <div class="section-heading integration-heading">
+          <div><div class="eyebrow"><span class="eyebrow-number">04</span><span data-i18n="integrationEyebrow">INNO SETUP INTEGRATION</span></div><h2 data-i18n="integrationTitle">A DLL wrapper.<br><em>A Pascal Script API.</em></h2></div>
+          <p data-i18n="integrationLead">CWStudioBridge provides the Delphi DLL and the matching include file with interface declarations and imports. Inno Setup creates and controls the FMX form through the exposed wrappers.</p>
+        </div>
+        <div class="integration-layout">
+          <div class="integration-flow">
+            <div class="flow-node"><span class="flow-icon">IS</span><div><b>Inno Setup x64</b><small>Pascal Script · Host HWND</small></div></div>
+            <div class="flow-connector"><i></i><span>INTERFACE CALLS</span><i></i></div>
+            <div class="flow-node flow-node-main"><span class="flow-icon">CW</span><div><b>CWStudioBridge.dll</b><small>Delphi · FireMonkey · Win64</small></div></div>
+            <div class="flow-connector"><i></i><span>CREATES</span><i></i></div>
+            <div class="flow-node"><span class="flow-icon flow-icon-ui">UI</span><div><b>FMX top-level window</b><small>WinUI-inspired components</small></div></div>
+            <p class="flow-note" data-i18n="flowNote">The FMX form is a separate top-level window associated with the host HWND. It is not embedded as a child control inside the Inno Setup form.</p>
+          </div>
+          <div class="code-panel">
+            <div class="code-toolbar"><span>EXAMPLE / .ISS</span><span><i></i> PASCAL SCRIPT</span></div>
+            <pre><code><span class="code-comment">; Include the CWStudioBridge declarations</span>
+<span class="code-directive">#include</span> <span class="code-string">"Modules\CWStudioBridgeHandle.iss"</span>
+
+<span class="code-keyword">var</span>
+  CWSForm: ICWSForm;
+
+<span class="code-keyword">procedure</span> InitializeWizard;
+<span class="code-keyword">begin</span>
+  EmptyWizardForm(640, 480);
+
+  CWSForm := InitCWSFormHandle;
+  CWSForm.SetTheme(CWS_THEME_DARK);
+  CWSForm.SetBackdrop(CWS_BACKDROP_MICA);
+  CWSForm.CreateForm(WizardForm.Handle);
+  CWSForm.Show;
+<span class="code-keyword">end</span>;
+
+<span class="code-keyword">procedure</span> DeinitializeSetup;
+<span class="code-keyword">begin</span>
+  CWStudioBridgeShutDown;
+<span class="code-keyword">end</span>;</code></pre>
+            <div class="code-links"><a href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/Modules/CWStudioBridgeHandle.iss" target="_blank" rel="noreferrer" data-i18n="handleLink">Open interface declarations ↗</a><a href="https://github.com/audiofeel/CWStudioBridge/blob/main/README.md" target="_blank" rel="noreferrer" data-i18n="readmeLink">README ↗</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="requirements-section section wrap">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-number">05</span><span data-i18n="requirementsEyebrow">BUILD &amp; REQUIREMENTS</span></div><h2 data-i18n="requirementsTitle">One target platform.<br><em>A focused setup.</em></h2></div>
+        <p data-i18n="requirementsLead">The repository contains the Delphi project, wrapper units, Pascal Script declarations and 31 example scripts. The DLL is built locally from the source.</p>
+      </div>
+      <div class="requirements-grid">
+        <div class="requirement"><span>01</span><div><b>RAD Studio 13.2 Florence</b><p data-i18n="reqDelphi">Delphi with FireMonkey. Open CWStudioBridge.dproj and build the Release configuration.</p></div></div>
+        <div class="requirement"><span>02</span><div><b>Win64</b><p data-i18n="reqWin64">The project targets a 64-bit DLL and a 64-bit Inno Setup process only.</p></div></div>
+        <div class="requirement"><span>03</span><div><b>Inno Setup 7.1.1+</b><p data-i18n="reqInno">Required to compile the Pascal Script declarations and run the included .iss demos.</p></div></div>
+      </div>
+      <div class="build-steps">
+        <div><span>01</span><b data-i18n="buildStep1">Open the Delphi project</b><small>CWStudioBridge.dproj</small></div>
+        <div><span>02</span><b data-i18n="buildStep2">Select Release / Win64</b><small>RAD Studio 13.2</small></div>
+        <div><span>03</span><b data-i18n="buildStep3">Build and copy the DLL</b><small>Win64\Release\CWStudioBridge.dll</small></div>
+        <div><span>04</span><b data-i18n="buildStep4">Compile an ISS example</b><small>Examples\</small></div>
+      </div>
+      <div class="resource-links">
+        <a href="https://github.com/audiofeel/CWStudioBridge/blob/main/README.md" target="_blank" rel="noreferrer"><span>01</span><b data-i18n="linkReadme">README &amp; overview</b><i>↗</i></a>
+        <a href="https://github.com/audiofeel/CWStudioBridge/tree/main/Examples" target="_blank" rel="noreferrer"><span>02</span><b data-i18n="linkExamples">Browse examples</b><i>↗</i></a>
+        <a href="https://github.com/audiofeel/CWStudioBridge/blob/main/Examples/Modules/CWStudioBridgeHandle.iss" target="_blank" rel="noreferrer"><span>03</span><b data-i18n="linkHandle">Pascal Script declarations</b><i>↗</i></a>
+        <a href="https://github.com/audiofeel/CWStudioBridge/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noreferrer"><span>04</span><b data-i18n="linkNotices">Third-party notices</b><i>↗</i></a>
+      </div>
+      <div class="license-note"><span>!</span><p data-i18n="licenseNote">Uses CWStudio components by Czesław Włudarczyk. The repository has separate licensing scopes for CWStudio, the bridge code and the modified Embarcadero platform unit. Review LICENSE and THIRD-PARTY-NOTICES before redistribution.</p></div>
+    </section>
+
+    <section class="closing">
+      <div class="wrap closing-inner">
+        <div class="closing-logo"><svg viewBox="0 0 48 48"><rect x="3" y="3" width="19" height="19" rx="4" fill="currentColor"/><rect x="26" y="3" width="19" height="19" rx="4" fill="currentColor" opacity=".65"/><rect x="3" y="26" width="19" height="19" rx="4" fill="currentColor" opacity=".65"/><rect x="26" y="26" width="19" height="19" rx="4" fill="currentColor"/></svg></div>
+        <div><div class="eyebrow" data-i18n="closingEyebrow">READY TO BUILD?</div><h2 data-i18n="closingTitle">Bring a Fluent-inspired<br>experience to your installer.</h2></div>
+        <a href="https://github.com/audiofeel/CWStudioBridge" target="_blank" rel="noreferrer" class="button closing-button"><span data-i18n="closingButton">Explore CWStudioBridge</span><b>↗</b></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <a class="brand footer-brand" href="#top"><svg class="brand-mark" viewBox="0 0 40 40"><rect x="2" y="2" width="17" height="17" rx="4" fill="#2878d0"/><rect x="21" y="2" width="17" height="17" rx="4" fill="#66a5e8"/><rect x="2" y="21" width="17" height="17" rx="4" fill="#66a5e8"/><rect x="21" y="21" width="17" height="17" rx="4" fill="#2878d0"/></svg><span>CWStudio<span class="brand-light">Bridge</span></span></a>
+    <span data-i18n="footerLine">Delphi · FireMonkey · WinUI-inspired · Inno Setup</span>
+    <a href="https://github.com/audiofeel/CWStudioBridge" target="_blank" rel="noreferrer">© audiofeel · GitHub ↗</a>
+  </footer>
+
+<script>
+const translations = {
+  ru: {
+    navOverview:"Обзор",navComponents:"Компоненты",navExamples:"Примеры",navIntegration:"Интеграция",
+    heroEyebrow:"DELPHI · FIREMONKEY · INNO SETUP",
+    heroTitle:"Интерфейс установщика<br><em>в стиле WinUI.</em>",
+    heroLead:"CWStudioBridge предоставляет компонентам CWStudio доступ из Inno Setup через DLL Win64 и интерфейс Pascal Script. Создавайте окна установщика с привычными Fluent-подобными элементами управления, навигацией, диалогами и оформлением Windows.",
+    heroPrimary:"Посмотреть примеры",heroSecondary:"Исходный код",
+    disclaimer:"Оформление в стиле WinUI — это не нативные контролы Microsoft WinUI 3.",
+    metricModules:"модулей-обёрток",metricExamples:"примеров Inno Setup",metricTarget:"целевая платформа",metricFramework:"библиотека компонентов",
+    componentsEyebrow:"БИБЛИОТЕКА КОМПОНЕНТОВ",componentsTitle:"Знакомые элементы.<br><em>Одно окно установщика.</em>",
+    componentsLead:"Практический набор обёрток над FMX-компонентами CWStudio, сгруппированный по задачам, которые возникают при создании интерфейса установщика.",
+    windowTitle:"Формы и оформление окон",windowText:"Формы, диалоги, системные меню и пользовательские заголовки окон. Настройка светлой, тёмной или системной темы, Mica, Mica Alt, Acrylic, акцентного цвета, границ и скругления.",
+    buttonsTitle:"Кнопки и действия",buttonsText:"Обычные, акцентные и ненавязчивые кнопки, переключатели, SplitButton, RepeatButton и гиперссылки.",
+    inputTitle:"Ввод и выбор",inputText:"TextBox, PasswordBox, ComboBox, AutoSuggestBox, NumberBox, Memo и ColorPicker.",
+    dataTitle:"Списки и таблицы",dataText:"Обёртки ListView и TableView для отображения структурированных данных и выбора строк.",
+    navigationTitle:"Навигация и меню",navigationText:"NavigationView и Frame, а также CommandBar, MenuBar и PopupMenu.",
+    feedbackTitle:"Обратная связь и прогресс",feedbackText:"InfoBar, InfoBadge, прогресс-бары, кольцевые индикаторы, шкалы и секционные индикаторы выполнения.",
+    displayTitle:"Отображение и графика",displayText:"TextBlock, ToolTip, PersonPicture, RatingControl, HeroImage, Icon и Image.",
+    systemTitle:"Системная интеграция",systemText:"AppVersion и TrayIcon, а также вспомогательные средства работы с окнами и дисплеями.",
+    componentNote:"В репозитории 59 модулей-обёрток. На странице они сгруппированы по назначению, а не представлены как полный перечень методов Pascal Script API.",
+    browseSource:"Исходный код ↗",
+    fluentEyebrow:"ОФОРМЛЕНИЕ WINDOWS",fluentTitle:"Знакомый внешний вид<br><em>в стиле Windows.</em>",
+    fluentLead:"Настройки темы и окна входят в интерфейс формы. Можно использовать системную тему или выбрать светлый и тёмный режим, задать материал фона, акцентный цвет и оформление границ.",
+    examplesEyebrow:"ДЕМОНСТРАЦИОННЫЕ ПРОЕКТЫ",examplesTitle:"Посмотрите, как компоненты<br><em>работают вместе.</em>",
+    examplesLead:"31 скрипт Inno Setup охватывает отдельные компоненты и их группы, диалоги, навигацию, формы и интеграцию с Windows. Карточки ниже — иллюстративные превью, а не скриншоты запущенных установщиков.",
+    allExamples:"Все примеры на GitHub ↗",
+    exGame:"Расширенный пример установщика, объединяющий интерфейс CWStudioBridge и распаковку архивов.",
+    exForms:"Настройка темы, фонового материала, акцентного цвета и внешнего вида окна.",
+    exButtons:"Обычные, акцентные, ненавязчивые, переключаемые и разделённые кнопки.",
+    exNavigation:"Панель навигации и переключение страниц через обёртку Frame.",
+    exTable:"Табличные данные с взаимодействием с колонками и строками.",
+    exProgress:"ProgressBar, ProgressRing, ProgressGauge и SectionProgress.",
+    exDialogs:"Демонстрация DialogForm и ContentDialog.",
+    exTray:"Скрытие и восстановление FMX-окна через системный трей.",
+    integrationEyebrow:"ИНТЕГРАЦИЯ С INNO SETUP",integrationTitle:"DLL-обёртка.<br><em>API для Pascal Script.</em>",
+    integrationLead:"CWStudioBridge предоставляет DLL на Delphi и соответствующий include с объявлениями интерфейсов и импортов. Inno Setup создаёт и управляет FMX-формой через предоставленные обёртки.",
+    flowNote:"FMX-форма — отдельное окно верхнего уровня, связанное с HWND хост-приложения. Она не встраивается как дочерний контрол внутрь формы Inno Setup.",
+    handleLink:"Открыть объявления интерфейсов ↗",readmeLink:"README ↗",
+    requirementsEyebrow:"СБОРКА И ТРЕБОВАНИЯ",requirementsTitle:"Одна целевая платформа.<br><em>Понятная сборка.</em>",
+    requirementsLead:"В репозитории находятся проект Delphi, модули обёрток, объявления Pascal Script и 31 пример. DLL собирается локально из исходников.",
+    reqDelphi:"Delphi с FireMonkey. Откройте CWStudioBridge.dproj и соберите конфигурацию Release.",
+    reqWin64:"Проект рассчитан только на 64-разрядную DLL и 64-разрядный процесс Inno Setup.",
+    reqInno:"Нужен для компиляции объявлений Pascal Script и запуска демонстрационных ISS-скриптов.",
+    buildStep1:"Открыть проект Delphi",buildStep2:"Выбрать Release / Win64",buildStep3:"Собрать и скопировать DLL",buildStep4:"Скомпилировать пример ISS",
+    linkReadme:"README и обзор",linkExamples:"Примеры",linkHandle:"Объявления Pascal Script",linkNotices:"Уведомления о стороннем коде",
+    licenseNote:"Используются компоненты CWStudio авторства Czesław Włudarczyk. В репозитории отдельно лицензируются CWStudio, код моста и модифицированный платформенный модуль Embarcadero. Перед распространением изучите LICENSE и THIRD-PARTY-NOTICES.",
+    closingEyebrow:"ГОТОВЫ СОБРАТЬ?",closingTitle:"Добавьте установщику<br>интерфейс в стиле Fluent.",closingButton:"Открыть CWStudioBridge",
+    footerLine:"Delphi · FireMonkey · WinUI-inspired · Inno Setup"
+  }
+};
+let currentLanguage = "en";
+document.querySelectorAll("[data-i18n]").forEach(element => element.dataset.original = element.innerHTML);
+document.getElementById("languageToggle").addEventListener("click", () => {
+  currentLanguage = currentLanguage === "en" ? "ru" : "en";
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+    if (currentLanguage === "ru" && translations.ru[key]) element.innerHTML = translations.ru[key];
+    else element.innerHTML = element.dataset.original;
+  });
+  document.getElementById("languageToggle").textContent = currentLanguage === "en" ? "RU" : "EN";
+});
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.getElementById("themeGlyph").textContent = dark ? "☼" : "☾";
+});
+</script>
+</body>
+</html>
