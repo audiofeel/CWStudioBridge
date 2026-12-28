@@ -91,6 +91,8 @@ var
   CWSTitleBar: ICWSTitleBar;
   CWSNavigation: ICWSNavigationView;
   CWSFrame: ICWSFrame;
+  CWSPageScrollBox: ICWSScrollBox;
+  CWSPageColumn: ICWSPanel;
   CWSThemeButtonIndex: Integer;
   CWSAppearanceThemeTitle: ICWSTextBlock;
   CWSAppearanceThemeDescription: ICWSTextBlock;
@@ -826,6 +828,39 @@ begin
   end;
 end;
 
+function CurrentPageContent: TFmxObject;
+begin
+  if CWSPageColumn <> nil then
+    Result := CWSPageColumn.GetHandle
+  else
+    Result := 0;
+end;
+
+procedure CreatePageContainer;
+var
+  PageHandle: TFmxObject;
+begin
+  PageHandle := CWSFrame.GetCurrentPageContent;
+
+  if PageHandle = 0 then
+    Exit;
+
+  CWSPageScrollBox := InitCWSScrollBox;
+  CWSPageScrollBox.CreateScrollBox(PageHandle);
+  CWSPageScrollBox.SetAlign(CWS_ALIGN_CLIENT);
+  CWSPageScrollBox.SetScrollDirections(CWS_SCROLL_DIRECTIONS_VERTICAL);
+  CWSPageScrollBox.SetShowScrollBars(True);
+  CWSPageScrollBox.SetSmoothScrolling(True);
+  CWSPageScrollBox.SetContentMaxWidth(843);
+  CWSPageScrollBox.SetContentAlignment(CWS_SCROLL_CONTENT_CENTER);
+
+  CWSPageColumn := InitCWSPanel;
+  CWSPageColumn.CreatePanel(CWSPageScrollBox.GetHandle);
+  CWSPageColumn.SetBounds(0, 0, 843, 700);
+  CWSPageColumn.SetAlign(CWS_ALIGN_TOP);
+  CWSPageColumn.SetSurface(CWS_PANEL_SURFACE_NONE);
+end;
+
 procedure CreatePageText(var AText: ICWSTextBlock; AParent: TFmxObject; AX, AY, AWidth, AHeight: Integer; const AValue: String;
   AStyle, AForeground, AWrapping: Integer);
 begin
@@ -934,11 +969,11 @@ end;
 
 procedure CreatePageHeading(const ATitle, ASubtitle: String);
 begin
-  CreatePageText(CWSPageTitle, CWSFrame.GetCurrentPageContent, 24, 18, 843, 34, ATitle, CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSPageTitle, CurrentPageContent, 24, 18, 843, 34, ATitle, CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSPageTitle.SetFontSize(24);
 
-  CreatePageText(CWSPageSubtitle, CWSFrame.GetCurrentPageContent, 26, 54, 843, 36, ASubtitle, CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
+  CreatePageText(CWSPageSubtitle, CurrentPageContent, 26, 54, 843, 36, ASubtitle, CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
 end;
 
 procedure ReleasePageControls;
@@ -1059,6 +1094,10 @@ begin
 
   CWSPageSubtitle := nil;
   CWSPageTitle := nil;
+
+  { The page containers are released after all their child controls. }
+  CWSPageColumn := nil;
+  CWSPageScrollBox := nil;
 end;
 
 procedure NavigationTimerProc(hWnd: HWND; uMsg: UINT; idEvent: UINT_PTR; dwTime: DWORD);
@@ -1324,7 +1363,7 @@ var
   Parent: TFmxObject;
   HeroLoaded: Boolean;
 begin
-  Parent := CWSFrame.GetCurrentPageContent;
+  Parent := CurrentPageContent;
 
   CreatePageHeading('Game overview', 'Your next adventure starts here. Review the edition and included content.');
 
@@ -1405,7 +1444,7 @@ var
   DesktopChecked: Boolean;
   StartMenuChecked: Boolean;
 begin
-  Parent := CWSFrame.GetCurrentPageContent;
+  Parent := CurrentPageContent;
   FolderValue := InstallTargetDir;
 
   if FolderValue = '' then
@@ -1486,7 +1525,7 @@ procedure BuildInstallPage;
 var
   Parent: TFmxObject;
 begin
-  Parent := CWSFrame.GetCurrentPageContent;
+  Parent := CurrentPageContent;
 
   CreatePageHeading('Install your game', 'Review the extraction progress and file activity.');
 
@@ -1557,7 +1596,7 @@ var
   Parent: TFmxObject;
   BorderColor: Cardinal;
 begin
-  Parent := CWSFrame.GetCurrentPageContent;
+  Parent := CurrentPageContent;
   CreatePageHeading('Appearance', 'Personalize the window theme, materials, corners and colors.');
 
   { Theme }
@@ -1677,6 +1716,7 @@ begin
     Exit;
 
   PageKey := CWSFrame.GetCurrentPageKey;
+  CreatePageContainer;
 
   if PageKey = 'overview' then
     BuildGamePage
