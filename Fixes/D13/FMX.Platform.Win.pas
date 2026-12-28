@@ -2987,7 +2987,7 @@ begin
     FTitle := FDefaultTitle;
   FMAppClass.hInstance := hInstance;
   ClassRegistered := GetClassInfo(hInstance, FMAppClass.lpszClassName, TempClass);
-  FMAppClass.hIcon := LoadIconW(MainInstance, PChar('MAINICON'));
+  FMAppClass.hIcon := LoadIconW(GetModuleHandle(nil), PChar('MAINICON'));
   if not ClassRegistered or (TempClass.lpfnWndProc <> @WndProc) then
   begin
     if ClassRegistered then
@@ -3103,7 +3103,7 @@ begin
     WindowClass.cbClsExtra := 0;
     WindowClass.cbWndExtra := 0;
     WindowClass.hInstance := hInstance;
-    WindowClass.hIcon := LoadIconW(MainInstance, PChar('MAINICON'));
+    WindowClass.hIcon := LoadIconW(GetModuleHandle(nil), PChar('MAINICON'));
     if csDesigning in AForm.ComponentState then
       WindowClass.hCursor := LoadCursorW(0, PChar(IDC_ARROW))
     else

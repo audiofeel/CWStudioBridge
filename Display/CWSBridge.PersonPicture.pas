@@ -48,7 +48,8 @@ type
     FDeviceRestoredSubscribed: Boolean;
 
     function RequirePersonPicture: TCWSFMXPersonPicture;
-    procedure LoadProfilePictureFile(const AFileName: string; AStoreFileName: Boolean);
+    procedure LoadProfilePictureFile(const AFileName: string;
+      AStoreFileName: Boolean);
     procedure SubscribeToDeviceRestored;
     procedure UnsubscribeFromDeviceRestored;
     procedure DeviceRestoredHandler(const Sender: TObject; const M: TMessage);
@@ -251,8 +252,8 @@ end;
 
 procedure TCWSPersonPicture.SetAlign(AValue: Integer);
 begin
-  if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
+  if (AValue < Ord(Low(TAlignLayout))) or (AValue > Ord(High(TAlignLayout)))
+  then
     raise Exception.Create('Invalid person picture alignment.');
 
   RequirePersonPicture.Align := TAlignLayout(AValue);

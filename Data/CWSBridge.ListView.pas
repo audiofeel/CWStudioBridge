@@ -260,7 +260,8 @@ begin
   end;
 end;
 
-procedure TCWSListView.RangeNeeded(Sender: TObject; const AFirst, ALast: Integer);
+procedure TCWSListView.RangeNeeded(Sender: TObject;
+  const AFirst, ALast: Integer);
 var
   Callback: TCWSListViewRangeCallback;
 begin
@@ -360,8 +361,8 @@ end;
 
 procedure TCWSListView.SetAlign(AValue: Integer);
 begin
-  if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
+  if (AValue < Ord(Low(TAlignLayout))) or (AValue > Ord(High(TAlignLayout)))
+  then
     raise Exception.Create('Invalid list view alignment.');
 
   RequireListView.Align := TAlignLayout(AValue);
@@ -437,7 +438,8 @@ end;
 procedure TCWSListView.SetVirtualItemText(const AValue: WideString);
 begin
   if FVirtualItem = nil then
-    raise EInvalidOpException.Create('Virtual item setters are only valid inside OnGetItem.');
+    raise EInvalidOpException.Create
+      ('Virtual item setters are only valid inside OnGetItem.');
 
   FVirtualItem.Text := AValue;
 end;
@@ -445,7 +447,8 @@ end;
 procedure TCWSListView.SetVirtualItemDetail(const AValue: WideString);
 begin
   if FVirtualItem = nil then
-    raise EInvalidOpException.Create('Virtual item setters are only valid inside OnGetItem.');
+    raise EInvalidOpException.Create
+      ('Virtual item setters are only valid inside OnGetItem.');
 
   FVirtualItem.Detail := AValue;
 end;
@@ -453,7 +456,8 @@ end;
 procedure TCWSListView.SetVirtualItemEnabled(AValue: Boolean);
 begin
   if FVirtualItem = nil then
-    raise EInvalidOpException.Create('Virtual item setters are only valid inside OnGetItem.');
+    raise EInvalidOpException.Create
+      ('Virtual item setters are only valid inside OnGetItem.');
 
   FVirtualItem.Enabled := AValue;
 end;
@@ -461,7 +465,8 @@ end;
 procedure TCWSListView.SetVirtualItemLoaded(AValue: Boolean);
 begin
   if FVirtualItem = nil then
-    raise EInvalidOpException.Create('Virtual item setters are only valid inside OnGetItem.');
+    raise EInvalidOpException.Create
+      ('Virtual item setters are only valid inside OnGetItem.');
 
   FVirtualItem.Loaded := AValue;
 end;

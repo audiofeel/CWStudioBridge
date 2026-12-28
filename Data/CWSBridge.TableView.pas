@@ -96,7 +96,8 @@ type
 
   TCWSTableViewCallback = procedure; stdcall;
   TCWSTableViewCellCallback = procedure(AColumn, ARow: Integer); stdcall;
-  TCWSTableViewCellClickCallback = procedure(AColumn, ARow, AElement: Integer); stdcall;
+  TCWSTableViewCellClickCallback = procedure(AColumn, ARow,
+    AElement: Integer); stdcall;
   TCWSTableViewRangeCallback = procedure(AFirst, ALast: Integer); stdcall;
 
   TCWSTableView = class(TInterfacedObject, ICWSTableView)
@@ -122,10 +123,11 @@ type
       const ADirection: TCWSFMXTableSortDirection);
     procedure TableCellClick(Sender: TObject; const AColumn: TCWSFMXTableColumn;
       const ARow, AElement: Integer);
-    procedure TableCellValueChanged(Sender: TObject; const AColumn: TCWSFMXTableColumn;
-      const ARow: Integer);
-    procedure TableGetCellText(Sender: TObject; const AColumn: TCWSFMXTableColumn;
-      const ARow: Integer; var AText: string; var ALoaded: Boolean);
+    procedure TableCellValueChanged(Sender: TObject;
+      const AColumn: TCWSFMXTableColumn; const ARow: Integer);
+    procedure TableGetCellText(Sender: TObject;
+      const AColumn: TCWSFMXTableColumn; const ARow: Integer; var AText: string;
+      var ALoaded: Boolean);
     procedure RangeNeeded(Sender: TObject; const AFirst, ALast: Integer);
     procedure LoadMore(Sender: TObject);
   public
@@ -342,8 +344,8 @@ begin
 end;
 
 procedure TCWSTableView.TableGetCellText(Sender: TObject;
-  const AColumn: TCWSFMXTableColumn; const ARow: Integer;
-  var AText: string; var ALoaded: Boolean);
+  const AColumn: TCWSFMXTableColumn; const ARow: Integer; var AText: string;
+  var ALoaded: Boolean);
 var
   Callback: TCWSTableViewCellCallback;
 begin
@@ -470,8 +472,8 @@ end;
 
 procedure TCWSTableView.SetAlign(AValue: Integer);
 begin
-  if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
+  if (AValue < Ord(Low(TAlignLayout))) or (AValue > Ord(High(TAlignLayout)))
+  then
     raise Exception.Create('Invalid table view alignment.');
 
   RequireTable.Align := TAlignLayout(AValue);
@@ -631,7 +633,8 @@ end;
 procedure TCWSTableView.SetVirtualCellText(const AValue: WideString);
 begin
   if not FVirtualCellActive then
-    raise EInvalidOpException.Create('Virtual cell setters are only valid inside OnGetCellText.');
+    raise EInvalidOpException.Create
+      ('Virtual cell setters are only valid inside OnGetCellText.');
 
   FVirtualCellText := AValue;
 end;
@@ -639,7 +642,8 @@ end;
 procedure TCWSTableView.SetVirtualCellLoaded(AValue: Boolean);
 begin
   if not FVirtualCellActive then
-    raise EInvalidOpException.Create('Virtual cell setters are only valid inside OnGetCellText.');
+    raise EInvalidOpException.Create
+      ('Virtual cell setters are only valid inside OnGetCellText.');
 
   FVirtualCellLoaded := AValue;
 end;

@@ -7,8 +7,6 @@ uses
 
 procedure HideInnoSetup(AWnd: HWND);
 
-procedure SetWindowIconFromApplication(AWnd: HWND);
-
 procedure CWStudioBridgeShutDown(const UnInstall: Boolean); stdcall;
 
 implementation
@@ -32,21 +30,6 @@ begin
     SWP_HIDEWINDOW or SWP_NOACTIVATE);
 
   SendMessage(AWnd, WM_SYSCOMMAND, SC_MINIMIZE, 0);
-end;
-
-procedure SetWindowIconFromApplication(AWnd: HWND);
-var
-  Icon: HICON;
-begin
-  if AWnd = 0 then
-    Exit;
-
-  Icon := LoadIcon(GetModuleHandle(nil), PChar('MAINICON'));
-  if Icon = 0 then
-    Exit;
-
-  SendMessage(AWnd, WM_SETICON, ICON_BIG, LPARAM(Icon));
-  SendMessage(AWnd, WM_SETICON, ICON_SMALL, LPARAM(Icon));
 end;
 
 procedure CWStudioBridgeShutDown(const UnInstall: Boolean);

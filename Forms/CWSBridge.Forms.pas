@@ -207,8 +207,6 @@ begin
 
   if FFormHWND = 0 then
     raise Exception.Create('Unable to obtain CWStudio form handle.');
-
-  SetWindowIconFromApplication(FFormHWND);
 end;
 
 procedure TCWSForm.FormClose(Sender: TObject; var Action: TCloseAction);
@@ -640,7 +638,6 @@ begin
   Result := TCWSForm.Create;
 end;
 
-exports
-  InitCWSFormHandle;
+exports InitCWSFormHandle;
 
 end.
