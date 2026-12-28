@@ -44,6 +44,10 @@ const
   CWS_ANCHOR_RIGHT  = 4;
   CWS_ANCHOR_BOTTOM = 8;
 
+  CWS_XY_FOCUS_AUTO     = 0;
+  CWS_XY_FOCUS_ENABLED  = 1;
+  CWS_XY_FOCUS_DISABLED = 2;
+
 type
   ICWSForm = interface(IUnknown)
     '{8A15C69D-1C61-4D17-AE34-0F877C3E21A8}'
@@ -53,6 +57,8 @@ type
     procedure DestroyForm;
     procedure SetTheme(ATheme: Integer);
     function GetTheme: Integer;
+    procedure SetOnThemeChanged(ACallback: NativeInt);
+    procedure SetOnDeviceRestored(ACallback: NativeInt);
     procedure SetBackdrop(ABackdrop: Integer);
     function GetBackdrop: Integer;
     procedure SetUseThemeBackground(AValue: Boolean);
@@ -67,8 +73,11 @@ type
     function GetCorners: Integer;
     procedure SetResizable(AValue: Boolean);
     function GetResizable: Boolean;
+    procedure SetStayOnTop(AValue: Boolean);
     procedure SetBorderIcons(AValue: Integer);
     function GetBorderIcons: Integer;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer);
+    function GetXYFocusKeyboardNavigation: Integer;
     function IsDarkTheme: Boolean;
     function IsBackdropActive: Boolean;
     function IsCustomChromeActive: Boolean;
@@ -1677,6 +1686,14 @@ type
     function AddItem(const AText, ADetail: WideString): Integer;
     procedure ClearItems;
     function GetCount: Integer;
+    procedure SetVirtualMode(AValue: Boolean);
+    procedure SetItemCount(AValue: Integer);
+    procedure SetHasMoreItems(AValue: Boolean);
+    function GetHasMoreItems: Boolean;
+    procedure SetVirtualItemText(const AValue: WideString);
+    procedure SetVirtualItemDetail(const AValue: WideString);
+    procedure SetVirtualItemEnabled(AValue: Boolean);
+    procedure SetVirtualItemLoaded(AValue: Boolean);
     function GetItemText(AIndex: Integer): WideString;
     function GetItemDetail(AIndex: Integer): WideString;
     procedure SetItemText(AIndex: Integer; const AText: WideString);
@@ -1686,6 +1703,8 @@ type
     procedure SetItemSelected(AIndex: Integer; AValue: Boolean);
     function GetItemSelected(AIndex: Integer): Boolean;
     procedure SetSelectionMode(AValue: Integer);
+    procedure SetSelectionFollowsFocus(AValue: Boolean);
+    function GetSelectionFollowsFocus: Boolean;
     procedure SetSelectedIndex(AIndex: Integer);
     function GetSelectedIndex: Integer;
     function GetCurrentIndex: Integer;
@@ -1697,6 +1716,11 @@ type
     procedure SetItemHeight(AValue: Integer);
     procedure SetEmptyText(const AValue: WideString);
     procedure SetSmoothScrolling(AValue: Boolean);
+    procedure SetOnGetItem(ACallback: NativeInt);
+    procedure SetOnRangeNeeded(ACallback: NativeInt);
+    procedure SetOnLoadMore(ACallback: NativeInt);
+    procedure InvalidateItems(AFirst, ALast: Integer);
+    procedure RefreshItems;
     procedure SetOnItemClick(ACallback: NativeInt);
     procedure SetOnSelectionChanged(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
@@ -1757,6 +1781,12 @@ type
     procedure DeleteRow(ASourceRow: Integer);
     procedure ClearRows;
     function GetRowCount: Integer;
+    procedure SetVirtualMode(AValue: Boolean);
+    procedure SetRowCount(AValue: Integer);
+    procedure SetHasMoreItems(AValue: Boolean);
+    function GetHasMoreItems: Boolean;
+    procedure SetVirtualCellText(const AValue: WideString);
+    procedure SetVirtualCellLoaded(AValue: Boolean);
     function GetCellText(AColumn, ASourceRow: Integer): WideString;
     procedure SetCellText(AColumn, ASourceRow: Integer;
       const AValue: WideString);
@@ -1789,8 +1819,15 @@ type
     function GetSortColumn: Integer;
     function GetSortDirection: Integer;
     procedure SortByColumn(AColumn, ADirection: Integer);
+    procedure SetOnGetCellText(ACallback: NativeInt);
+    procedure SetOnRangeNeeded(ACallback: NativeInt);
+    procedure SetOnLoadMore(ACallback: NativeInt);
+    procedure InvalidateRows(AFirst, ALast: Integer);
+    procedure RefreshData;
     procedure SetOnSelectionChanged(ACallback: NativeInt);
     procedure SetOnSorted(ACallback: NativeInt);
+    procedure SetOnCellClick(ACallback: NativeInt);
+    procedure SetOnCellValueChanged(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
   end;
@@ -1949,6 +1986,10 @@ type
     function GetVisible: Boolean;
     procedure SetHint(const AValue: WideString);
     function GetHint: WideString;
+    procedure HideToTray;
+    procedure RestoreFromTray;
+    function GetInTray: Boolean;
+    procedure SetMinimizeToTray(AValue: Boolean);
     procedure SetIconGlyph(const AValue: WideString);
     procedure SetIconFontFamily(const AValue: WideString);
     procedure SetBalloonTitle(const AValue: WideString);
