@@ -46,7 +46,8 @@ DefaultDirName={autopf}\{#MyAppSafeName}
 DirExistsWarning=False
 DisableProgramGroupPage=True
 DisableReadyPage=True
-ExtraDiskSpaceRequired={#NeedSpaceBytes}
+; TEMP DISABLED FOR DIAGNOSTICS: Inno Setup disk-space validation.
+; ExtraDiskSpaceRequired={#NeedSpaceBytes}
 OutputBaseFilename={#MyAppSafeName}
 SetupArchitecture=x64
 SetupIconFile=Files\setup.ico
@@ -57,9 +58,12 @@ UsePreviousAppDir=False
 WizardStyle=modern dark
 
 [Icons]
-Name: "{autodesktop}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"; Check: ShouldCreateDesktopIcon
-Name: "{autoprograms}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"; Check: ShouldCreateStartMenuIcon
-Name: "{group}\{cm:UninstallProgram,{#MyAppSafeName}}"; Filename: "{uninstallexe}"; Check: ShouldCreateStartMenuIcon
+Name: "{autodesktop}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"
+; TEMP DISABLED: Check: ShouldCreateDesktopIcon
+Name: "{autoprograms}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"
+; TEMP DISABLED: Check: ShouldCreateStartMenuIcon
+Name: "{group}\{cm:UninstallProgram,{#MyAppSafeName}}"; Filename: "{uninstallexe}"
+; TEMP DISABLED: Check: ShouldCreateStartMenuIcon
 
 [Files]
 Source: "Files\LibraryHero-Light.jpg"; Flags: dontcopy
@@ -275,14 +279,20 @@ function GetSelectedSizeMB: Int64;
 begin
   Result := StrToInt('{#NeedSpace}');
 
+  { TEMP DISABLED: component checkbox filters for the diagnostic run.
   if InstallTextures then
     Result := Result + StrToInt('{#Compo1Size}');
 
-  if InstallVoice then 
+  if InstallVoice then
     Result := Result + StrToInt('{#Compo2Size}');
 
-  if InstallBonus then 
+  if InstallBonus then
     Result := Result + StrToInt('{#Compo3Size}');
+  }
+
+  Result := Result + StrToInt('{#Compo1Size}');
+  Result := Result + StrToInt('{#Compo2Size}');
+  Result := Result + StrToInt('{#Compo3Size}');
 end;
 
 function UpdateUninstallDisplaySize: Boolean;
@@ -349,6 +359,7 @@ begin
   Result := Round(Value * 10);
 end;
 
+{ TEMP DISABLED: these functions were used by the [Icons] Check directives.
 function ShouldCreateDesktopIcon: Boolean;
 begin
   Result := ExtractionSucceeded and InstallDesktopShortcut;
@@ -358,6 +369,7 @@ function ShouldCreateStartMenuIcon: Boolean;
 begin
   Result := ExtractionSucceeded and InstallStartMenuShortcut;
 end;
+}
 
 function QueueArchive(const AFileName: String; var AError: String): Boolean;
 var
@@ -367,18 +379,23 @@ begin
   Result := False;
   ArchivePath := AddBackslash(ExpandConstant('{src}')) + AFileName;
 
+  { TEMP DISABLED: checking whether the archive exists beside Setup.exe.
   if not FileExists(ArchivePath) then
   begin
     AError := 'Archive not found: ' + AFileName + #13#10 + 'Place the archive next to Setup.exe.' + #13#10 + ArchivePath;
     Exit;
   end;
+  }
 
   Code := Extractor.AddArchive(ArchivePath, '{#DiskPassword}');
+
+  { TEMP DISABLED: checking the FAExtract AddArchive return code.
   if Code <> FAEXTRACT_OK then
   begin
     AError := 'Could not add archive to the extraction queue: ' + AFileName + #13#10 + 'Code: ' + IntToStr(Code) + #13#10 + Extractor.GetErrorMessage;
     Exit;
   end;
+  }
 
   Result := True;
 end;
@@ -403,6 +420,7 @@ begin
     Exit;
   end;
 
+  { TEMP DISABLED: manual free-space and required-space validation.
   DriveRoot := ExtractFileDrive(InstallTargetDir);
   if (DriveRoot = '') or not GetSpaceOnDisk64(AddBackslash(DriveRoot), FreeBytes, TotalBytes) then
   begin
@@ -416,41 +434,67 @@ begin
     Result := 'Not enough free disk space. Required: ' + FormatSizeGB(GetSelectedSizeMB) + ', available: ' + FormatFixed2(FreeBytes / 1073741824.0) + ' GB.';
     Exit;
   end;
+  }
 
   Code := Extractor.ClearArchives;
+  { TEMP DISABLED: checking the FAExtract ClearArchives return code.
   if Code <> FAEXTRACT_OK then
   begin
     Result := 'Could not clear the archive queue. Code: ' + IntToStr(Code);
     Exit;
   end;
+  }
 
 #ifdef Data1
+  { TEMP DISABLED: aborting the install on the QueueArchive result.
   if not QueueArchive('{#Data1Path}', Result) then Exit;
+  }
+  QueueArchive('{#Data1Path}', Result);
 #endif
 #ifdef Data2
+  { TEMP DISABLED: aborting the install on the QueueArchive result.
   if not QueueArchive('{#Data2Path}', Result) then Exit;
+  }
+  QueueArchive('{#Data2Path}', Result);
 #endif
 #ifdef Data3
+  { TEMP DISABLED: aborting the install on the QueueArchive result.
   if not QueueArchive('{#Data3Path}', Result) then Exit;
+  }
+  QueueArchive('{#Data3Path}', Result);
 #endif
 #ifdef Data4
+  { TEMP DISABLED: aborting the install on the QueueArchive result.
   if not QueueArchive('{#Data4Path}', Result) then Exit;
+  }
+  QueueArchive('{#Data4Path}', Result);
 #endif
 #ifdef Compo1
+  { TEMP DISABLED: InstallTextures checkbox filter and QueueArchive result check.
   if InstallTextures then
     if not QueueArchive('{#Compo1Path}', Result) then Exit;
+  }
+  QueueArchive('{#Compo1Path}', Result);
 #endif
 #ifdef Compo2
+  { TEMP DISABLED: InstallVoice checkbox filter and QueueArchive result check.
   if InstallVoice then
     if not QueueArchive('{#Compo2Path}', Result) then Exit;
+  }
+  QueueArchive('{#Compo2Path}', Result);
 #endif
 #ifdef Compo3
+  { TEMP DISABLED: InstallBonus checkbox filter and QueueArchive result check.
   if InstallBonus then
     if not QueueArchive('{#Compo3Path}', Result) then Exit;
+  }
+  QueueArchive('{#Compo3Path}', Result);
 #endif
 
+  { TEMP DISABLED: checking the total number of queued archives.
   if Extractor.GetArchiveCount = 0 then
     Result := 'The archive queue is empty.';
+  }
 end;
 
 procedure UpdateExtractionButtons;
@@ -637,6 +681,7 @@ begin
     MsgBox('FAExtract engine is not initialized.', mbError, MB_OK);
     Exit;
   end;
+  { TEMP DISABLED: custom target-folder validation.
   if InstallTargetDir = '' then
   begin
     MsgBox('Select an installation folder first.', mbError, MB_OK);
@@ -647,12 +692,13 @@ begin
     MsgBox('The installation path must be absolute.', mbError, MB_OK);
     Exit;
   end;
+  }
 
   ExtractionStarted := False;
   CWSInstallStart.SetEnabled(False);
   CWSInstallBack.SetEnabled(False);
   CWSInstallStatusTitle.SetText('Preparing installation...');
-  CWSInstallStatusText.SetText('Validating the selected archives.');
+  CWSInstallStatusText.SetText('Preparing the configured archive queue.');
 
   if CurrentWizardPageID <> wpSelectDir then
     WizardForm.NextButton.OnClick(nil);
@@ -823,8 +869,11 @@ begin
     ExtractTemporaryFile('LibraryHero-Light.jpg');
     ExtractTemporaryFile('LibraryHero-Dark.jpg');
   except
+    { TEMP DISABLED: aborting setup when optional hero images cannot be extracted.
     MsgBox('Unable to extract hero images.', mbError, MB_OK);
     Result := False;
+    }
+    Log('Optional hero images could not be extracted: ' + GetExceptionMessage);
   end;
 end;
 
@@ -1230,16 +1279,16 @@ begin
 end;
 
 procedure UpdateFreeSpaceDisplay;
-var
-  FreeBytes: Int64;
-  TotalBytes: Int64;
-  DriveRoot: String;
 begin
   if CWSSelectionFreeSpace = nil then Exit;
 
   if CWSFolderTextBox <> nil then
     InstallTargetDir := Trim(CWSFolderTextBox.GetText);
 
+  { TEMP DISABLED: GetSpaceOnDisk64 and the available-space display.
+  var FreeBytes: Int64;
+  var TotalBytes: Int64;
+  var DriveRoot: String;
   DriveRoot := ExtractFileDrive(InstallTargetDir);
 
   if DriveRoot = '' then
@@ -1248,6 +1297,9 @@ begin
     CWSSelectionFreeSpace.SetText(FormatFixed2(FreeBytes / 1073741824.0) + ' GB free on ' + DriveRoot)
   else
     CWSSelectionFreeSpace.SetText('Could not read free space on ' + DriveRoot);
+  }
+
+  CWSSelectionFreeSpace.SetText('Free-space check disabled');
 end;
 
 procedure FolderTextChanged;
@@ -1308,8 +1360,9 @@ var
   ComponentCount: Integer;
 begin
   TotalSizeMB := StrToInt('{#NeedSpace}');
-  ComponentCount := 1;
+  ComponentCount := 4;
 
+  { TEMP DISABLED: deriving installation size/count from checkbox states.
   if (CWSTexturesCheckBox <> nil) and (CWSTexturesCheckBox.GetState = CWS_CHECK_STATE_CHECKED) then
   begin
     TotalSizeMB := TotalSizeMB + StrToInt('{#Compo1Size}');
@@ -1327,6 +1380,11 @@ begin
     TotalSizeMB := TotalSizeMB + StrToInt('{#Compo3Size}');
     ComponentCount := ComponentCount + 1;
   end;
+  }
+
+  TotalSizeMB := TotalSizeMB + StrToInt('{#Compo1Size}');
+  TotalSizeMB := TotalSizeMB + StrToInt('{#Compo2Size}');
+  TotalSizeMB := TotalSizeMB + StrToInt('{#Compo3Size}');
 
   if CWSSelectionTotal <> nil then
     CWSSelectionTotal.SetText(FormatSizeGB(TotalSizeMB));
@@ -1508,7 +1566,7 @@ begin
   CWSOptionsStatus.SetStyle(CWS_TEXTBLOCK_STYLE_CAPTION);
   CWSOptionsStatus.SetForeground(CWS_TEXTBLOCK_FOREGROUND_SECONDARY);
   CWSOptionsStatus.SetTextWrapping(CWS_TEXTBLOCK_NOWRAP);
-  CWSOptionsStatus.SetText('Optional components can be changed before extraction begins.');
+  CWSOptionsStatus.SetText('Diagnostic mode: all configured components and shortcuts are included regardless of checkbox selection.');
 
   CreatePageButton(CWSOptionsBack, Parent, 579, 626, 128, 40, 'Back', CWS_BUTTON_STYLE_STANDARD, CreateCallback(@OptionsBackClick));
   CreatePageButton(CWSOptionsInstall, Parent, 719, 626, 148, 40, 'Continue', CWS_BUTTON_STYLE_ACCENT, CreateCallback(@InstallClick));
