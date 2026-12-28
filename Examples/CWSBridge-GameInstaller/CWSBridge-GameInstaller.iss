@@ -38,7 +38,7 @@
 #define Icon1Key          "-Steam"
 
 [Setup]
-AppId={{D8F14CB2-7F32-43B9-A6A4-6D30D877E6B9}
+AppId={#MyAppSafeName}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -59,7 +59,7 @@ WizardStyle=modern dark
 [Icons]
 Name: "{autodesktop}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"; Check: ShouldCreateDesktopIcon
 Name: "{autoprograms}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"; Check: ShouldCreateStartMenuIcon
-Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"; Check: ShouldCreateStartMenuIcon
+Name: "{group}\{cm:UninstallProgram,{#MyAppSafeName}}"; Filename: "{uninstallexe}"; Check: ShouldCreateStartMenuIcon
 
 [Files]
 Source: "Files\LibraryHero-Light.jpg"; Flags: dontcopy
@@ -247,6 +247,7 @@ end;
 function GetSelectedSizeMB: Int64;
 begin
   Result := StrToInt('{#NeedSpace}');
+
   if InstallTextures then
     Result := Result + StrToInt('{#Compo1Size}');
 
@@ -263,7 +264,9 @@ var
   SelectedSizeMB: Int64;
 begin
   SelectedSizeMB := GetSelectedSizeMB;
+
   UninstallKey := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' + Copy('{#SetupSetting("AppId")}', 2, 255) + '_is1';
+
   Result := RegWriteDWordValue(HKEY_AUTO, UninstallKey, 'EstimatedSize', Cardinal(SelectedSizeMB * 1024));
 end;
 
@@ -336,10 +339,10 @@ var
 begin
   Result := False;
   ArchivePath := AddBackslash(ExpandConstant('{src}')) + AFileName;
+
   if not FileExists(ArchivePath) then
   begin
-    AError := 'Archive not found: ' + AFileName + #13#10 +
-      'Place the archive next to Setup.exe.' + #13#10 + ArchivePath;
+    AError := 'Archive not found: ' + AFileName + #13#10 + 'Place the archive next to Setup.exe.' + #13#10 + ArchivePath;
     Exit;
   end;
 
@@ -349,6 +352,7 @@ begin
     AError := 'Could not add archive to the extraction queue: ' + AFileName + #13#10 + 'Code: ' + IntToStr(Code) + #13#10 + Extractor.GetErrorMessage;
     Exit;
   end;
+
   Result := True;
 end;
 
@@ -382,8 +386,7 @@ begin
   RequiredBytes := GetSelectedSizeMB * 1048576;
   if FreeBytes < RequiredBytes then
   begin
-    Result := 'Not enough free disk space. Required: ' + FormatSizeGB(GetSelectedSizeMB) + ', available: ' +
-      FormatFixed2(FreeBytes / 1073741824.0) + ' GB.';
+    Result := 'Not enough free disk space. Required: ' + FormatSizeGB(GetSelectedSizeMB) + ', available: ' + FormatFixed2(FreeBytes / 1073741824.0) + ' GB.';
     Exit;
   end;
 
@@ -440,8 +443,8 @@ begin
   State := Extractor.GetState;
   if CWSPauseButton <> nil then
   begin
-    CWSPauseButton.SetEnabled(ExtractRunning and not CancelRequested and
-      (State in [FAEXTRACT_STATE_EXTRACTING, FAEXTRACT_STATE_PAUSED]));
+    CWSPauseButton.SetEnabled(ExtractRunning and not CancelRequested and (State in [FAEXTRACT_STATE_EXTRACTING, FAEXTRACT_STATE_PAUSED]));
+
     if State = FAEXTRACT_STATE_PAUSED then
       CWSPauseButton.SetText('Resume')
     else
@@ -540,6 +543,7 @@ begin
     Extractor.Pause
   else if State = FAEXTRACT_STATE_PAUSED then
     Extractor.Resume;
+
   UpdateExtractionButtons;
 end;
 
@@ -570,6 +574,7 @@ begin
       RaiseException('CWStudio cancellation dialog is not initialized.');
 
     DialogResult := CWSCancelDialog.ShowModal(CWSForm.Handle);
+
     if DialogResult = CWS_DIALOG_RESULT_PRIMARY then
     begin
       CancelRequested := True;
@@ -636,6 +641,7 @@ begin
 
   WizardForm.DirEdit.Text := InstallTargetDir;
   WizardForm.NextButton.OnClick(nil);
+
   if not ExtractionStarted then
   begin
     CWSInstallStart.SetEnabled(True);
@@ -652,6 +658,7 @@ begin
   CWSPauseButton.SetEnabled(False);
   CWSCancelButton.SetEnabled(False);
   CWSInstallBack.SetEnabled(False);
+
   if ExtractionSucceeded then
   begin
     CWSInstallStatusTitle.SetText('Installation complete');
@@ -708,8 +715,7 @@ begin
     UpdateExtractionButtons;
     try
       try
-        ExtractionResult := Extractor.ExtractAll(ExpandConstant('{app}'),
-          @ProgressCallback);
+        ExtractionResult := Extractor.ExtractAll(ExpandConstant('{app}'), @ProgressCallback);
       except
         ExtractionExceptionMessage := GetExceptionMessage;
         ExtractionResult := FAEXTRACT_RESULT_FAILED;
@@ -826,8 +832,10 @@ begin
   APanel.CreatePanel(AParent);
   APanel.SetBounds(AX, AY, AWidth, AHeight);
   APanel.SetSurface(ASurface);
+
   if AFillColor <> 0 then
     APanel.SetFillColor(AFillColor);
+
   APanel.SetBorderColor(ABorderColor);
   APanel.SetBorderThickness(1);
   APanel.SetCornerRadius(ARadius);
@@ -845,21 +853,17 @@ begin
   ABar.SetAnimations(False);
 end;
 
-procedure CreateMetricCard(var APanel: ICWSPanel; var ATitle, AValue: ICWSTextBlock; AParent: TFmxObject;
-  AX, AY, AWidth: Integer; const ACaption, AText: String);
+procedure CreateMetricCard(var APanel: ICWSPanel; var ATitle, AValue: ICWSTextBlock; AParent: TFmxObject; AX, AY, AWidth: Integer; const ACaption, AText: String);
 begin
   CreatePagePanel(APanel, AParent, AX, AY, AWidth, 86, CWS_PANEL_SURFACE_CARD, 0, $33000000, 12);
 
-  CreatePageText(ATitle, APanel.GetHandle, 16, 12, AWidth - 32, 22, ACaption,
-    CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(ATitle, APanel.GetHandle, 16, 12, AWidth - 32, 22, ACaption, CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(AValue, APanel.GetHandle, 16, 38, AWidth - 32, 32, AText, CWS_TEXTBLOCK_STYLE_TITLE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
 
-  CreatePageText(AValue, APanel.GetHandle, 16, 38, AWidth - 32, 32, AText,
-    CWS_TEXTBLOCK_STYLE_TITLE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
   AValue.SetFontSize(18);
 end;
 
-procedure CreateComponentCard(var APanel: ICWSPanel; var ACheckBox: ICWSCheckBox; var ADescription, ASize: ICWSTextBlock;
-  AParent: TFmxObject; AY: Integer; const ACaption, ADetail, ASizeText: String; AChecked, ARequired: Boolean);
+procedure CreateComponentCard(var APanel: ICWSPanel; var ACheckBox: ICWSCheckBox; var ADescription, ASize: ICWSTextBlock; AParent: TFmxObject; AY: Integer; const ACaption, ADetail, ASizeText: String; AChecked, ARequired: Boolean);
 var
   State: Integer;
 begin
@@ -872,16 +876,16 @@ begin
   ACheckBox.SetText(ACaption);
 
   State := CWS_CHECK_STATE_UNCHECKED;
+
   if AChecked then
     State := CWS_CHECK_STATE_CHECKED;
+
   ACheckBox.SetState(State);
   ACheckBox.SetEnabled(not ARequired);
 
-  CreatePageText(ADescription, APanel.GetHandle, 42, 38, 360, 22, ADetail, CWS_TEXTBLOCK_STYLE_CAPTION,
-    CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(ADescription, APanel.GetHandle, 42, 38, 360, 22, ADetail, CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(ASize, APanel.GetHandle, 417, 14, 92, 24, ASizeText, CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
-  CreatePageText(ASize, APanel.GetHandle, 417, 14, 92, 24, ASizeText, CWS_TEXTBLOCK_STYLE_BODY_STRONG,
-    CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
   ASize.SetTextAlignment(CWS_TEXTBLOCK_ALIGN_TRAILING);
 end;
 
@@ -896,19 +900,20 @@ begin
   ACheckBox.SetText(AText);
 
   State := CWS_CHECK_STATE_UNCHECKED;
+
   if AChecked then
     State := CWS_CHECK_STATE_CHECKED;
+
   ACheckBox.SetState(State);
 end;
 
 procedure CreatePageHeading(const ATitle, ASubtitle: String);
 begin
-  CreatePageText(CWSPageTitle, CWSFrame.GetCurrentPageContent, 24, 18, 843, 34, ATitle, CWS_TEXTBLOCK_STYLE_TITLE_LARGE,
-    CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSPageTitle, CWSFrame.GetCurrentPageContent, 24, 18, 843, 34, ATitle, CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+
   CWSPageTitle.SetFontSize(24);
 
-  CreatePageText(CWSPageSubtitle, CWSFrame.GetCurrentPageContent, 26, 54, 843, 36, ASubtitle, CWS_TEXTBLOCK_STYLE_BODY,
-    CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
+  CreatePageText(CWSPageSubtitle, CWSFrame.GetCurrentPageContent, 26, 54, 843, 36, ASubtitle, CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
 end;
 
 procedure ReleasePageControls;
@@ -1023,8 +1028,7 @@ begin
   if CWSNavigationTimer <> 0 then
     KillTimer(0, CWSNavigationTimer);
 
-  CWSNavigationTimer := SetTimer(0, 0, 1,
-    CreateCallback(@NavigationTimerProc));
+  CWSNavigationTimer := SetTimer(0, 0, 1, CreateCallback(@NavigationTimerProc));
 
   if CWSNavigationTimer = 0 then
     RaiseException('Unable to schedule page navigation.');
@@ -1055,6 +1059,7 @@ begin
     InstallTargetDir := Trim(CWSFolderTextBox.GetText);
 
   DriveRoot := ExtractFileDrive(InstallTargetDir);
+
   if DriveRoot = '' then
     CWSSelectionFreeSpace.SetText('Select an installation drive')
   else if GetSpaceOnDisk64(AddBackslash(DriveRoot), FreeBytes, TotalBytes) then
@@ -1101,9 +1106,11 @@ procedure InstallClick;
 begin
   if CWSFolderTextBox <> nil then
     InstallTargetDir := Trim(CWSFolderTextBox.GetText);
+
   InstallTextures := CWSTexturesCheckBox.GetState = CWS_CHECK_STATE_CHECKED;
   InstallVoice := CWSVoiceCheckBox.GetState = CWS_CHECK_STATE_CHECKED;
   InstallBonus := CWSBonusCheckBox.GetState = CWS_CHECK_STATE_CHECKED;
+
   OptionsCaptured := True;
   QueueNavigation(2);
 end;
@@ -1152,12 +1159,16 @@ procedure OptionsChanged;
 begin
   if CWSTexturesCheckBox <> nil then
     InstallTextures := CWSTexturesCheckBox.GetState = CWS_CHECK_STATE_CHECKED;
+
   if CWSVoiceCheckBox <> nil then
     InstallVoice := CWSVoiceCheckBox.GetState = CWS_CHECK_STATE_CHECKED;
+
   if CWSBonusCheckBox <> nil then
     InstallBonus := CWSBonusCheckBox.GetState = CWS_CHECK_STATE_CHECKED;
+
   if CWSDesktopCheckBox <> nil then
     InstallDesktopShortcut := CWSDesktopCheckBox.GetState = CWS_CHECK_STATE_CHECKED;
+
   if CWSStartMenuCheckBox <> nil then
     InstallStartMenuShortcut := CWSStartMenuCheckBox.GetState = CWS_CHECK_STATE_CHECKED;
 
@@ -1196,8 +1207,7 @@ begin
 
   if not HeroLoaded then
   begin
-    CreatePageText(CWSHeroPlaceholder, CWSHeroHost.GetHandle, 24, 18, 795, 30, 'DOOM hero image could not be loaded.',
-      CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+    CreatePageText(CWSHeroPlaceholder, CWSHeroHost.GetHandle, 24, 18, 795, 30, 'DOOM hero image could not be loaded.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
   end;
 
   CWSHeroOverlay := InitCWSAcrylicPanel;
@@ -1215,46 +1225,31 @@ begin
   CWSHeroOverlay.SetShadow(CWS_PANEL_SHADOW_NONE);
   CWSHeroOverlay.SetClipChildren(True);
 
-  CreatePageText(CWSHeroBadge, CWSHeroOverlay.GetHandle, 20, 10, 520, 20, 'PC GAME  |  SINGLE PLAYER',
-    CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_ACCENT_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSHeroBadge, CWSHeroOverlay.GetHandle, 20, 10, 520, 20, 'PC GAME  |  SINGLE PLAYER', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_ACCENT_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
   CWSHeroBadge.SetTextColor($FFB8D9FF);
 
-  CreatePageText(CWSHeroTitle, CWSHeroOverlay.GetHandle, 20, 30, 540, 34, '{#MyAppName}',
-    CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSHeroTitle, CWSHeroOverlay.GetHandle, 20, 30, 540, 34, '{#MyAppName}', CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
   CWSHeroTitle.SetTextColor($FFFFFFFF);
   CWSHeroTitle.SetFontSize(24);
 
-  CreatePageText(CWSHeroSubtitle, CWSHeroOverlay.GetHandle, 22, 65, 540, 24, 'Become the Slayer in a medieval war against Hell.',
-    CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSHeroSubtitle, CWSHeroOverlay.GetHandle, 22, 65, 540, 24, 'Become the Slayer in a medieval war against Hell.', CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
   CWSHeroSubtitle.SetTextColor($FFE0E7EF);
 
-  CreatePageButton(CWSHeroInstall, CWSHeroOverlay.GetHandle, 639, 28, 148, 42, 'Install',
-    CWS_BUTTON_STYLE_ACCENT, CreateCallback(@ContinueToOptionsClick));
+  CreatePageButton(CWSHeroInstall, CWSHeroOverlay.GetHandle, 639, 28, 148, 42, 'Install', CWS_BUTTON_STYLE_ACCENT, CreateCallback(@ContinueToOptionsClick));
 
   CreateMetricCard(CWSGameEditionPanel, CWSGameEditionTitle, CWSGameEditionValue, Parent, 24, 400, 269, 'EDITION', 'Standard Edition');
-
-  CreateMetricCard(CWSGameSizePanel, CWSGameSizeTitle, CWSGameSizeValue, Parent, 311, 400, 269, 'BASE INSTALL SIZE',
-    FormatSizeGB(StrToInt('{#NeedSpace}')));
-
+  CreateMetricCard(CWSGameSizePanel, CWSGameSizeTitle, CWSGameSizeValue, Parent, 311, 400, 269, 'BASE INSTALL SIZE', FormatSizeGB(StrToInt('{#NeedSpace}')));
   CreateMetricCard(CWSGameContentPanel, CWSGameContentTitle, CWSGameContentValue, Parent, 598, 400, 269, 'AVAILABLE CONTENT', '4 components');
 
   CreatePagePanel(CWSAboutPanel, Parent, 24, 508, 525, 132, CWS_PANEL_SURFACE_CARD, 0, $33000000, 12);
 
-  CreatePageText(CWSAboutTitle, CWSAboutPanel.GetHandle, 18, 14, 489, 26, 'ABOUT THIS GAME',
-    CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-
-  CreatePageText(CWSAboutText, CWSAboutPanel.GetHandle,
-    18, 46, 489, 72, 'A prequel to DOOM (2016) and DOOM Eternal, telling the cinematic origin of the DOOM Slayer during a brutal medieval war against Hell.',
-    CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
+  CreatePageText(CWSAboutTitle, CWSAboutPanel.GetHandle, 18, 14, 489, 26, 'ABOUT THIS GAME', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSAboutText, CWSAboutPanel.GetHandle, 18, 46, 489, 72, 'A prequel to DOOM (2016) and DOOM Eternal, telling the cinematic origin of the DOOM Slayer during a brutal medieval war against Hell.', CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
 
   CreatePagePanel(CWSRequirementsPanel, Parent, 567, 508, 300, 132, CWS_PANEL_SURFACE_CARD, 0, $33000000, 12);
 
-  CreatePageText(CWSRequirementsTitle, CWSRequirementsPanel.GetHandle, 18, 14, 264, 26, 'INSTALLATION',
-    CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-
-  CreatePageText(CWSRequirementsText, CWSRequirementsPanel.GetHandle,
-    18, 46, 264, 72, 'Windows 10 / 11 - 64-bit' + #13#10 + '16 GB RAM - NVMe SSD - 100 GB free',
-    CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
+  CreatePageText(CWSRequirementsTitle, CWSRequirementsPanel.GetHandle, 18, 14, 264, 26, 'INSTALLATION', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSRequirementsText, CWSRequirementsPanel.GetHandle, 18, 46, 264, 72, 'Windows 10 / 11 - 64-bit' + #13#10 + '16 GB RAM - NVMe SSD - 100 GB free', CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
 end;
 
 procedure BuildContentPage;
@@ -1291,8 +1286,7 @@ begin
 
   CreatePagePanel(CWSFolderPanel, Parent, 24, 100, 843, 94, CWS_PANEL_SURFACE_CARD, 0, $33000000, 12);
 
-  CreatePageText(CWSFolderLabel, CWSFolderPanel.GetHandle, 18, 10, 807, 22, 'INSTALL LOCATION',
-    CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSFolderLabel, CWSFolderPanel.GetHandle, 18, 10, 807, 22, 'INSTALL LOCATION', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSFolderTextBox := InitCWSTextBox;
   CWSFolderTextBox.CreateTextBox(CWSFolderPanel.GetHandle);
@@ -1303,41 +1297,25 @@ begin
   CWSFolderTextBox.SetShowClearButton(True);
   CWSFolderTextBox.SetOnChangeTracking(CreateCallback(@FolderTextChanged));
 
-  CreatePageButton(CWSBrowseButton, CWSFolderPanel.GetHandle, 666, 40, 159, 36, 'Browse...',
-    CWS_BUTTON_STYLE_STANDARD, CreateCallback(@BrowseFolderClick));
+  CreatePageButton(CWSBrowseButton, CWSFolderPanel.GetHandle, 666, 40, 159, 36, 'Browse...', CWS_BUTTON_STYLE_STANDARD, CreateCallback(@BrowseFolderClick));
 
-  CreatePageText(CWSComponentsHeading, Parent, 26, 214, 525, 26, 'GAME COMPONENTS',
-    CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSComponentsHeading, Parent, 26, 214, 525, 26, 'GAME COMPONENTS', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
 
-  CreateComponentCard(CWSCorePanel, CWSCoreCheckBox, CWSCoreDescription, CWSCoreSize, Parent, 248, 'Core game files', 'Required game data and base resources.',
-    FormatSizeGB(StrToInt('{#NeedSpace}')), True, True);
-
-  CreateComponentCard(CWSTexturesPanel, CWSTexturesCheckBox, CWSTexturesDescription, CWSTexturesSize, Parent, 326, 'High-resolution textures', 'Additional high-resolution game resources.',
-    FormatSizeGB(StrToInt('{#Compo1Size}')), TexturesChecked, False);
-
-  CreateComponentCard(CWSVoicePanel, CWSVoiceCheckBox, CWSVoiceDescription, CWSVoiceSize, Parent, 404, 'English voice pack', 'English dialogue, interface and subtitle resources.',
-    FormatSizeGB(StrToInt('{#Compo2Size}')), VoiceChecked, False);
-
-  CreateComponentCard(CWSBonusPanel, CWSBonusCheckBox, CWSBonusDescription, CWSBonusSize, Parent, 482, 'Bonus soundtrack', 'Digital artbook, soundtrack and premium extras.',
-    FormatSizeGB(StrToInt('{#Compo3Size}')), BonusChecked, False);
+  CreateComponentCard(CWSCorePanel, CWSCoreCheckBox, CWSCoreDescription, CWSCoreSize, Parent, 248, 'Core game files', 'Required game data and base resources.', FormatSizeGB(StrToInt('{#NeedSpace}')), True, True);
+  CreateComponentCard(CWSTexturesPanel, CWSTexturesCheckBox, CWSTexturesDescription, CWSTexturesSize, Parent, 326, 'High-resolution textures', 'Additional high-resolution game resources.', FormatSizeGB(StrToInt('{#Compo1Size}')), TexturesChecked, False);
+  CreateComponentCard(CWSVoicePanel, CWSVoiceCheckBox, CWSVoiceDescription, CWSVoiceSize, Parent, 404, 'English voice pack', 'English dialogue, interface and subtitle resources.', FormatSizeGB(StrToInt('{#Compo2Size}')), VoiceChecked, False);
+  CreateComponentCard(CWSBonusPanel, CWSBonusCheckBox, CWSBonusDescription, CWSBonusSize, Parent, 482, 'Bonus soundtrack', 'Digital artbook, soundtrack and premium extras.', FormatSizeGB(StrToInt('{#Compo3Size}')), BonusChecked, False);
 
   CreatePagePanel(CWSSelectionPanel, Parent, 567, 248, 300, 304, CWS_PANEL_SURFACE_CARD, 0, $33000000, 12);
 
-  CreatePageText(CWSSelectionTitle, CWSSelectionPanel.GetHandle, 18, 16, 264, 22, 'INSTALL SUMMARY',
-    CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSSelectionTitle, CWSSelectionPanel.GetHandle, 18, 16, 264, 22, 'INSTALL SUMMARY', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSSelectionTotal, CWSSelectionPanel.GetHandle, 18, 46, 264, 46, FormatSizeGB(StrToInt('{#NeedSpace}')), CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
 
-  CreatePageText(CWSSelectionTotal, CWSSelectionPanel.GetHandle, 18, 46, 264, 46, FormatSizeGB(StrToInt('{#NeedSpace}')),
-    CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
   CWSSelectionTotal.SetFontSize(24);
 
-  CreatePageText(CWSSelectionCount, CWSSelectionPanel.GetHandle, 18, 94, 264, 24, '1 component selected',
-    CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
-
-  CreatePageText(CWSSelectionFreeSpace, CWSSelectionPanel.GetHandle, 18, 128, 264, 24, 'Checking available space...',
-    CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
-
-  CreatePageText(CWSShortcutsHeading, CWSSelectionPanel.GetHandle, 18, 174, 264, 22, 'SHORTCUTS',
-    CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSSelectionCount, CWSSelectionPanel.GetHandle, 18, 94, 264, 24, '1 component selected', CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSSelectionFreeSpace, CWSSelectionPanel.GetHandle, 18, 128, 264, 24, 'Checking available space...', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSShortcutsHeading, CWSSelectionPanel.GetHandle, 18, 174, 264, 22, 'SHORTCUTS', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CreateOptionCheckBox(CWSDesktopCheckBox, CWSSelectionPanel.GetHandle, 204, 'Desktop shortcut', DesktopChecked);
   CreateOptionCheckBox(CWSStartMenuCheckBox, CWSSelectionPanel.GetHandle, 238, 'Start Menu shortcut', StartMenuChecked);
@@ -1351,9 +1329,7 @@ begin
   CWSOptionsStatus.SetText('Optional components can be changed before extraction begins.');
 
   CreatePageButton(CWSOptionsBack, Parent, 579, 626, 128, 40, 'Back', CWS_BUTTON_STYLE_STANDARD, CreateCallback(@OptionsBackClick));
-
-  CreatePageButton(CWSOptionsInstall, Parent, 719, 626, 148, 40, 'Continue',
-    CWS_BUTTON_STYLE_ACCENT, CreateCallback(@InstallClick));
+  CreatePageButton(CWSOptionsInstall, Parent, 719, 626, 148, 40, 'Continue', CWS_BUTTON_STYLE_ACCENT, CreateCallback(@InstallClick));
 
   CWSTexturesCheckBox.SetOnChange(CreateCallback(@OptionsChanged));
   CWSVoiceCheckBox.SetOnChange(CreateCallback(@OptionsChanged));
@@ -1368,61 +1344,48 @@ var
   Parent: TFmxObject;
 begin
   Parent := CWSFrame.GetCurrentPageContent;
+
   CreatePageHeading('Install your game', 'Review the extraction progress and file activity.');
 
   CreatePagePanel(CWSInstallStatusPanel, Parent, 24, 102, 843, 70, CWS_PANEL_SURFACE_CARD, 0, $33000000, 12);
 
-  CreatePageText(CWSInstallStatusTitle, CWSInstallStatusPanel.GetHandle, 18, 10, 807, 26, 'Ready to install',
-    CWS_TEXTBLOCK_STYLE_SUBTITLE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-
-  CreatePageText(CWSInstallStatusText, CWSInstallStatusPanel.GetHandle, 18, 40, 807, 22, 'Destination: ' + InstallTargetDir,
-    CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSInstallStatusTitle, CWSInstallStatusPanel.GetHandle, 18, 10, 807, 26, 'Ready to install', CWS_TEXTBLOCK_STYLE_SUBTITLE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSInstallStatusText, CWSInstallStatusPanel.GetHandle, 18, 40, 807, 22, 'Destination: ' + InstallTargetDir, CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CreatePagePanel(CWSProgressPanel, Parent, 24, 190, 843, 218, CWS_PANEL_SURFACE_CARD, 0, $33000000, 12);
 
-  CreatePageText(CWSOverallLabel, CWSProgressPanel.GetHandle, 20, 18, 695, 26, 'Overall progress',
-    CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSOverallLabel, CWSProgressPanel.GetHandle, 20, 18, 695, 26, 'Overall progress', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSOverallValue, CWSProgressPanel.GetHandle, 739, 18, 84, 26, '0%', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
-  CreatePageText(CWSOverallValue, CWSProgressPanel.GetHandle, 739, 18, 84, 26, '0%',
-    CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
   CWSOverallValue.SetTextAlignment(CWS_TEXTBLOCK_ALIGN_TRAILING);
 
   CreatePageProgressBar(CWSOverallBar, CWSProgressPanel.GetHandle, 20, 50, 803);
 
-  CreatePageText(CWSArchiveLabel, CWSProgressPanel.GetHandle, 20, 82, 695, 26, 'Current archive',
-    CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSArchiveLabel, CWSProgressPanel.GetHandle, 20, 82, 695, 26, 'Current archive', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSArchiveValue, CWSProgressPanel.GetHandle, 739, 82, 84, 26, '0%', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
-  CreatePageText(CWSArchiveValue, CWSProgressPanel.GetHandle, 739, 82, 84, 26, '0%',
-    CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
   CWSArchiveValue.SetTextAlignment(CWS_TEXTBLOCK_ALIGN_TRAILING);
 
   CreatePageProgressBar(CWSArchiveBar, CWSProgressPanel.GetHandle, 20, 114, 803);
 
-  CreatePageText(CWSCurrentArchive, CWSProgressPanel.GetHandle, 20, 146, 803, 22, 'Archive: waiting for extraction to start',
-    CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
-
-  CreatePageText(CWSCurrentFile, CWSProgressPanel.GetHandle, 20, 172, 803, 28, 'Current file: --',
-    CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSCurrentArchive, CWSProgressPanel.GetHandle, 20, 146, 803, 22, 'Archive: waiting for extraction to start', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSCurrentFile, CWSProgressPanel.GetHandle, 20, 172, 803, 28, 'Current file: --', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CreateMetricCard(CWSSpeedPanel, CWSSpeedLabel, CWSSpeedValue, Parent, 24, 426, 198, 'EXTRACTION SPEED', '--');
   CreateMetricCard(CWSElapsedPanel, CWSElapsedLabel, CWSElapsedValue, Parent, 239, 426, 198, 'ELAPSED TIME', '--');
   CreateMetricCard(CWSRemainingPanel, CWSRemainingLabel, CWSRemainingValue, Parent, 454, 426, 198, 'TIME REMAINING', '--');
   CreateMetricCard(CWSFilesPanel, CWSFilesLabel, CWSFilesValue, Parent, 669, 426, 198, 'PROCESSED FILES', '0 / 128,450');
 
-  CreatePageText(CWSInstallNote, Parent, 24, 540, 843, 42, 'Archives will be read from the Setup source folder. The selected components determine the extraction queue.',
-    CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
+  CreatePageText(CWSInstallNote, Parent, 24, 540, 843, 42, 'Archives will be read from the Setup source folder. The selected components determine the extraction queue.', CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
 
-  CreatePageButton(CWSInstallStart, Parent, 24, 626, 160, 40, 'Install',
-    CWS_BUTTON_STYLE_ACCENT, CreateCallback(@StartInstallationClick));
-
-  CreatePageButton(CWSInstallBack, Parent, 204, 626, 128, 40, 'Back to content',
-    CWS_BUTTON_STYLE_STANDARD, CreateCallback(@InstallationBackClick));
-
+  CreatePageButton(CWSInstallStart, Parent, 24, 626, 160, 40, 'Install', CWS_BUTTON_STYLE_ACCENT, CreateCallback(@StartInstallationClick));
+  CreatePageButton(CWSInstallBack, Parent, 204, 626, 128, 40, 'Back to content', CWS_BUTTON_STYLE_STANDARD, CreateCallback(@InstallationBackClick));
   CreatePageButton(CWSPauseButton, Parent, 567, 626, 128, 40, 'Pause', CWS_BUTTON_STYLE_SUBTLE, CreateCallback(@PauseButtonClick));
+
   CWSPauseButton.SetEnabled(False);
 
-  CreatePageButton(CWSCancelButton, Parent, 707, 626, 160, 40, 'Cancel installation', CWS_BUTTON_STYLE_STANDARD,
-    CreateCallback(@RequestExtractionCancel));
+  CreatePageButton(CWSCancelButton, Parent, 707, 626, 160, 40, 'Cancel installation', CWS_BUTTON_STYLE_STANDARD, CreateCallback(@RequestExtractionCancel));
+
   CWSCancelButton.SetEnabled(False);
 end;
 
@@ -1457,14 +1420,12 @@ begin
     Exit;
   end;
 
-  { Keep Inno Setup's confirmation as a fallback if the CWStudio dialog fails. }
   Cancel := True;
   Confirm := True;
 
   if (CWSExitDialog = nil) or (CWSForm = nil) then
     Exit;
 
-  { Prevent a second close request from opening a nested confirmation dialog. }
   if CWSExitDialogActive then
   begin
     Cancel := False;
