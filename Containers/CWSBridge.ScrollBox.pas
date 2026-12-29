@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetScrollDirections(AValue: Integer); stdcall;
     procedure SetShowScrollBars(AValue: Boolean); stdcall;
     procedure SetSmoothScrolling(AValue: Boolean); stdcall;
@@ -61,6 +62,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetScrollDirections(AValue: Integer); stdcall;
     procedure SetShowScrollBars(AValue: Boolean); stdcall;
     procedure SetSmoothScrolling(AValue: Boolean); stdcall;
@@ -211,6 +213,18 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireScrollBox.Anchors := Anchors;
+end;
+
+procedure TCWSScrollBox.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  S: TCWSFMXScrollBox;
+begin
+  S := RequireScrollBox;
+
+  S.Margins.Left := ALeft;
+  S.Margins.Top := ATop;
+  S.Margins.Right := ARight;
+  S.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSScrollBox.SetScrollDirections(AValue: Integer);

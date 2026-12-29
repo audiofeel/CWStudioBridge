@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetOrientation(AValue: Integer); stdcall;
     procedure SetSpacing(AValue: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
@@ -50,6 +51,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetOrientation(AValue: Integer); stdcall;
     procedure SetSpacing(AValue: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
@@ -183,6 +185,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireStackPanel.Anchors := Anchors;
+end;
+
+procedure TCWSStackPanel.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  P: TCWSFMXStackPanel;
+begin
+  P := RequireStackPanel;
+  P.Margins.Left := ALeft;
+  P.Margins.Top := ATop;
+  P.Margins.Right := ARight;
+  P.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSStackPanel.SetOrientation(AValue: Integer);

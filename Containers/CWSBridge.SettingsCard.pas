@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetDescription(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
@@ -62,6 +63,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetDescription(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
@@ -234,6 +236,18 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireSettingsCard.Anchors := Anchors;
+end;
+
+procedure TCWSSettingsCard.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  C: TCWSFMXSettingsCard;
+begin
+  C := RequireSettingsCard;
+
+  C.Margins.Left := ALeft;
+  C.Margins.Top := ATop;
+  C.Margins.Right := ARight;
+  C.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSSettingsCard.SetHeader(const AValue: WideString);

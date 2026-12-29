@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetIsExpanded(AValue: Boolean); stdcall;
     function GetIsExpanded: Boolean; stdcall;
@@ -65,6 +66,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetIsExpanded(AValue: Boolean); stdcall;
     function GetIsExpanded: Boolean; stdcall;
@@ -256,6 +258,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireExpander.Anchors := Anchors;
+end;
+
+procedure TCWSExpander.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  E: TCWSFMXExpander;
+begin
+  E := RequireExpander;
+  E.Margins.Left := ALeft;
+  E.Margins.Top := ATop;
+  E.Margins.Right := ARight;
+  E.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSExpander.SetHeader(const AValue: WideString);

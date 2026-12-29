@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
@@ -58,6 +59,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
@@ -205,6 +207,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireAcrylicPanel.Anchors := Anchors;
+end;
+
+procedure TCWSAcrylicPanel.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  P: TCWSFMXAcrylicPanel;
+begin
+  P := RequireAcrylicPanel;
+  P.Margins.Left := ALeft;
+  P.Margins.Top := ATop;
+  P.Margins.Right := ARight;
+  P.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSAcrylicPanel.SetSurface(AValue: Integer);
