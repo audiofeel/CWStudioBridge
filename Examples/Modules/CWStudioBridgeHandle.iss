@@ -1319,6 +1319,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetSurface(AValue: Integer);
     procedure SetFillColor(AValue: Cardinal);
     procedure SetBorderColor(AValue: Cardinal);
@@ -1351,6 +1352,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetSurface(AValue: Integer);
     procedure SetFillColor(AValue: Cardinal);
     procedure SetBorderColor(AValue: Cardinal);
@@ -1393,6 +1395,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetScrollDirections(AValue: Integer);
     procedure SetShowScrollBars(AValue: Boolean);
     procedure SetSmoothScrolling(AValue: Boolean);
@@ -1433,6 +1436,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetHeader(const AValue: WideString);
     procedure SetIsExpanded(AValue: Boolean);
     function GetIsExpanded: Boolean;
@@ -1465,6 +1469,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetHeader(const AValue: WideString);
     procedure SetDescription(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
@@ -1496,6 +1501,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetHeader(const AValue: WideString);
     procedure SetDescription(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
@@ -1534,6 +1540,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetOrientation(AValue: Integer);
     procedure SetSpacing(AValue: Single);
     procedure SetAutoSize(AValue: Boolean);
