@@ -54,7 +54,7 @@ interface
 
 uses
   System.Types, System.Classes, System.UITypes, System.SysUtils, System.Generics.Collections,
-  FMX.Types, FMX.Controls, FMX.Forms, FMX.Menus, FMX.Graphics, FMX.Edit,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Menus, FMX.Graphics, FMX.Edit, FMX.Memo,
   CWSFMX.WinUI.Theme, CWSFMX.WinUI.WindowChrome, CWSFMX.WinUI.Icon
   {$IFDEF MSWINDOWS}, CWSFMX.WinUI.FlyoutMenu.Win{$ENDIF};
 
@@ -207,6 +207,7 @@ type
   TCWSFMXEditPopupMenu = class(TCWSFMXPopupMenu)
   private
     FEdit: TCustomEdit;
+    FMemo: TCustomMemo;
     FAllowCopy: Boolean;
     FUndoItem: TMenuItem;
     FCutItem: TMenuItem;
@@ -221,7 +222,7 @@ type
     function AddSeparator: TMenuItem;
     procedure CommandClick(Sender: TObject);
   public
-    constructor Create(AOwner: TComponent; AEdit: TCustomEdit;
+    constructor Create(AOwner: TComponent; AEditor: TControl;
       const AAllowCopy: Boolean); reintroduce;
     procedure Popup(X, Y: Single); override;
   end;
@@ -678,10 +679,17 @@ end;
 { TCWSFMXEditPopupMenu }
 
 constructor TCWSFMXEditPopupMenu.Create(AOwner: TComponent;
-  AEdit: TCustomEdit; const AAllowCopy: Boolean);
+  AEditor: TControl; const AAllowCopy: Boolean);
 begin
   inherited Create(AOwner);
-  FEdit := AEdit;
+
+  if AEditor is TCustomEdit then
+    FEdit := TCustomEdit(AEditor)
+  else if AEditor is TCustomMemo then
+    FMemo := TCustomMemo(AEditor)
+  else
+    raise Exception.Create('Unsupported text editor type.');
+
   FAllowCopy := AAllowCopy;
 
   FUndoItem := AddCommand('&Undo', #$E7A7, EditCommandUndo);
@@ -736,12 +744,20 @@ var
   CanEdit: Boolean;
   TextLength: Integer;
 begin
-  if FEdit = nil then
+  if FEdit <> nil then
+  begin
+    CanEdit := FEdit.Enabled and not FEdit.ReadOnly;
+    HasSelection := FEdit.SelLength > 0;
+    TextLength := Length(FEdit.Text);
+  end
+  else if FMemo <> nil then
+  begin
+    CanEdit := FMemo.Enabled and not FMemo.ReadOnly;
+    HasSelection := FMemo.SelLength > 0;
+    TextLength := Length(FMemo.Text);
+  end
+  else
     Exit;
-
-  CanEdit := FEdit.Enabled and not FEdit.ReadOnly;
-  HasSelection := FEdit.SelLength > 0;
-  TextLength := Length(FEdit.Text);
 
   HasClipboardText := False;
   if TPlatformServices.Current.SupportsPlatformService(
@@ -751,36 +767,82 @@ begin
   FUndoItem.Enabled := CanEdit;
   FEditSeparator.Visible := FAllowCopy;
   FCutItem.Enabled := CanEdit and HasSelection;
-  FCopyItem.Enabled := FEdit.Enabled and HasSelection;
+  FCopyItem.Enabled := HasSelection;
   FPasteItem.Enabled := CanEdit and HasClipboardText;
   FDeleteItem.Enabled := CanEdit and HasSelection;
-  FSelectAllItem.Enabled := FEdit.Enabled and (TextLength > 0) and
-    ((FEdit.SelStart <> 0) or (FEdit.SelLength <> TextLength));
+
+  if FEdit <> nil then
+    FSelectAllItem.Enabled := FEdit.Enabled and (TextLength > 0) and
+      ((FEdit.SelStart <> 0) or (FEdit.SelLength <> TextLength))
+  else
+    FSelectAllItem.Enabled := FMemo.Enabled and (TextLength > 0) and
+      ((FMemo.SelStart <> 0) or (FMemo.SelLength <> TextLength));
 end;
 
 procedure TCWSFMXEditPopupMenu.CommandClick(Sender: TObject);
 begin
-  if (FEdit = nil) or not FEdit.Enabled or not (Sender is TMenuItem) then
+  if not (Sender is TMenuItem) then
+    Exit;
+
+  if (FEdit = nil) and (FMemo = nil) then
+    Exit;
+
+  if (FEdit <> nil) and not FEdit.Enabled then
+    Exit;
+
+  if (FMemo <> nil) and not FMemo.Enabled then
     Exit;
 
   case TMenuItem(Sender).Tag of
     EditCommandUndo:
-      if not FEdit.ReadOnly then
-        FEdit.Undo;
+      if FEdit <> nil then
+      begin
+        if not FEdit.ReadOnly then
+          FEdit.Undo;
+      end
+      else if not FMemo.ReadOnly then
+        FMemo.Undo;
+
     EditCommandCut:
-      if FAllowCopy and not FEdit.ReadOnly then
-        FEdit.CutToClipboard;
+      if FAllowCopy then
+        if FEdit <> nil then
+        begin
+          if not FEdit.ReadOnly then
+            FEdit.CutToClipboard;
+        end
+        else if not FMemo.ReadOnly then
+          FMemo.CutToClipboard;
+
     EditCommandCopy:
       if FAllowCopy then
-        FEdit.CopyToClipboard;
+        if FEdit <> nil then
+          FEdit.CopyToClipboard
+        else
+          FMemo.CopyToClipboard;
+
     EditCommandPaste:
-      if not FEdit.ReadOnly then
-        FEdit.PasteFromClipboard;
+      if FEdit <> nil then
+      begin
+        if not FEdit.ReadOnly then
+          FEdit.PasteFromClipboard;
+      end
+      else if not FMemo.ReadOnly then
+        FMemo.PasteFromClipboard;
+
     EditCommandDelete:
-      if not FEdit.ReadOnly then
-        FEdit.DeleteSelection;
+      if FEdit <> nil then
+      begin
+        if not FEdit.ReadOnly then
+          FEdit.DeleteSelection;
+      end
+      else if not FMemo.ReadOnly then
+        FMemo.DeleteSelection;
+
     EditCommandSelectAll:
-      FEdit.SelectAll;
+      if FEdit <> nil then
+        FEdit.SelectAll
+      else
+        FMemo.SelectAll;
   end;
 end;
 
@@ -789,18 +851,23 @@ var
   Pal: TCWSFMXPalette;
 begin
   UpdateItems;
+
   if FEdit <> nil then
-  begin
-    Pal := FindPalette(FEdit);
-    BackgroundColor := Pal.AcrylicBackgroundFillDefaultFallback;
-    BorderColor := Pal.SurfaceStrokeFlyout;
-    TextColor := Pal.TextFillPrimary;
-    DisabledTextColor := Pal.TextFillDisabled;
-    ShortcutColor := Pal.TextFillSecondary;
-    HoverColor := Pal.SubtleFillSecondary;
-    PressedColor := Pal.SubtleFillTertiary;
-    SeparatorColor := Pal.DividerStrokeDefault;
-  end;
+    Pal := FindPalette(FEdit)
+  else if FMemo <> nil then
+    Pal := FindPalette(FMemo)
+  else
+    Pal := FindPalette(PopupComponent);
+
+  BackgroundColor := Pal.AcrylicBackgroundFillDefaultFallback;
+  BorderColor := Pal.SurfaceStrokeFlyout;
+  TextColor := Pal.TextFillPrimary;
+  DisabledTextColor := Pal.TextFillDisabled;
+  ShortcutColor := Pal.TextFillSecondary;
+  HoverColor := Pal.SubtleFillSecondary;
+  PressedColor := Pal.SubtleFillTertiary;
+  SeparatorColor := Pal.DividerStrokeDefault;
+
   inherited;
 end;
 
