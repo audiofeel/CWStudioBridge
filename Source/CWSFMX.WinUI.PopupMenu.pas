@@ -54,7 +54,7 @@ interface
 
 uses
   System.Types, System.Classes, System.UITypes, System.SysUtils, System.Generics.Collections,
-  FMX.Types, FMX.Controls, FMX.Forms, FMX.Menus, FMX.Graphics,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Menus, FMX.Graphics, FMX.Edit,
   CWSFMX.WinUI.Theme, CWSFMX.WinUI.WindowChrome, CWSFMX.WinUI.Icon
   {$IFDEF MSWINDOWS}, CWSFMX.WinUI.FlyoutMenu.Win{$ENDIF};
 
@@ -202,10 +202,35 @@ type
     property OnClosed: TNotifyEvent read FOnClosed write FOnClosed;
   end;
 
+
+  /// <summary>Default WinUI edit context menu used by FMX TCustomEdit controls.</summary>
+  TCWSFMXEditPopupMenu = class(TCWSFMXPopupMenu)
+  private
+    FEdit: TCustomEdit;
+    FAllowCopy: Boolean;
+    FUndoItem: TMenuItem;
+    FCutItem: TMenuItem;
+    FCopyItem: TMenuItem;
+    FPasteItem: TMenuItem;
+    FDeleteItem: TMenuItem;
+    FSelectAllItem: TMenuItem;
+    FEditSeparator: TMenuItem;
+    procedure UpdateItems;
+    function AddCommand(const ACaption, AGlyph: string;
+      const ACommand: NativeInt): TMenuItem;
+    function AddSeparator: TMenuItem;
+    procedure CommandClick(Sender: TObject);
+  public
+    constructor Create(AOwner: TComponent; AEdit: TCustomEdit;
+      const AAllowCopy: Boolean); reintroduce;
+    procedure Popup(X, Y: Single); override;
+  end;
+
 implementation
 
 uses
-  System.Math, System.Character, FMX.Platform, FMX.ImgList, CWSFMX.WinUI.Graphics
+  System.Math, System.Character, FMX.Platform, FMX.Clipboard, FMX.ImgList,
+  CWSFMX.WinUI.Graphics
   {$IFDEF MSWINDOWS}, Winapi.Windows, FMX.Platform.Win{$ENDIF};
 
 type
@@ -639,6 +664,123 @@ begin
     FSubmenu := nil;
     FKeyboard := OldKeyboard;
   end;
+end;
+
+
+{ TCWSFMXEditPopupMenu }
+
+const
+  EditCommandUndo = 1;
+  EditCommandCut = 2;
+  EditCommandCopy = 3;
+  EditCommandPaste = 4;
+  EditCommandDelete = 5;
+  EditCommandSelectAll = 6;
+
+constructor TCWSFMXEditPopupMenu.Create(AOwner: TComponent;
+  AEdit: TCustomEdit; const AAllowCopy: Boolean);
+begin
+  inherited Create(AOwner);
+  FEdit := AEdit;
+  FAllowCopy := AAllowCopy;
+
+  FUndoItem := AddCommand('&Undo', #$E7A7, EditCommandUndo);
+  FEditSeparator := AddSeparator;
+  FCutItem := AddCommand('Cu&t', #$E8C6, EditCommandCut);
+  FCopyItem := AddCommand('&Copy', #$E8C8, EditCommandCopy);
+  FPasteItem := AddCommand('&Paste', #$E77F, EditCommandPaste);
+  FDeleteItem := AddCommand('De&lete', #$E74D, EditCommandDelete);
+  AddSeparator;
+  FSelectAllItem := AddCommand('Select &all', #$E8B3, EditCommandSelectAll);
+
+  FCutItem.Visible := FAllowCopy;
+  FCopyItem.Visible := FAllowCopy;
+end;
+
+function TCWSFMXEditPopupMenu.AddCommand(const ACaption, AGlyph: string;
+  const ACommand: NativeInt): TMenuItem;
+var
+  Item: TCWSFMXMenuItem;
+begin
+  Item := TCWSFMXMenuItem.Create(Self);
+  Item.Text := ACaption;
+  Item.Glyph := AGlyph;
+  Item.Tag := ACommand;
+  Item.OnClick := CommandClick;
+  AddObject(Item);
+  Result := Item;
+end;
+
+function TCWSFMXEditPopupMenu.AddSeparator: TMenuItem;
+var
+  Item: TMenuItem;
+begin
+  Item := TMenuItem.Create(Self);
+  Item.Text := '-';
+  AddObject(Item);
+  Result := Item;
+end;
+
+procedure TCWSFMXEditPopupMenu.UpdateItems;
+var
+  ClipboardService: IFMXExtendedClipboardService;
+  HasClipboardText: Boolean;
+  HasSelection: Boolean;
+  CanEdit: Boolean;
+  TextLength: Integer;
+begin
+  if FEdit = nil then
+    Exit;
+
+  CanEdit := FEdit.Enabled and not FEdit.ReadOnly;
+  HasSelection := FEdit.SelLength > 0;
+  TextLength := Length(FEdit.Text);
+
+  HasClipboardText := False;
+  if TPlatformServices.Current.SupportsPlatformService(
+    IFMXExtendedClipboardService, ClipboardService) then
+    HasClipboardText := ClipboardService.HasText;
+
+  FUndoItem.Enabled := CanEdit;
+  FEditSeparator.Visible := FAllowCopy;
+  FCutItem.Enabled := CanEdit and HasSelection;
+  FCopyItem.Enabled := FEdit.Enabled and HasSelection;
+  FPasteItem.Enabled := CanEdit and HasClipboardText;
+  FDeleteItem.Enabled := CanEdit and HasSelection;
+  FSelectAllItem.Enabled := FEdit.Enabled and (TextLength > 0) and
+    ((FEdit.SelStart <> 0) or (FEdit.SelLength <> TextLength));
+end;
+
+procedure TCWSFMXEditPopupMenu.CommandClick(Sender: TObject);
+begin
+  if (FEdit = nil) or not FEdit.Enabled or not (Sender is TMenuItem) then
+    Exit;
+
+  case TMenuItem(Sender).Tag of
+    EditCommandUndo:
+      if not FEdit.ReadOnly then
+        FEdit.Undo;
+    EditCommandCut:
+      if FAllowCopy and not FEdit.ReadOnly then
+        FEdit.CutToClipboard;
+    EditCommandCopy:
+      if FAllowCopy then
+        FEdit.CopyToClipboard;
+    EditCommandPaste:
+      if not FEdit.ReadOnly then
+        FEdit.PasteFromClipboard;
+    EditCommandDelete:
+      if not FEdit.ReadOnly then
+        FEdit.DeleteSelection;
+    EditCommandSelectAll:
+      FEdit.SelectAll;
+  end;
+end;
+
+procedure TCWSFMXEditPopupMenu.Popup(X, Y: Single);
+begin
+  UpdateItems;
+  inherited;
 end;
 
 initialization
