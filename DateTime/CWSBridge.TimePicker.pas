@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetTime(AValue: Double); stdcall;
     function GetTime: Double; stdcall;
@@ -65,6 +66,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetTime(AValue: Double); stdcall;
     function GetTime: Double; stdcall;
@@ -241,6 +243,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireTimePicker.Anchors := Anchors;
+end;
+
+procedure TCWSTimePicker.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  C: TCWSFMXTimePicker;
+begin
+  C := RequireTimePicker;
+  C.Margins.Left := ALeft;
+  C.Margins.Top := ATop;
+  C.Margins.Right := ARight;
+  C.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSTimePicker.SetAutoSize(AValue: Boolean);

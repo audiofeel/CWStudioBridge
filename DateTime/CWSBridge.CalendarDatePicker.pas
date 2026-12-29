@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetDate(AValue: Double); stdcall;
     function GetDate: Double; stdcall;
@@ -64,6 +65,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetDate(AValue: Double); stdcall;
     function GetDate: Double; stdcall;
@@ -242,6 +244,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireDatePicker.Anchors := Anchors;
+end;
+
+procedure TCWSCalendarDatePicker.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  C: TCWSFMXCalendarDatePicker;
+begin
+  C := RequireDatePicker;
+  C.Margins.Left := ALeft;
+  C.Margins.Top := ATop;
+  C.Margins.Right := ARight;
+  C.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSCalendarDatePicker.SetAutoSize(AValue: Boolean);

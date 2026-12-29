@@ -14,6 +14,7 @@ type
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetSelectedDate(AValue: Double); stdcall;
     function GetSelectedDate: Double; stdcall;
     function GetSelectedDateText: WideString; stdcall;
@@ -67,6 +68,7 @@ type
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetSelectedDate(AValue: Double); stdcall;
     function GetSelectedDate: Double; stdcall;
     function GetSelectedDateText: WideString; stdcall;
@@ -261,6 +263,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireCalendarView.Anchors := Anchors;
+end;
+
+procedure TCWSCalendarView.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  C: TCWSFMXCalendarView;
+begin
+  C := RequireCalendarView;
+  C.Margins.Left := ALeft;
+  C.Margins.Top := ATop;
+  C.Margins.Right := ARight;
+  C.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSCalendarView.SetSelectedDate(AValue: Double);
