@@ -706,6 +706,13 @@ begin
   Item.Text := ACaption;
   Item.Glyph := AGlyph;
   Item.Tag := ACommand;
+  case ACommand of
+    EditCommandUndo: Item.ShortCut := TextToShortCut('Ctrl+Z');
+    EditCommandCut: Item.ShortCut := TextToShortCut('Ctrl+X');
+    EditCommandCopy: Item.ShortCut := TextToShortCut('Ctrl+C');
+    EditCommandPaste: Item.ShortCut := TextToShortCut('Ctrl+V');
+    EditCommandSelectAll: Item.ShortCut := TextToShortCut('Ctrl+A');
+  end;
   Item.OnClick := CommandClick;
   AddObject(Item);
   Result := Item;
@@ -778,8 +785,22 @@ begin
 end;
 
 procedure TCWSFMXEditPopupMenu.Popup(X, Y: Single);
+var
+  Pal: TCWSFMXPalette;
 begin
   UpdateItems;
+  if FEdit <> nil then
+  begin
+    Pal := FindPalette(FEdit);
+    BackgroundColor := Pal.AcrylicBackgroundFillDefaultFallback;
+    BorderColor := Pal.SurfaceStrokeFlyout;
+    TextColor := Pal.TextFillPrimary;
+    DisabledTextColor := Pal.TextFillDisabled;
+    ShortcutColor := Pal.TextFillSecondary;
+    HoverColor := Pal.SubtleFillSecondary;
+    PressedColor := Pal.SubtleFillTertiary;
+    SeparatorColor := Pal.DividerStrokeDefault;
+  end;
   inherited;
 end;
 
