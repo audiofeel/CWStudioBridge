@@ -1704,6 +1704,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     function AddItem(const AText, ADetail: WideString): Integer;
     procedure ClearItems;
     function GetCount: Integer;
@@ -1784,6 +1785,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     function AddColumn(const AHeader: WideString; AWidth: Integer)
       : Integer;
     procedure DeleteColumn(AIndex: Integer);
