@@ -136,7 +136,7 @@ interface
 uses
   System.Classes, System.Types, System.UITypes,
   FMX.Types, FMX.Controls, FMX.Graphics, FMX.Edit, FMX.Text.TextEditor,
-  CWSFMX.WinUI.Theme, CWSFMX.WinUI.Graphics;
+  CWSFMX.WinUI.Theme, CWSFMX.WinUI.Graphics, CWSFMX.WinUI.PopupMenu;
 
 const
   // TextBox_themeresources.xaml + Common_themeresources.xaml
@@ -375,6 +375,7 @@ type
   TCWSFMXCustomTextBox = class(TControl, ICWSFMXPaletteClient)
   private
     FEdit: TCWSFMXTextBoxEdit;
+    FEditPopupMenu: TCWSFMXEditPopupMenu;
     FHeader: string;
     FAutoSize: Boolean;
     { Color overrides (Null = the WinUI token of the palette). }
@@ -855,6 +856,19 @@ end;
 
 function TCWSFMXTextBoxEdit.ShowContextMenu(const ScreenPosition: TPointF): Boolean;
 begin
+  if FBox <> nil then
+  begin
+    if FBox.PopupMenu <> nil then
+      PopupMenu := FBox.PopupMenu
+    else
+    begin
+      if FBox.FEditPopupMenu = nil then
+        FBox.FEditPopupMenu := TCWSFMXEditPopupMenu.Create(Self, Self,
+          FBox.TextCopyAllowed);
+      PopupMenu := FBox.FEditPopupMenu;
+    end;
+  end;
+
   Result := inherited;
   { FMX sends no release for the right click that opened the menu: the pointer
     stays captured and the next click in the window would come here. }
