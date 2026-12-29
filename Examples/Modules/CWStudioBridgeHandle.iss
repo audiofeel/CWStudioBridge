@@ -1158,6 +1158,7 @@ type
     procedure SetPosition(X, Y: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetSelectedDate(AValue: Double);
     function GetSelectedDate: Double;
     function GetSelectedDateText: WideString;
@@ -1195,6 +1196,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetDate(AValue: Double);
     function GetDate: Double;
@@ -1236,6 +1238,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetDate(AValue: Double);
     function GetDate: Double;
@@ -1279,6 +1282,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetTime(AValue: Double);
     function GetTime: Double;
