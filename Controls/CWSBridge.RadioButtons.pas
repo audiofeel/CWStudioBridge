@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure AddItem(const AValue: WideString); stdcall;
@@ -55,6 +56,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure AddItem(const AValue: WideString); stdcall;
@@ -219,6 +221,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireRadioButtons.Anchors := Anchors;
+end;
+
+procedure TCWSRadioButtons.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  B: TCWSFMXRadioButtons;
+begin
+  B := RequireRadioButtons;
+  B.Margins.Left := ALeft;
+  B.Margins.Top := ATop;
+  B.Margins.Right := ARight;
+  B.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSRadioButtons.SetAutoSize(AValue: Boolean);

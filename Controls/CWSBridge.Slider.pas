@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetMinimum(AValue: Double); stdcall;
@@ -58,6 +59,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetMinimum(AValue: Double); stdcall;
@@ -238,6 +240,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireSlider.Anchors := Anchors;
+end;
+
+procedure TCWSSlider.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  S: TCWSFMXSlider;
+begin
+  S := RequireSlider;
+  S.Margins.Left := ALeft;
+  S.Margins.Top := ATop;
+  S.Margins.Right := ARight;
+  S.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSSlider.SetAutoSize(AValue: Boolean);

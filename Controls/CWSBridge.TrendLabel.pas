@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetSeverity(AValue: Integer); stdcall;
     procedure SetCapsule(AValue: Boolean); stdcall;
@@ -49,6 +50,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetSeverity(AValue: Integer); stdcall;
     procedure SetCapsule(AValue: Boolean); stdcall;
@@ -185,6 +187,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireTrendLabel.Anchors := Anchors;
+end;
+
+procedure TCWSTrendLabel.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  L: TCWSFMXTrendLabel;
+begin
+  L := RequireTrendLabel;
+  L.Margins.Left := ALeft;
+  L.Margins.Top := ATop;
+  L.Margins.Right := ARight;
+  L.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSTrendLabel.SetText(const AValue: WideString);
