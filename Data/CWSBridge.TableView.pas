@@ -16,6 +16,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     function AddColumn(const AHeader: WideString; AWidth: Integer)
       : Integer; stdcall;
     procedure DeleteColumn(AIndex: Integer); stdcall;
@@ -139,6 +140,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     function AddColumn(const AHeader: WideString; AWidth: Integer)
       : Integer; stdcall;
     procedure DeleteColumn(AIndex: Integer); stdcall;
@@ -501,6 +503,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireTable.Anchors := Anchors;
+end;
+
+procedure TCWSTableView.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  Table: TCWSFMXTableView;
+begin
+  Table := RequireTable;
+  Table.Margins.Left := ALeft;
+  Table.Margins.Top := ATop;
+  Table.Margins.Right := ARight;
+  Table.Margins.Bottom := ABottom;
 end;
 
 function TCWSTableView.AddColumn(const AHeader: WideString;

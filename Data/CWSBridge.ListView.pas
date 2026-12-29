@@ -16,6 +16,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     function AddItem(const AText, ADetail: WideString): Integer; stdcall;
     procedure ClearItems; stdcall;
     function GetCount: Integer; stdcall;
@@ -102,6 +103,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     function AddItem(const AText, ADetail: WideString): Integer; stdcall;
     procedure ClearItems; stdcall;
     function GetCount: Integer; stdcall;
@@ -390,6 +392,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireListView.Anchors := Anchors;
+end;
+
+procedure TCWSListView.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  List: TCWSFMXListView;
+begin
+  List := RequireListView;
+  List.Margins.Left := ALeft;
+  List.Margins.Top := ATop;
+  List.Margins.Right := ARight;
+  List.Margins.Bottom := ABottom;
 end;
 
 function TCWSListView.AddItem(const AText, ADetail: WideString): Integer;
