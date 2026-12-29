@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetDisplayName(const AValue: WideString); stdcall;
     procedure SetInitials(const AValue: WideString); stdcall;
     procedure SetIsGroup(AValue: Boolean); stdcall;
@@ -63,6 +64,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetDisplayName(const AValue: WideString); stdcall;
     procedure SetInitials(const AValue: WideString); stdcall;
     procedure SetIsGroup(AValue: Boolean); stdcall;
@@ -281,6 +283,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequirePersonPicture.Anchors := Anchors;
+end;
+
+procedure TCWSPersonPicture.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  P: TCWSFMXPersonPicture;
+begin
+  P := RequirePersonPicture;
+  P.Margins.Left := ALeft;
+  P.Margins.Top := ATop;
+  P.Margins.Right := ARight;
+  P.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSPersonPicture.SetDisplayName(const AValue: WideString);

@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetValue(AValue: Double); stdcall;
     function GetValue: Double; stdcall;
     procedure SetPlaceholderValue(AValue: Double); stdcall;
@@ -58,6 +59,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetValue(AValue: Double); stdcall;
     function GetValue: Double; stdcall;
     procedure SetPlaceholderValue(AValue: Double); stdcall;
@@ -225,6 +227,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireRatingControl.Anchors := Anchors;
+end;
+
+procedure TCWSRatingControl.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  R: TCWSFMXRatingControl;
+begin
+  R := RequireRatingControl;
+  R.Margins.Left := ALeft;
+  R.Margins.Top := ATop;
+  R.Margins.Right := ARight;
+  R.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSRatingControl.SetValue(AValue: Double);
