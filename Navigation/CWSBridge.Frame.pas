@@ -33,6 +33,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetNavigationView(AView: NativeInt); stdcall;
     function Navigate(const APageKey: WideString): Boolean; stdcall;
     function GetCurrentPageContent: NativeInt; stdcall;
@@ -82,6 +83,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetNavigationView(AView: NativeInt); stdcall;
     function Navigate(const APageKey: WideString): Boolean; stdcall;
     function GetCurrentPageContent: NativeInt; stdcall;
@@ -251,6 +253,16 @@ begin
   RequireFrame.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSFrame.SetBounds(X, Y, AWidth, AHeight: Single);
+var
+  F: TCWSFMXFrame;
+begin
+  F := RequireFrame;
+  F.Position.Point := TPointF.Create(X, Y);
+  F.Width := AWidth;
+  F.Height := AHeight;
+end;
+
 procedure TCWSFrame.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
@@ -284,14 +296,15 @@ begin
   RequireFrame.Anchors := Anchors;
 end;
 
-procedure TCWSFrame.SetBounds(X, Y, AWidth, AHeight: Single);
+procedure TCWSFrame.SetMargins(ALeft, ATop, ARight, ABottom: Single);
 var
   F: TCWSFMXFrame;
 begin
   F := RequireFrame;
-  F.Position.Point := TPointF.Create(X, Y);
-  F.Width := AWidth;
-  F.Height := AHeight;
+  F.Margins.Left := ALeft;
+  F.Margins.Top := ATop;
+  F.Margins.Right := ARight;
+  F.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSFrame.SetNavigationView(AView: NativeInt);

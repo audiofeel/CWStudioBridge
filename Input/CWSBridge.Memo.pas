@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     function GetText: WideString; stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
@@ -62,6 +63,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     function GetText: WideString; stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
@@ -251,6 +253,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireMemo.Anchors := Anchors;
+end;
+
+procedure TCWSMemo.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  M: TCWSFMXMemo;
+begin
+  M := RequireMemo;
+  M.Margins.Left := ALeft;
+  M.Margins.Top := ATop;
+  M.Margins.Right := ARight;
+  M.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSMemo.SetText(const AValue: WideString);

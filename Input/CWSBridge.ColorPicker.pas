@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetColor(AValue: Cardinal); stdcall;
     function GetColor: Cardinal; stdcall;
@@ -64,6 +65,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetColor(AValue: Cardinal); stdcall;
     function GetColor: Cardinal; stdcall;
@@ -237,6 +239,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireColorPicker.Anchors := Anchors;
+end;
+
+procedure TCWSColorPicker.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  C: TCWSFMXColorPicker;
+begin
+  C := RequireColorPicker;
+  C.Margins.Left := ALeft;
+  C.Margins.Top := ATop;
+  C.Margins.Right := ARight;
+  C.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSColorPicker.SetAutoSize(AValue: Boolean);

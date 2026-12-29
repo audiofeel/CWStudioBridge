@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetMenu(const AMenu: ICWSPopupMenu); stdcall;
     function GetTitleCount: Integer; stdcall;
     function GetOpenIndex: Integer; stdcall;
@@ -54,6 +55,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetMenu(const AMenu: ICWSPopupMenu); stdcall;
     function GetTitleCount: Integer; stdcall;
     function GetOpenIndex: Integer; stdcall;
@@ -197,6 +199,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireMenuBar.Anchors := Anchors;
+end;
+
+procedure TCWSMenuBar.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  M: TCWSFMXMenuBar;
+begin
+  M := RequireMenuBar;
+  M.Margins.Left := ALeft;
+  M.Margins.Top := ATop;
+  M.Margins.Right := ARight;
+  M.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSMenuBar.SetMenu(const AMenu: ICWSPopupMenu);

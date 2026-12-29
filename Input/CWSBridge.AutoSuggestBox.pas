@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     function GetText: WideString; stdcall;
@@ -84,6 +85,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     function GetText: WideString; stdcall;
@@ -324,6 +326,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireAutoSuggestBox.Anchors := Anchors;
+end;
+
+procedure TCWSAutoSuggestBox.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  C: TCWSFMXAutoSuggestBox;
+begin
+  C := RequireAutoSuggestBox;
+  C.Margins.Left := ALeft;
+  C.Margins.Top := ATop;
+  C.Margins.Right := ARight;
+  C.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSAutoSuggestBox.SetAutoSize(AValue: Boolean);

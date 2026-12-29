@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetMinimum(AValue: Double); stdcall;
     procedure SetMaximum(AValue: Double); stdcall;
     procedure SetValue(AValue: Double); stdcall;
@@ -52,6 +53,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetMinimum(AValue: Double); stdcall;
     procedure SetMaximum(AValue: Double); stdcall;
     procedure SetValue(AValue: Double); stdcall;
@@ -191,6 +193,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireProgressGauge.Anchors := Anchors;
+end;
+
+procedure TCWSProgressGauge.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  G: TCWSFMXProgressGauge;
+begin
+  G := RequireProgressGauge;
+  G.Margins.Left := ALeft;
+  G.Margins.Top := ATop;
+  G.Margins.Right := ARight;
+  G.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSProgressGauge.SetMinimum(AValue: Double);

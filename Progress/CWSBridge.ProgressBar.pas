@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetMinimum(AValue: Double); stdcall;
     procedure SetMaximum(AValue: Double); stdcall;
     procedure SetValue(AValue: Double); stdcall;
@@ -51,6 +52,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetMinimum(AValue: Double); stdcall;
     procedure SetMaximum(AValue: Double); stdcall;
     procedure SetValue(AValue: Double); stdcall;
@@ -189,6 +191,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireProgressBar.Anchors := Anchors;
+end;
+
+procedure TCWSProgressBar.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  B: TCWSFMXProgressBar;
+begin
+  B := RequireProgressBar;
+  B.Margins.Left := ALeft;
+  B.Margins.Top := ATop;
+  B.Margins.Right := ARight;
+  B.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSProgressBar.SetMinimum(AValue: Double);

@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure LoadFromFile(const AFileName: WideString); stdcall;
     procedure LoadThemeFiles(const ALightFile, ADarkFile: WideString); stdcall;
     procedure SetFadeHeight(AValue: Single); stdcall;
@@ -81,6 +82,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure LoadFromFile(const AFileName: WideString); stdcall;
     procedure LoadThemeFiles(const ALightFile, ADarkFile: WideString); stdcall;
     procedure SetFadeHeight(AValue: Single); stdcall;
@@ -485,6 +487,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireHero.Anchors := Anchors;
+end;
+
+procedure TCWSHeroImage.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  H: TCWSFMXHeroImageView;
+begin
+  H := RequireHero;
+  H.Margins.Left := ALeft;
+  H.Margins.Top := ATop;
+  H.Margins.Right := ARight;
+  H.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSHeroImage.LoadFromFile(const AFileName: WideString);

@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     function AddMenuItem(const AText, AGlyph, APageKey: WideString)
       : Integer; stdcall;
     function AddFooterItem(const AText, AGlyph, APageKey: WideString)
@@ -98,6 +99,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     function AddMenuItem(const AText, AGlyph, APageKey: WideString)
       : Integer; stdcall;
     function AddFooterItem(const AText, AGlyph, APageKey: WideString)
@@ -326,6 +328,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireView.Anchors := Anchors;
+end;
+
+procedure TCWSNavigationView.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  View: TCWSFMXNavigationView;
+begin
+  View := RequireView;
+  View.Margins.Left := ALeft;
+  View.Margins.Top := ATop;
+  View.Margins.Right := ARight;
+  View.Margins.Bottom := ABottom;
 end;
 
 function TCWSNavigationView.AddMenuItem(const AText, AGlyph,

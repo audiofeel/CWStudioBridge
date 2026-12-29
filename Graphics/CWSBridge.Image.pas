@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure LoadFromFile(const AFileName: WideString); stdcall;
     procedure ClearImage; stdcall;
     procedure SetWrapMode(AValue: Integer); stdcall;
@@ -56,6 +57,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure LoadFromFile(const AFileName: WideString); stdcall;
     procedure ClearImage; stdcall;
     procedure SetWrapMode(AValue: Integer); stdcall;
@@ -269,6 +271,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireImage.Anchors := Anchors;
+end;
+
+procedure TCWSImage.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  Image: TImage;
+begin
+  Image := RequireImage;
+  Image.Margins.Left := ALeft;
+  Image.Margins.Top := ATop;
+  Image.Margins.Right := ARight;
+  Image.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSImage.LoadFromFile(const AFileName: WideString);

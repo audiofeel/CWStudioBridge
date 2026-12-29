@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     function AddSection(const AText: WideString; AValue: Double)
       : Integer; stdcall;
     procedure ClearSections; stdcall;
@@ -59,6 +60,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     function AddSection(const AText: WideString; AValue: Double)
       : Integer; stdcall;
     procedure ClearSections; stdcall;
@@ -217,6 +219,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireSectionProgress.Anchors := Anchors;
+end;
+
+procedure TCWSSectionProgress.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  P: TCWSFMXSectionProgress;
+begin
+  P := RequireSectionProgress;
+  P.Margins.Left := ALeft;
+  P.Margins.Top := ATop;
+  P.Margins.Right := ARight;
+  P.Margins.Bottom := ABottom;
 end;
 
 function TCWSSectionProgress.AddSection(const AText: WideString;

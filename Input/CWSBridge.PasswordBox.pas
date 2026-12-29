@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetPassword(const AValue: WideString); stdcall;
     function GetPassword: WideString; stdcall;
@@ -64,6 +65,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetPassword(const AValue: WideString); stdcall;
     function GetPassword: WideString; stdcall;
@@ -255,6 +257,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequirePasswordBox.Anchors := Anchors;
+end;
+
+procedure TCWSPasswordBox.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  B: TCWSFMXPasswordBox;
+begin
+  B := RequirePasswordBox;
+  B.Margins.Left := ALeft;
+  B.Margins.Top := ATop;
+  B.Margins.Right := ARight;
+  B.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSPasswordBox.SetAutoSize(AValue: Boolean);

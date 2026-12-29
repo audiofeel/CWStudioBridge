@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetTitle(const AValue: WideString); stdcall;
     procedure SetMessage(const AValue: WideString); stdcall;
@@ -60,6 +61,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetTitle(const AValue: WideString); stdcall;
     procedure SetMessage(const AValue: WideString); stdcall;
@@ -231,6 +233,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireInfoBar.Anchors := Anchors;
+end;
+
+procedure TCWSInfoBar.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  C: TCWSFMXInfoBar;
+begin
+  C := RequireInfoBar;
+  C.Margins.Left := ALeft;
+  C.Margins.Top := ATop;
+  C.Margins.Right := ARight;
+  C.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSInfoBar.SetAutoSize(AValue: Boolean);

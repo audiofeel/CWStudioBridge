@@ -17,6 +17,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetLabelPosition(AValue: Integer); stdcall;
     procedure SetCommandAlignment(AValue: Integer); stdcall;
     procedure SetOverflowButtonVisibility(AValue: Integer); stdcall;
@@ -85,6 +86,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetLabelPosition(AValue: Integer); stdcall;
     procedure SetCommandAlignment(AValue: Integer); stdcall;
     procedure SetOverflowButtonVisibility(AValue: Integer); stdcall;
@@ -326,6 +328,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireCommandBar.Anchors := Anchors;
+end;
+
+procedure TCWSCommandBar.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  Bar: TCWSFMXCommandBar;
+begin
+  Bar := RequireCommandBar;
+  Bar.Margins.Left := ALeft;
+  Bar.Margins.Top := ATop;
+  Bar.Margins.Right := ARight;
+  Bar.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSCommandBar.SetLabelPosition(AValue: Integer);
