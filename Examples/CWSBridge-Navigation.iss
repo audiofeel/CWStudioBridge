@@ -1,6 +1,11 @@
 
 [Setup]AppName=CWSBridge-NavigationAppVersion=1.0CreateAppDir=noSetupIconFile=Files\setup.icoSetupArchitecture=x64Compression=zip
-[Files]Source: "Modules\CWStudioBridge.dll"; Flags: dontcopySource: "Files\setup.ico"; Flags: dontcopy
+[Files]#if SetupSetting("SetupArchitecture") == "x64"
+Source: "Modules\CWStudioBridge_x64.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
+#else
+Source: "Modules\CWStudioBridge_x86.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
+#endif
+Source: "Files\setup.ico"; Flags: dontcopy
 [Code]#include "Modules\CWStudioBridgeHandle.iss"
 var  CWSForm: ICWSForm;  CWSNavigation: ICWSNavigationView;  CWSFrame: ICWSFrame;  CWSPageTitle: ICWSTextBlock;  CWSPageSubtitle: ICWSTextBlock;  CWSPageStatus: ICWSTextBlock;  CWSPageCard1: ICWSSettingsCard;  CWSPageCard2: ICWSSettingsCard;  CWSPageCard3: ICWSSettingsCard;  CWSPageCard4: ICWSSettingsCard;  CWSPageButton1: ICWSButton;  CWSPageButton2: ICWSButton;  CWSPageToggle1: ICWSToggleSwitch;  CWSPageToggle2: ICWSToggleSwitch;  CWSPageCombo: ICWSComboBox;
 procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);

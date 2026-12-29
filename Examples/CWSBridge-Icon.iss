@@ -8,7 +8,12 @@ SetupArchitecture=x64
 Compression=zip
 
 [Files]
-Source: "Modules\CWStudioBridge.dll"; Flags: dontcopy
+#if SetupSetting("SetupArchitecture") == "x64"
+Source: "Modules\CWStudioBridge_x64.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
+#else
+Source: "Modules\CWStudioBridge_x86.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
+#endif
+
 Source: "Files\setup.ico"; Flags: dontcopy
 Source: "Files\verified-folder.svg"; Flags: dontcopy
 
