@@ -46,8 +46,7 @@ DefaultDirName={autopf}\{#MyAppSafeName}
 DirExistsWarning=False
 DisableProgramGroupPage=True
 DisableReadyPage=True
-; TEMP DISABLED FOR DIAGNOSTICS: Inno Setup disk-space validation.
-; ExtraDiskSpaceRequired={#NeedSpaceBytes}
+ExtraDiskSpaceRequired={#NeedSpaceBytes}
 OutputBaseFilename={#MyAppSafeName}
 SetupArchitecture=x64
 SetupIconFile=Files\setup.ico
@@ -58,17 +57,14 @@ UsePreviousAppDir=False
 WizardStyle=modern dark
 
 [Icons]
-Name: "{autodesktop}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"
-; TEMP DISABLED: Check: ShouldCreateDesktopIcon
-Name: "{autoprograms}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"
-; TEMP DISABLED: Check: ShouldCreateStartMenuIcon
-Name: "{group}\{cm:UninstallProgram,{#MyAppSafeName}}"; Filename: "{uninstallexe}"
-; TEMP DISABLED: Check: ShouldCreateStartMenuIcon
+Name: "{autodesktop}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"; Check: ShouldCreateDesktopIcon
+Name: "{autoprograms}\{#Icon1Name}"; Filename: "{#Icon1Path}\{#Icon1Exe}"; Parameters: {#Icon1Key}; WorkingDir: "{#Icon1Path}"; Check: ShouldCreateStartMenuIcon
+Name: "{group}\{cm:UninstallProgram,{#MyAppSafeName}}"; Filename: "{uninstallexe}"; Check: ShouldCreateStartMenuIcon
 
 [Files]
 Source: "Files\LibraryHero-Light.jpg"; Flags: dontcopy
 Source: "Files\LibraryHero-Dark.jpg"; Flags: dontcopy
-Source: "Modules\CWStudioBridge.dll"; Flags: dontcopy
+Source: "Modules\CWStudioBridge_x64.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
 Source: "Modules\FAExtract.dll"; Flags: dontcopy
 Source: "Unpack\unarc.dll"; Flags: dontcopy
 Source: "Files\setup.ico"; Flags: dontcopy
@@ -95,8 +91,6 @@ var
   CWSTitleBar: ICWSTitleBar;
   CWSNavigation: ICWSNavigationView;
   CWSFrame: ICWSFrame;
-  CWSPageScrollBox: ICWSScrollBox;
-  CWSPageColumn: ICWSPanel;
   CWSThemeButtonIndex: Integer;
   CWSAppearanceThemeTitle: ICWSTextBlock;
   CWSAppearanceThemeDescription: ICWSTextBlock;
@@ -279,20 +273,14 @@ function GetSelectedSizeMB: Int64;
 begin
   Result := StrToInt('{#NeedSpace}');
 
-  { TEMP DISABLED: component checkbox filters for the diagnostic run.
   if InstallTextures then
     Result := Result + StrToInt('{#Compo1Size}');
 
-  if InstallVoice then
+  if InstallVoice then 
     Result := Result + StrToInt('{#Compo2Size}');
 
-  if InstallBonus then
+  if InstallBonus then 
     Result := Result + StrToInt('{#Compo3Size}');
-  }
-
-  Result := Result + StrToInt('{#Compo1Size}');
-  Result := Result + StrToInt('{#Compo2Size}');
-  Result := Result + StrToInt('{#Compo3Size}');
 end;
 
 function UpdateUninstallDisplaySize: Boolean;
@@ -359,7 +347,6 @@ begin
   Result := Round(Value * 10);
 end;
 
-{ TEMP DISABLED: these functions were used by the [Icons] Check directives.
 function ShouldCreateDesktopIcon: Boolean;
 begin
   Result := ExtractionSucceeded and InstallDesktopShortcut;
@@ -369,7 +356,6 @@ function ShouldCreateStartMenuIcon: Boolean;
 begin
   Result := ExtractionSucceeded and InstallStartMenuShortcut;
 end;
-}
 
 function QueueArchive(const AFileName: String; var AError: String): Boolean;
 var
@@ -379,23 +365,18 @@ begin
   Result := False;
   ArchivePath := AddBackslash(ExpandConstant('{src}')) + AFileName;
 
-  { TEMP DISABLED: checking whether the archive exists beside Setup.exe.
   if not FileExists(ArchivePath) then
   begin
     AError := 'Archive not found: ' + AFileName + #13#10 + 'Place the archive next to Setup.exe.' + #13#10 + ArchivePath;
     Exit;
   end;
-  }
 
   Code := Extractor.AddArchive(ArchivePath, '{#DiskPassword}');
-
-  { TEMP DISABLED: checking the FAExtract AddArchive return code.
   if Code <> FAEXTRACT_OK then
   begin
     AError := 'Could not add archive to the extraction queue: ' + AFileName + #13#10 + 'Code: ' + IntToStr(Code) + #13#10 + Extractor.GetErrorMessage;
     Exit;
   end;
-  }
 
   Result := True;
 end;
@@ -409,20 +390,17 @@ var
   DriveRoot: String;
 begin
   Result := '';
-  { TEMP DISABLED: FAExtract initialization-error validation.
   if EngineInitError <> '' then
   begin
     Result := EngineInitError;
     Exit;
   end;
-  }
   if Extractor = nil then
   begin
     Result := 'FAExtract engine is not initialized.';
     Exit;
   end;
 
-  { TEMP DISABLED: manual free-space and required-space validation.
   DriveRoot := ExtractFileDrive(InstallTargetDir);
   if (DriveRoot = '') or not GetSpaceOnDisk64(AddBackslash(DriveRoot), FreeBytes, TotalBytes) then
   begin
@@ -436,67 +414,41 @@ begin
     Result := 'Not enough free disk space. Required: ' + FormatSizeGB(GetSelectedSizeMB) + ', available: ' + FormatFixed2(FreeBytes / 1073741824.0) + ' GB.';
     Exit;
   end;
-  }
 
   Code := Extractor.ClearArchives;
-  { TEMP DISABLED: checking the FAExtract ClearArchives return code.
   if Code <> FAEXTRACT_OK then
   begin
     Result := 'Could not clear the archive queue. Code: ' + IntToStr(Code);
     Exit;
   end;
-  }
 
 #ifdef Data1
-  { TEMP DISABLED: aborting the install on the QueueArchive result.
   if not QueueArchive('{#Data1Path}', Result) then Exit;
-  }
-  QueueArchive('{#Data1Path}', Result);
 #endif
 #ifdef Data2
-  { TEMP DISABLED: aborting the install on the QueueArchive result.
   if not QueueArchive('{#Data2Path}', Result) then Exit;
-  }
-  QueueArchive('{#Data2Path}', Result);
 #endif
 #ifdef Data3
-  { TEMP DISABLED: aborting the install on the QueueArchive result.
   if not QueueArchive('{#Data3Path}', Result) then Exit;
-  }
-  QueueArchive('{#Data3Path}', Result);
 #endif
 #ifdef Data4
-  { TEMP DISABLED: aborting the install on the QueueArchive result.
   if not QueueArchive('{#Data4Path}', Result) then Exit;
-  }
-  QueueArchive('{#Data4Path}', Result);
 #endif
 #ifdef Compo1
-  { TEMP DISABLED: InstallTextures checkbox filter and QueueArchive result check.
   if InstallTextures then
     if not QueueArchive('{#Compo1Path}', Result) then Exit;
-  }
-  QueueArchive('{#Compo1Path}', Result);
 #endif
 #ifdef Compo2
-  { TEMP DISABLED: InstallVoice checkbox filter and QueueArchive result check.
   if InstallVoice then
     if not QueueArchive('{#Compo2Path}', Result) then Exit;
-  }
-  QueueArchive('{#Compo2Path}', Result);
 #endif
 #ifdef Compo3
-  { TEMP DISABLED: InstallBonus checkbox filter and QueueArchive result check.
   if InstallBonus then
     if not QueueArchive('{#Compo3Path}', Result) then Exit;
-  }
-  QueueArchive('{#Compo3Path}', Result);
 #endif
 
-  { TEMP DISABLED: checking the total number of queued archives.
   if Extractor.GetArchiveCount = 0 then
     Result := 'The archive queue is empty.';
-  }
 end;
 
 procedure UpdateExtractionButtons;
@@ -673,19 +625,16 @@ end;
 
 procedure StartInstallationClick;
 begin
-  { TEMP DISABLED: FAExtract initialization-error validation.
   if EngineInitError <> '' then
   begin
     MsgBox(EngineInitError, mbError, MB_OK);
     Exit;
   end;
-  }
   if Extractor = nil then
   begin
     MsgBox('FAExtract engine is not initialized.', mbError, MB_OK);
     Exit;
   end;
-  { TEMP DISABLED: custom target-folder validation.
   if InstallTargetDir = '' then
   begin
     MsgBox('Select an installation folder first.', mbError, MB_OK);
@@ -696,13 +645,12 @@ begin
     MsgBox('The installation path must be absolute.', mbError, MB_OK);
     Exit;
   end;
-  }
 
   ExtractionStarted := False;
   CWSInstallStart.SetEnabled(False);
   CWSInstallBack.SetEnabled(False);
   CWSInstallStatusTitle.SetText('Preparing installation...');
-  CWSInstallStatusText.SetText('Preparing the configured archive queue.');
+  CWSInstallStatusText.SetText('Validating the selected archives.');
 
   if CurrentWizardPageID <> wpSelectDir then
     WizardForm.NextButton.OnClick(nil);
@@ -873,45 +821,9 @@ begin
     ExtractTemporaryFile('LibraryHero-Light.jpg');
     ExtractTemporaryFile('LibraryHero-Dark.jpg');
   except
-    { TEMP DISABLED: aborting setup when optional hero images cannot be extracted.
     MsgBox('Unable to extract hero images.', mbError, MB_OK);
     Result := False;
-    }
-    Log('Optional hero images could not be extracted: ' + GetExceptionMessage);
   end;
-end;
-
-function CurrentPageContent: TFmxObject;
-begin
-  if CWSPageColumn <> nil then
-    Result := CWSPageColumn.GetHandle
-  else
-    Result := 0;
-end;
-
-procedure CreatePageContainer;
-var
-  PageHandle: TFmxObject;
-begin
-  PageHandle := CWSFrame.GetCurrentPageContent;
-
-  if PageHandle = 0 then
-    Exit;
-
-  CWSPageScrollBox := InitCWSScrollBox;
-  CWSPageScrollBox.CreateScrollBox(PageHandle);
-  CWSPageScrollBox.SetAlign(CWS_ALIGN_CLIENT);
-  CWSPageScrollBox.SetScrollDirections(CWS_SCROLL_DIRECTIONS_VERTICAL);
-  CWSPageScrollBox.SetShowScrollBars(True);
-  CWSPageScrollBox.SetSmoothScrolling(True);
-  CWSPageScrollBox.SetContentMaxWidth(843);
-  CWSPageScrollBox.SetContentAlignment(CWS_SCROLL_CONTENT_CENTER);
-
-  CWSPageColumn := InitCWSPanel;
-  CWSPageColumn.CreatePanel(CWSPageScrollBox.GetHandle);
-  CWSPageColumn.SetBounds(0, 0, 843, 700);
-  CWSPageColumn.SetAlign(CWS_ALIGN_TOP);
-  CWSPageColumn.SetSurface(CWS_PANEL_SURFACE_NONE);
 end;
 
 procedure CreatePageText(var AText: ICWSTextBlock; AParent: TFmxObject; AX, AY, AWidth, AHeight: Integer; const AValue: String;
@@ -1022,11 +934,11 @@ end;
 
 procedure CreatePageHeading(const ATitle, ASubtitle: String);
 begin
-  CreatePageText(CWSPageTitle, CurrentPageContent, 24, 18, 843, 34, ATitle, CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSPageTitle, CWSFrame.GetCurrentPageContent, 24, 18, 843, 34, ATitle, CWS_TEXTBLOCK_STYLE_TITLE_LARGE, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSPageTitle.SetFontSize(24);
 
-  CreatePageText(CWSPageSubtitle, CurrentPageContent, 26, 54, 843, 36, ASubtitle, CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
+  CreatePageText(CWSPageSubtitle, CWSFrame.GetCurrentPageContent, 26, 54, 843, 36, ASubtitle, CWS_TEXTBLOCK_STYLE_BODY, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_WRAP);
 end;
 
 procedure ReleasePageControls;
@@ -1147,10 +1059,6 @@ begin
 
   CWSPageSubtitle := nil;
   CWSPageTitle := nil;
-
-  { The page containers are released after all their child controls. }
-  CWSPageColumn := nil;
-  CWSPageScrollBox := nil;
 end;
 
 procedure NavigationTimerProc(hWnd: HWND; uMsg: UINT; idEvent: UINT_PTR; dwTime: DWORD);
@@ -1283,16 +1191,16 @@ begin
 end;
 
 procedure UpdateFreeSpaceDisplay;
+var
+  FreeBytes: Int64;
+  TotalBytes: Int64;
+  DriveRoot: String;
 begin
   if CWSSelectionFreeSpace = nil then Exit;
 
   if CWSFolderTextBox <> nil then
     InstallTargetDir := Trim(CWSFolderTextBox.GetText);
 
-  { TEMP DISABLED: GetSpaceOnDisk64 and the available-space display.
-  var FreeBytes: Int64;
-  var TotalBytes: Int64;
-  var DriveRoot: String;
   DriveRoot := ExtractFileDrive(InstallTargetDir);
 
   if DriveRoot = '' then
@@ -1301,9 +1209,6 @@ begin
     CWSSelectionFreeSpace.SetText(FormatFixed2(FreeBytes / 1073741824.0) + ' GB free on ' + DriveRoot)
   else
     CWSSelectionFreeSpace.SetText('Could not read free space on ' + DriveRoot);
-  }
-
-  CWSSelectionFreeSpace.SetText('Free-space check disabled');
 end;
 
 procedure FolderTextChanged;
@@ -1364,9 +1269,8 @@ var
   ComponentCount: Integer;
 begin
   TotalSizeMB := StrToInt('{#NeedSpace}');
-  ComponentCount := 4;
+  ComponentCount := 1;
 
-  { TEMP DISABLED: deriving installation size/count from checkbox states.
   if (CWSTexturesCheckBox <> nil) and (CWSTexturesCheckBox.GetState = CWS_CHECK_STATE_CHECKED) then
   begin
     TotalSizeMB := TotalSizeMB + StrToInt('{#Compo1Size}');
@@ -1384,11 +1288,6 @@ begin
     TotalSizeMB := TotalSizeMB + StrToInt('{#Compo3Size}');
     ComponentCount := ComponentCount + 1;
   end;
-  }
-
-  TotalSizeMB := TotalSizeMB + StrToInt('{#Compo1Size}');
-  TotalSizeMB := TotalSizeMB + StrToInt('{#Compo2Size}');
-  TotalSizeMB := TotalSizeMB + StrToInt('{#Compo3Size}');
 
   if CWSSelectionTotal <> nil then
     CWSSelectionTotal.SetText(FormatSizeGB(TotalSizeMB));
@@ -1425,7 +1324,7 @@ var
   Parent: TFmxObject;
   HeroLoaded: Boolean;
 begin
-  Parent := CurrentPageContent;
+  Parent := CWSFrame.GetCurrentPageContent;
 
   CreatePageHeading('Game overview', 'Your next adventure starts here. Review the edition and included content.');
 
@@ -1457,10 +1356,12 @@ begin
   CWSHeroOverlay := InitCWSAcrylicPanel;
   CWSHeroOverlay.CreateAcrylicPanel(CWSHeroHost.GetHandle);
   CWSHeroOverlay.SetBounds(18, 170, 807, 96);
+
   if HeroLoaded then
     CWSHeroOverlay.SetBackdropSource(CWSHeroImage.GetHandle)
   else
     CWSHeroOverlay.SetBackdropSource(CWSHeroHost.GetHandle);
+
   CWSHeroOverlay.SetBlurRadius(16);
   CWSHeroOverlay.SetFillColor($66101820);
   CWSHeroOverlay.SetBorderColor($66FFFFFF);
@@ -1506,7 +1407,7 @@ var
   DesktopChecked: Boolean;
   StartMenuChecked: Boolean;
 begin
-  Parent := CurrentPageContent;
+  Parent := CWSFrame.GetCurrentPageContent;
   FolderValue := InstallTargetDir;
 
   if FolderValue = '' then
@@ -1570,7 +1471,7 @@ begin
   CWSOptionsStatus.SetStyle(CWS_TEXTBLOCK_STYLE_CAPTION);
   CWSOptionsStatus.SetForeground(CWS_TEXTBLOCK_FOREGROUND_SECONDARY);
   CWSOptionsStatus.SetTextWrapping(CWS_TEXTBLOCK_NOWRAP);
-  CWSOptionsStatus.SetText('Diagnostic mode: all configured components and shortcuts are included regardless of checkbox selection.');
+  CWSOptionsStatus.SetText('Optional components can be changed before extraction begins.');
 
   CreatePageButton(CWSOptionsBack, Parent, 579, 626, 128, 40, 'Back', CWS_BUTTON_STYLE_STANDARD, CreateCallback(@OptionsBackClick));
   CreatePageButton(CWSOptionsInstall, Parent, 719, 626, 148, 40, 'Continue', CWS_BUTTON_STYLE_ACCENT, CreateCallback(@InstallClick));
@@ -1587,7 +1488,7 @@ procedure BuildInstallPage;
 var
   Parent: TFmxObject;
 begin
-  Parent := CurrentPageContent;
+  Parent := CWSFrame.GetCurrentPageContent;
 
   CreatePageHeading('Install your game', 'Review the extraction progress and file activity.');
 
@@ -1648,7 +1549,7 @@ begin
   APicker.SetAlphaSliderVisible(False);
   APicker.SetColorSpectrumShape(CWS_COLOR_SPECTRUM_RING);
   APicker.SetColor(AColor);
-  APicker.SetBounds(AX, AY, 256, 304);
+  APicker.SetBounds(AX, AY, 312, 304);
   APicker.SetAutoSize(False);
   APicker.SetOnColorChanged(ACallback);
 end;
@@ -1658,19 +1559,18 @@ var
   Parent: TFmxObject;
   BorderColor: Cardinal;
 begin
-  Parent := CurrentPageContent;
+  Parent := CWSFrame.GetCurrentPageContent;
   CreatePageHeading('Appearance', 'Personalize the window theme, materials, corners and colors.');
 
   { Theme }
-  CreatePagePanel(CWSAppearanceThemePanel, Parent, 24, 104, 407, 92, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSAppearanceThemeTitle, CWSAppearanceThemePanel.GetHandle, 18, 10, 371, 22,
-    'App theme', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSAppearanceThemeDescription, CWSAppearanceThemePanel.GetHandle, 18, 33, 371, 20,
-    'Follow Windows or choose a theme.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePagePanel(CWSAppearanceThemePanel, Parent, 24, 96, 413, 88, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
+
+  CreatePageText(CWSAppearanceThemeTitle, CWSAppearanceThemePanel.GetHandle, 18, 8, 377, 22, 'App theme', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSAppearanceThemeDescription, CWSAppearanceThemePanel.GetHandle, 18, 32, 377, 18, 'Follow Windows or choose a theme.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSAppearanceThemeCombo := InitCWSComboBox;
   CWSAppearanceThemeCombo.CreateComboBox(CWSAppearanceThemePanel.GetHandle);
-  CWSAppearanceThemeCombo.SetBounds(18, 59, 371, 32);
+  CWSAppearanceThemeCombo.SetBounds(18, 52, 377, 32);
   CWSAppearanceThemeCombo.AddItem('System');
   CWSAppearanceThemeCombo.AddItem('Light');
   CWSAppearanceThemeCombo.AddItem('Dark');
@@ -1678,15 +1578,14 @@ begin
   CWSAppearanceThemeCombo.SetOnChange(CreateCallback(@AppearanceThemeChanged));
 
   { Window backdrop }
-  CreatePagePanel(CWSAppearanceBackdropPanel, Parent, 447, 104, 420, 92, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSAppearanceBackdropTitle, CWSAppearanceBackdropPanel.GetHandle, 18, 10, 384, 22,
-    'Window background', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSAppearanceBackdropDescription, CWSAppearanceBackdropPanel.GetHandle, 18, 33, 384, 20,
-    'Choose the window material.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePagePanel(CWSAppearanceBackdropPanel, Parent, 453, 96, 413, 88, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
+
+  CreatePageText(CWSAppearanceBackdropTitle, CWSAppearanceBackdropPanel.GetHandle, 18, 8, 377, 22, 'Window background', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSAppearanceBackdropDescription, CWSAppearanceBackdropPanel.GetHandle, 18, 32, 377, 18, 'Choose the window material.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSAppearanceBackdropCombo := InitCWSComboBox;
   CWSAppearanceBackdropCombo.CreateComboBox(CWSAppearanceBackdropPanel.GetHandle);
-  CWSAppearanceBackdropCombo.SetBounds(18, 59, 384, 32);
+  CWSAppearanceBackdropCombo.SetBounds(18, 52, 377, 32);
   CWSAppearanceBackdropCombo.AddItem('None');
   CWSAppearanceBackdropCombo.AddItem('Mica');
   CWSAppearanceBackdropCombo.AddItem('Mica Alt');
@@ -1695,15 +1594,14 @@ begin
   CWSAppearanceBackdropCombo.SetOnChange(CreateCallback(@AppearanceBackdropChanged));
 
   { Window corners }
-  CreatePagePanel(CWSAppearanceCornersPanel, Parent, 24, 202, 407, 92, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSAppearanceCornersTitle, CWSAppearanceCornersPanel.GetHandle, 18, 10, 371, 22,
-    'Window corners', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSAppearanceCornersDescription, CWSAppearanceCornersPanel.GetHandle, 18, 33, 371, 20,
-    'Select the corner style.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePagePanel(CWSAppearanceCornersPanel, Parent, 24, 196, 413, 88, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
+
+  CreatePageText(CWSAppearanceCornersTitle, CWSAppearanceCornersPanel.GetHandle, 18, 8, 377, 22, 'Window corners', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSAppearanceCornersDescription, CWSAppearanceCornersPanel.GetHandle, 18, 32, 377, 18, 'Select the corner style.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSAppearanceCornersCombo := InitCWSComboBox;
   CWSAppearanceCornersCombo.CreateComboBox(CWSAppearanceCornersPanel.GetHandle);
-  CWSAppearanceCornersCombo.SetBounds(18, 59, 371, 32);
+  CWSAppearanceCornersCombo.SetBounds(18, 52, 377, 32);
   CWSAppearanceCornersCombo.AddItem('Default');
   CWSAppearanceCornersCombo.AddItem('Square');
   CWSAppearanceCornersCombo.AddItem('Round');
@@ -1712,15 +1610,14 @@ begin
   CWSAppearanceCornersCombo.SetOnChange(CreateCallback(@AppearanceCornersChanged));
 
   { Window border }
-  CreatePagePanel(CWSAppearanceBorderModePanel, Parent, 447, 202, 420, 92, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSAppearanceBorderModeTitle, CWSAppearanceBorderModePanel.GetHandle, 18, 10, 384, 22,
-    'Window border', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSAppearanceBorderModeDescription, CWSAppearanceBorderModePanel.GetHandle, 18, 33, 384, 20,
-    'System, hidden or custom color.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePagePanel(CWSAppearanceBorderModePanel, Parent, 453, 196, 413, 88, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
+
+  CreatePageText(CWSAppearanceBorderModeTitle, CWSAppearanceBorderModePanel.GetHandle, 18, 8, 377, 22, 'Window border', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSAppearanceBorderModeDescription, CWSAppearanceBorderModePanel.GetHandle, 18, 32, 377, 18, 'System, hidden or custom color.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   CWSAppearanceBorderModeCombo := InitCWSComboBox;
   CWSAppearanceBorderModeCombo.CreateComboBox(CWSAppearanceBorderModePanel.GetHandle);
-  CWSAppearanceBorderModeCombo.SetBounds(18, 59, 384, 32);
+  CWSAppearanceBorderModeCombo.SetBounds(18, 52, 377, 32);
   CWSAppearanceBorderModeCombo.AddItem('System');
   CWSAppearanceBorderModeCombo.AddItem('None');
   CWSAppearanceBorderModeCombo.AddItem('Custom color');
@@ -1728,40 +1625,36 @@ begin
   CWSAppearanceBorderModeCombo.SetOnChange(CreateCallback(@AppearanceBorderModeChanged));
 
   { Border color picker }
-  CreatePagePanel(CWSAppearanceBorderColorPanel, Parent, 24, 302, 407, 394, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSAppearanceBorderColorTitle, CWSAppearanceBorderColorPanel.GetHandle, 18, 10, 371, 22,
-    'Border color', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSAppearanceBorderColorDescription, CWSAppearanceBorderColorPanel.GetHandle, 18, 33, 371, 20,
-    'Picking a color enables the custom border.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePagePanel(CWSAppearanceBorderColorPanel, Parent, 24, 296, 413, 394, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
+
+  CreatePageText(CWSAppearanceBorderColorTitle, CWSAppearanceBorderColorPanel.GetHandle, 18, 8, 377, 22, 'Border color', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSAppearanceBorderColorDescription, CWSAppearanceBorderColorPanel.GetHandle, 18, 32, 377, 18, 'Picking a color enables the custom border.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
 
   BorderColor := $FF0078D4;
   if CWSForm.GetBorderKind = CWS_BORDER_CUSTOM then
     BorderColor := CWSForm.GetBorderColor;
 
-  CreateAppearanceColorPicker(CWSAppearanceBorderColorPicker, CWSAppearanceBorderColorPanel.GetHandle,
-    75, 56, BorderColor, CreateCallback(@AppearanceBorderColorChanged));
+  CreateAppearanceColorPicker(CWSAppearanceBorderColorPicker, CWSAppearanceBorderColorPanel.GetHandle, 51, 56, BorderColor, CreateCallback(@AppearanceBorderColorChanged));
 
   CWSAppearanceBorderColorValue := InitCWSTextBlock;
   CWSAppearanceBorderColorValue.CreateTextBlock(CWSAppearanceBorderColorPanel.GetHandle);
-  CWSAppearanceBorderColorValue.SetBounds(18, 366, 371, 18);
+  CWSAppearanceBorderColorValue.SetBounds(18, 366, 377, 18);
   CWSAppearanceBorderColorValue.SetStyle(CWS_TEXTBLOCK_STYLE_CAPTION);
   CWSAppearanceBorderColorValue.SetForeground(CWS_TEXTBLOCK_FOREGROUND_SECONDARY);
   CWSAppearanceBorderColorValue.SetTextWrapping(CWS_TEXTBLOCK_NOWRAP);
   CWSAppearanceBorderColorValue.SetText(CWSAppearanceBorderColorPicker.GetColorHex);
 
   { Accent color picker }
-  CreatePagePanel(CWSAppearanceAccentPanel, Parent, 447, 302, 420, 394, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
-  CreatePageText(CWSAppearanceAccentTitle, CWSAppearanceAccentPanel.GetHandle, 18, 10, 384, 22,
-    'Accent color', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
-  CreatePageText(CWSAppearanceAccentDescription, CWSAppearanceAccentPanel.GetHandle, 18, 33, 384, 20,
-    'Choose a custom accent for controls.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePagePanel(CWSAppearanceAccentPanel, Parent, 453, 296, 413, 394, CWS_PANEL_SURFACE_CARD, 0, $33000000, 14);
 
-  CreateAppearanceColorPicker(CWSAppearanceAccentPicker, CWSAppearanceAccentPanel.GetHandle,
-    82, 56, $FF0078D4, CreateCallback(@AppearanceAccentColorChanged));
+  CreatePageText(CWSAppearanceAccentTitle, CWSAppearanceAccentPanel.GetHandle, 18, 8, 377, 22, 'Accent color', CWS_TEXTBLOCK_STYLE_BODY_STRONG, CWS_TEXTBLOCK_FOREGROUND_PRIMARY, CWS_TEXTBLOCK_NOWRAP);
+  CreatePageText(CWSAppearanceAccentDescription, CWSAppearanceAccentPanel.GetHandle, 18, 32, 377, 18, 'Choose a custom accent for controls.', CWS_TEXTBLOCK_STYLE_CAPTION, CWS_TEXTBLOCK_FOREGROUND_SECONDARY, CWS_TEXTBLOCK_NOWRAP);
+
+  CreateAppearanceColorPicker(CWSAppearanceAccentPicker, CWSAppearanceAccentPanel.GetHandle, 51, 56, $FF0078D4, CreateCallback(@AppearanceAccentColorChanged));
 
   CWSAppearanceAccentValue := InitCWSTextBlock;
   CWSAppearanceAccentValue.CreateTextBlock(CWSAppearanceAccentPanel.GetHandle);
-  CWSAppearanceAccentValue.SetBounds(18, 366, 384, 18);
+  CWSAppearanceAccentValue.SetBounds(18, 366, 377, 18);
   CWSAppearanceAccentValue.SetStyle(CWS_TEXTBLOCK_STYLE_CAPTION);
   CWSAppearanceAccentValue.SetForeground(CWS_TEXTBLOCK_FOREGROUND_SECONDARY);
   CWSAppearanceAccentValue.SetTextWrapping(CWS_TEXTBLOCK_NOWRAP);
@@ -1778,7 +1671,6 @@ begin
     Exit;
 
   PageKey := CWSFrame.GetCurrentPageKey;
-  CreatePageContainer;
 
   if PageKey = 'overview' then
     BuildGamePage
@@ -1832,17 +1724,15 @@ begin
   InstallDesktopShortcut := True;
   InstallStartMenuShortcut := True;
   EmptyWizardForm(996, 760);
+
   CurrentWizardPageID := wpWelcome;
   try
     ExtractTemporaryFile('unarc.dll');
     Extractor := InitFAExtract;
     if Extractor = nil then
-      EngineInitError := 'Could not initialize FAExtract.';
-
-    { TEMP DISABLED: checking the FAExtract failed state.
-    if Extractor.GetState = FAEXTRACT_STATE_FAILED then
+      EngineInitError := 'Could not initialize FAExtract.'
+    else if Extractor.GetState = FAEXTRACT_STATE_FAILED then
       EngineInitError := Extractor.GetErrorMessage;
-    }
   except
     EngineInitError := GetExceptionMessage;
   end;
@@ -1910,6 +1800,7 @@ begin
   CWSFrame.CreateFrame(CWSNavigation.GetHandle);
   CWSFrame.SetTransition(CWS_FRAME_TRANSITION_ENTRANCE);
   CWSFrame.SetAnimations(True);
+//  CWSFrame.SetAnimations(False);
   CWSFrame.SetOnNavigated(CreateCallback(@PageNavigated));
 
   CWSNavigation.SetSelectedIndex(0);
@@ -1949,5 +1840,6 @@ begin
   CWSExitDialog := nil;
   CWSTitleBar := nil;
   CWSForm := nil;
+
   CWStudioBridgeShutDown;
 end;
