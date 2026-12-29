@@ -328,6 +328,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetEnabled(AValue: Boolean);
@@ -353,6 +354,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetGroupName(const AValue: WideString);
@@ -378,6 +380,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetHeader(const AValue: WideString);
     procedure AddItem(const AValue: WideString);
@@ -404,6 +407,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetOnText(const AValue: WideString);
@@ -438,6 +442,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetText(const AValue: WideString);
     procedure SetSeverity(AValue: Integer);
     procedure SetCapsule(AValue: Boolean);
@@ -463,6 +468,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetHeader(const AValue: WideString);
     procedure SetMinimum(AValue: Double);
