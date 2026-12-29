@@ -105,6 +105,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetButtonStyle(AValue: Integer);
@@ -130,6 +131,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetButtonStyle(AValue: Integer);
@@ -155,6 +157,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetButtonStyle(AValue: Integer);
@@ -180,6 +183,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetEnabled(AValue: Boolean);
@@ -203,6 +207,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetButtonStyle(AValue: Integer);
@@ -228,6 +233,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetEnabled(AValue: Boolean);
@@ -253,6 +259,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetEnabled(AValue: Boolean);
@@ -286,6 +293,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetText(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
     procedure SetIconFontFamily(const AValue: WideString);
