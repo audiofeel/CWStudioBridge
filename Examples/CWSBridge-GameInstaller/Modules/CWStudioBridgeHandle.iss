@@ -498,6 +498,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetMinimum(AValue: Double);
     procedure SetMaximum(AValue: Double);
     procedure SetValue(AValue: Double);
@@ -525,6 +526,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetMinimum(AValue: Double);
     procedure SetMaximum(AValue: Double);
     procedure SetValue(AValue: Double);
@@ -562,6 +564,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetMinimum(AValue: Double);
     procedure SetMaximum(AValue: Double);
     procedure SetValue(AValue: Double);
@@ -610,6 +613,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     function AddSection(const AText: WideString; AValue: Double)
       : Integer;
     procedure ClearSections;
@@ -799,6 +803,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
@@ -833,6 +838,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetPassword(const AValue: WideString);
     function GetPassword: WideString;
@@ -873,6 +879,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
@@ -915,6 +922,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetHeader(const AValue: WideString);
     procedure SetPlaceholderText(const AValue: WideString);
@@ -948,6 +956,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
     procedure SetHeader(const AValue: WideString);
@@ -979,6 +988,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
@@ -1031,6 +1041,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetColor(AValue: Cardinal);
     function GetColor: Cardinal;
@@ -1072,6 +1083,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetTitle(const AValue: WideString);
     procedure SetMessage(const AValue: WideString);
@@ -1114,6 +1126,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetValue(AValue: Integer);
     function GetValue: Integer;
@@ -1613,6 +1626,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetMenu(const AMenu: ICWSPopupMenu);
     function GetTitleCount: Integer;
     function GetOpenIndex: Integer;
@@ -1656,6 +1670,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetLabelPosition(AValue: Integer);
     procedure SetCommandAlignment(AValue: Integer);
     procedure SetOverflowButtonVisibility(AValue: Integer);
@@ -1891,6 +1906,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     function AddMenuItem(const AText, AGlyph, APageKey: WideString)
       : Integer;
     function AddFooterItem(const AText, AGlyph, APageKey: WideString)
@@ -1957,6 +1973,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetNavigationView(AView: NativeInt);
     function Navigate(const APageKey: WideString): Boolean;
     function GetCurrentPageContent: NativeInt;
@@ -2208,6 +2225,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure LoadFromFile(const AFileName: WideString);
     procedure LoadThemeFiles(const ALightFile, ADarkFile: WideString);
     procedure SetFadeHeight(AValue: Single);
@@ -2231,6 +2249,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure LoadFromFile(const AFileName: WideString);
     procedure ClearImage;
     procedure SetWrapMode(AValue: Integer);
