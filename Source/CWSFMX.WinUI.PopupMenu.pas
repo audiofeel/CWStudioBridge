@@ -233,6 +233,14 @@ uses
   CWSFMX.WinUI.Graphics
   {$IFDEF MSWINDOWS}, Winapi.Windows, FMX.Platform.Win{$ENDIF};
 
+const
+  EditCommandUndo = 1;
+  EditCommandCut = 2;
+  EditCommandCopy = 3;
+  EditCommandPaste = 4;
+  EditCommandDelete = 5;
+  EditCommandSelectAll = 6;
+
 type
   TMenuItemAccess = class(TMenuItem);
 
@@ -668,14 +676,6 @@ end;
 
 
 { TCWSFMXEditPopupMenu }
-
-const
-  EditCommandUndo = 1;
-  EditCommandCut = 2;
-  EditCommandCopy = 3;
-  EditCommandPaste = 4;
-  EditCommandDelete = 5;
-  EditCommandSelectAll = 6;
 
 constructor TCWSFMXEditPopupMenu.Create(AOwner: TComponent;
   AEdit: TCustomEdit; const AAllowCopy: Boolean);
