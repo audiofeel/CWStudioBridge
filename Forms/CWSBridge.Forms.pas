@@ -124,7 +124,7 @@ implementation
 uses
   System.SysUtils,
   FMX.Forms, FMX.Platform.Win,
-  CWSFMX.WinUI.TitleBar, CWSBridge.WinUtils;
+  CWSFMX.WinUI.TitleBar, CWSBridge.WinUtils, CWSFMX.WinUI.CanvasD2D;
 
 var
   FMXInitialized: Boolean = False;
@@ -593,7 +593,6 @@ begin
     Exit;
 
   FForm.Show;
-  SetForegroundWindow(FFormHWND);
 end;
 
 procedure TCWSForm.Hide;

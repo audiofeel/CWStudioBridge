@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetButtonStyle(AValue: Integer); stdcall;
@@ -54,6 +55,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetButtonStyle(AValue: Integer); stdcall;
@@ -215,6 +217,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireButton.Anchors := Anchors;
+end;
+
+procedure TCWSToggleButton.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  B: TCWSFMXToggleButton;
+begin
+  B := RequireButton;
+  B.Margins.Left := ALeft;
+  B.Margins.Top := ATop;
+  B.Margins.Right := ARight;
+  B.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSToggleButton.SetAutoSize(AValue: Boolean);

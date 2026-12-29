@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -52,6 +53,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -211,6 +213,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireButton.Anchors := Anchors;
+end;
+
+procedure TCWSHyperlinkButton.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  B: TCWSFMXHyperlinkButton;
+begin
+  B := RequireButton;
+  B.Margins.Left := ALeft;
+  B.Margins.Top := ATop;
+  B.Margins.Right := ARight;
+  B.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSHyperlinkButton.SetAutoSize(AValue: Boolean);

@@ -34,6 +34,12 @@
         <CfgParent>Base</CfgParent>
         <Base>true</Base>
     </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Cfg_2)'=='true') or '$(Cfg_2_Win32)'!=''">
+        <Cfg_2_Win32>true</Cfg_2_Win32>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
     <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Cfg_2)'=='true') or '$(Cfg_2_Win64)'!=''">
         <Cfg_2_Win64>true</Cfg_2_Win64>
         <CfgParent>Cfg_2</CfgParent>
@@ -78,13 +84,24 @@
         <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
         <DCC_DebugInformation>0</DCC_DebugInformation>
     </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_Win32)'!=''">
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_MajorVer>2026</VerInfo_MajorVer>
+        <VerInfo_MinorVer>29</VerInfo_MinorVer>
+        <VerInfo_Release>12</VerInfo_Release>
+        <VerInfo_DLL>true</VerInfo_DLL>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <VerInfo_Keys>CompanyName=audiofeel;FileDescription=$(MSBuildProjectName);FileVersion=2026.29.12.0;InternalName=;LegalCopyright=Copyright © 2026 - 2027 audiofeel;LegalTrademarks=$(MSBuildProjectName)  are trademarks of audiofeel;OriginalFilename=;ProgramID=;ProductName=$(MSBuildProjectName);ProductVersion=2026.29.12.0;Comments=Thank you for using $(MSBuildProjectName)!</VerInfo_Keys>
+        <Manifest_File>(None)</Manifest_File>
+        <AppDPIAwarenessMode>none</AppDPIAwarenessMode>
+    </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_MajorVer>2026</VerInfo_MajorVer>
-        <VerInfo_MinorVer>28</VerInfo_MinorVer>
+        <VerInfo_MinorVer>29</VerInfo_MinorVer>
         <VerInfo_DLL>true</VerInfo_DLL>
         <VerInfo_Locale>1033</VerInfo_Locale>
-        <VerInfo_Keys>CompanyName=audiofeel;FileDescription=$(MSBuildProjectName);FileVersion=2026.28.12.0;InternalName=;LegalCopyright=Copyright © 2026 - 2027 audiofeel;LegalTrademarks=$(MSBuildProjectName)  are trademarks of audiofeel;OriginalFilename=;ProgramID=;ProductName=$(MSBuildProjectName);ProductVersion=2026.28.12;Comments=Thank you for using $(MSBuildProjectName)!</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=audiofeel;FileDescription=$(MSBuildProjectName);FileVersion=2026.29.12.0;InternalName=;LegalCopyright=Copyright © 2026 - 2027 audiofeel;LegalTrademarks=$(MSBuildProjectName)  are trademarks of audiofeel;OriginalFilename=;ProgramID=;ProductName=$(MSBuildProjectName);ProductVersion=2026.29.12;Comments=Thank you for using $(MSBuildProjectName)!</VerInfo_Keys>
         <Manifest_File>(None)</Manifest_File>
         <AppDPIAwarenessMode>none</AppDPIAwarenessMode>
         <VerInfo_Release>12</VerInfo_Release>

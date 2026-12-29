@@ -1,3 +1,13 @@
+{$LIBPREFIX ''}
+
+{$IFDEF WIN64}
+  {$LIBSUFFIX '_x64'}
+{$ELSE}
+  {$IFDEF WIN32}
+    {$LIBSUFFIX '_x86'}
+  {$ENDIF}
+{$ENDIF}
+
 library CWStudioBridge;
 
 {$WEAKLINKRTTI ON}

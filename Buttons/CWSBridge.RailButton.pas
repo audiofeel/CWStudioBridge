@@ -15,6 +15,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
     procedure SetIconFontFamily(const AValue: WideString); stdcall;
@@ -58,6 +59,7 @@ type
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
+    procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
     procedure SetIconFontFamily(const AValue: WideString); stdcall;
@@ -225,6 +227,17 @@ begin
     Include(Anchors, TAnchorKind.akBottom);
 
   RequireButton.Anchors := Anchors;
+end;
+
+procedure TCWSRailButton.SetMargins(ALeft, ATop, ARight, ABottom: Single);
+var
+  B: TCWSFMXRailButton;
+begin
+  B := RequireButton;
+  B.Margins.Left := ALeft;
+  B.Margins.Top := ATop;
+  B.Margins.Right := ARight;
+  B.Margins.Bottom := ABottom;
 end;
 
 procedure TCWSRailButton.SetText(const AValue: WideString);
