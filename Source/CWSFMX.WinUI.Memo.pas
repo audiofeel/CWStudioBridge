@@ -103,7 +103,8 @@ interface
 uses
   System.Classes, System.Types, System.UITypes,
   FMX.Types, FMX.Controls, FMX.Graphics, FMX.Memo, FMX.Edit, FMX.Text.TextEditor,
-  CWSFMX.WinUI.Theme, CWSFMX.WinUI.Graphics, CWSFMX.WinUI.TextBox, CWSFMX.WinUI.ScrollBox;
+  CWSFMX.WinUI.Theme, CWSFMX.WinUI.Graphics, CWSFMX.WinUI.TextBox,
+  CWSFMX.WinUI.ScrollBox, CWSFMX.WinUI.PopupMenu;
 
 const
   { Design time size of a new memo. WinUI leaves the size to the app, so this
@@ -157,6 +158,7 @@ type
   TCWSFMXMemo = class(TControl, ICWSFMXPaletteClient, ICWSFMXScrollBarHost)
   private
     FMemo: TCWSFMXMemoEdit;
+    FEditPopupMenu: TCWSFMXEditPopupMenu;
     FHeader: string;
     FPlaceholderText: string;
     FAccentColor: TAlphaColor;
@@ -537,6 +539,18 @@ end;
 
 function TCWSFMXMemoEdit.ShowContextMenu(const ScreenPosition: TPointF): Boolean;
 begin
+  if FBox <> nil then
+  begin
+    if FBox.PopupMenu <> nil then
+      PopupMenu := FBox.PopupMenu
+    else
+    begin
+      if FBox.FEditPopupMenu = nil then
+        FBox.FEditPopupMenu := TCWSFMXEditPopupMenu.Create(Self, Self, True);
+      PopupMenu := FBox.FEditPopupMenu;
+    end;
+  end;
+
   Result := inherited;
   { FMX sends no release for the right click that opened the menu: the pointer
     stays captured and the next click in the window would come here. }
