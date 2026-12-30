@@ -243,6 +243,22 @@ function InitCWSTitleBar(AForm: TFmxObject): ICWSTitleBar;
 // =============================================================================
 // Buttons
 // =============================================================================
+const
+  CWS_MODAL_RESULT_NONE       = 0;
+  CWS_MODAL_RESULT_OK         = 1;
+  CWS_MODAL_RESULT_CANCEL     = 2;
+  CWS_MODAL_RESULT_ABORT      = 3;
+  CWS_MODAL_RESULT_RETRY      = 4;
+  CWS_MODAL_RESULT_IGNORE     = 5;
+  CWS_MODAL_RESULT_YES        = 6;
+  CWS_MODAL_RESULT_NO         = 7;
+  CWS_MODAL_RESULT_CLOSE      = 8;
+  CWS_MODAL_RESULT_HELP       = 9;
+  CWS_MODAL_RESULT_TRY_AGAIN  = 10;
+  CWS_MODAL_RESULT_CONTINUE   = 11;
+  CWS_MODAL_RESULT_ALL        = 12;
+  CWS_MODAL_RESULT_NO_TO_ALL  = 13;
+  CWS_MODAL_RESULT_YES_TO_ALL = 14;
 
 // ICWSButton ------------------------------------------------------------------
 const
@@ -265,8 +281,8 @@ type
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
-    procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
+    procedure SetAutoSize(AValue: Boolean);
     procedure SetButtonStyle(AValue: Integer);
     procedure SetAccentColor(AValue: Cardinal);
     procedure SetFillColor(AValue: Cardinal);
@@ -279,11 +295,13 @@ type
     procedure SetIconSize(AValue: Single);
     procedure SetIconPosition(AValue: Integer);
     procedure SetIconSpacing(AValue: Single);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
     procedure SetDefault(AValue: Boolean);
     procedure SetCancel(AValue: Boolean);
+    procedure SetModalResult(AValue: Integer);
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
     procedure SetOnClick(ACallback: NativeInt);
+    procedure Click;
   end;
 
 function InitCWSButton: ICWSButton;
@@ -300,14 +318,30 @@ type
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
-    procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
+    procedure SetAutoSize(AValue: Boolean);
     procedure SetButtonStyle(AValue: Integer);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
+    procedure SetAccentColor(AValue: Cardinal);
+    procedure SetFillColor(AValue: Cardinal);
+    procedure SetHoverFillColor(AValue: Cardinal);
+    procedure SetPressedFillColor(AValue: Cardinal);
+    procedure SetBorderColor(AValue: Cardinal);
+    procedure SetTextColor(AValue: Cardinal);
+    procedure SetOpaqueFill(AValue: Boolean);
+    procedure SetOpaqueFillColor(AValue: Cardinal);
+    procedure SetIconSize(AValue: Single);
+    procedure SetIconPosition(AValue: Integer);
+    procedure SetIconSpacing(AValue: Single);
     procedure AddMenuItem(const AText: WideString;
       ACallback: NativeInt);
     procedure AddMenuSeparator;
+    procedure DropDown(AKeyboard: Boolean);
+    procedure CloseUp;
+    function IsDroppedDown: Boolean;
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
+    procedure SetOnClick(ACallback: NativeInt);
+    procedure Click;
   end;
 
 function InitCWSDropDownButton: ICWSDropDownButton;
@@ -324,12 +358,27 @@ type
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
-    procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
+    procedure SetAutoSize(AValue: Boolean);
+    procedure SetNavigateUri(const AValue: WideString);
+    procedure SetAccentColor(AValue: Cardinal);
+    procedure SetFillColor(AValue: Cardinal);
+    procedure SetHoverFillColor(AValue: Cardinal);
+    procedure SetPressedFillColor(AValue: Cardinal);
+    procedure SetBorderColor(AValue: Cardinal);
+    procedure SetTextColor(AValue: Cardinal);
+    procedure SetOpaqueFill(AValue: Boolean);
+    procedure SetOpaqueFillColor(AValue: Cardinal);
+    procedure SetIconSize(AValue: Single);
+    procedure SetIconPosition(AValue: Integer);
+    procedure SetIconSpacing(AValue: Single);
+    procedure SetDefault(AValue: Boolean);
+    procedure SetCancel(AValue: Boolean);
+    procedure SetModalResult(AValue: Integer);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
-    procedure SetNavigateUri(const AValue: WideString);
     procedure SetOnClick(ACallback: NativeInt);
+    procedure Click;
   end;
 
 function InitCWSHyperlinkButton: ICWSHyperlinkButton;
@@ -358,25 +407,27 @@ type
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
-    procedure SetAnimations(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetIconGlyph(const AValue: WideString);
     procedure SetIconFontFamily(const AValue: WideString);
     procedure SetSelectedIconGlyph(const AValue: WideString);
+    procedure SetSelectedIconFontFamily(const AValue: WideString);
     procedure SetGroupName(const AValue: WideString);
+    procedure SetSelected(AValue: Boolean);
+    function GetSelected: Boolean;
     procedure SetButtonSize(AValue: Integer);
     procedure SetPillPosition(AValue: Integer);
     procedure SetHideTextWhenSelected(AValue: Boolean);
     procedure SetIconSize(AValue: Single);
     procedure SetFontSize(AValue: Single);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
-    procedure SetSelected(AValue: Boolean);
-    function GetSelected: Boolean;
     procedure SetShowBadge(AValue: Boolean);
     procedure SetAccentColor(AValue: Cardinal);
+    procedure SetAnimations(AValue: Boolean);
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
     procedure SetOnClick(ACallback: NativeInt);
     procedure SetOnSelectedChanged(ACallback: NativeInt);
+    procedure Click;
   end;
 
 function InitCWSRailButton: ICWSRailButton;
@@ -393,14 +444,29 @@ type
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
-    procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
+    procedure SetAutoSize(AValue: Boolean);
     procedure SetButtonStyle(AValue: Integer);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
+    procedure SetAccentColor(AValue: Cardinal);
+    procedure SetFillColor(AValue: Cardinal);
+    procedure SetHoverFillColor(AValue: Cardinal);
+    procedure SetPressedFillColor(AValue: Cardinal);
+    procedure SetBorderColor(AValue: Cardinal);
+    procedure SetTextColor(AValue: Cardinal);
+    procedure SetOpaqueFill(AValue: Boolean);
+    procedure SetOpaqueFillColor(AValue: Cardinal);
+    procedure SetIconSize(AValue: Single);
+    procedure SetIconPosition(AValue: Integer);
+    procedure SetIconSpacing(AValue: Single);
     procedure SetDelay(AValue: Integer);
     procedure SetInterval(AValue: Integer);
+    procedure SetDefault(AValue: Boolean);
+    procedure SetCancel(AValue: Boolean);
+    procedure SetModalResult(AValue: Integer);
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
     procedure SetOnClick(ACallback: NativeInt);
+    procedure Click;
   end;
 
 function InitCWSRepeatButton: ICWSRepeatButton;
@@ -417,29 +483,64 @@ type
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
-    procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
-    procedure SetOnClick(ACallback: NativeInt);
+    procedure SetAutoSize(AValue: Boolean);
+    procedure SetAccentColor(AValue: Cardinal);
+    procedure SetFillColor(AValue: Cardinal);
+    procedure SetHoverFillColor(AValue: Cardinal);
+    procedure SetPressedFillColor(AValue: Cardinal);
+    procedure SetBorderColor(AValue: Cardinal);
+    procedure SetTextColor(AValue: Cardinal);
+    procedure SetOpaqueFill(AValue: Boolean);
+    procedure SetOpaqueFillColor(AValue: Cardinal);
+    procedure SetIconSize(AValue: Single);
+    procedure SetIconPosition(AValue: Integer);
+    procedure SetIconSpacing(AValue: Single);
+    procedure SetDefault(AValue: Boolean);
+    procedure SetCancel(AValue: Boolean);
+    procedure SetModalResult(AValue: Integer);
     procedure AddMenuItem(const AText: WideString;
       ACallback: NativeInt);
     procedure AddMenuSeparator;
+    procedure DropDown(AKeyboard: Boolean);
+    procedure CloseUp;
+    function IsDroppedDown: Boolean;
     function AddGridItem(const AText: WideString): Integer;
     procedure ClearGridItems;
     function GetGridItemCount: Integer;
-    procedure SetGridItemText(AIndex: Integer; const AText: WideString);
-    procedure SetGridItemColor(AIndex: Integer; AColor: Cardinal);
-    procedure SetGridItemIconColor(AIndex: Integer; AColor: Cardinal);
-    procedure SetGridItemEnabled(AIndex: Integer; AValue: Boolean);
-    procedure SetGridItemTag(AIndex: Integer; AValue: NativeInt);
+    procedure SetGridColumns(AValue: Integer);
+    procedure SetGridItemSize(AValue: Single);
+    procedure SetGridIconSize(AValue: Single);
+    procedure SetGridItemIndex(AValue: Integer);
+    function GetGridItemIndex: Integer;
+    procedure SetShowSelectedItem(AValue: Boolean);
+    procedure SetGridItemText(AIndex: Integer;
+      const AText: WideString);
+    procedure SetGridItemColor(AIndex: Integer;
+      AColor: Cardinal);
+    procedure SetGridItemIconColor(AIndex: Integer;
+      AColor: Cardinal);
+    procedure SetGridItemEnabled(AIndex: Integer;
+      AValue: Boolean);
+    procedure SetGridItemTag(AIndex: Integer;
+      AValue: NativeInt);
     function GetGridItemTag(AIndex: Integer): NativeInt;
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
+    procedure SetOnClick(ACallback: NativeInt);
+    procedure SetOnGridItemClick(ACallback: NativeInt);
+    procedure Click;
   end;
 
 function InitCWSSplitButton: ICWSSplitButton;
   external 'InitCWSSplitButton@files:CWStudioBridge.dll stdcall delayload';
 
 // ICWSToggleButton ------------------------------------------------------------
+const
+  CWS_TOGGLE_STATE_UNCHECKED = 0;
+  CWS_TOGGLE_STATE_CHECKED   = 1;
+  CWS_TOGGLE_STATE_GRAYED    = 2;
+
 type
   ICWSToggleButton = interface(IUnknown)
     '{DBB3F9C6-6B28-4C23-B4DB-3BFA8A8B241F}'
@@ -450,14 +551,34 @@ type
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
-    procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
+    procedure SetAutoSize(AValue: Boolean);
     procedure SetButtonStyle(AValue: Integer);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
+    procedure SetAccentColor(AValue: Cardinal);
+    procedure SetFillColor(AValue: Cardinal);
+    procedure SetHoverFillColor(AValue: Cardinal);
+    procedure SetPressedFillColor(AValue: Cardinal);
+    procedure SetBorderColor(AValue: Cardinal);
+    procedure SetTextColor(AValue: Cardinal);
+    procedure SetOpaqueFill(AValue: Boolean);
+    procedure SetOpaqueFillColor(AValue: Cardinal);
+    procedure SetIconSize(AValue: Single);
+    procedure SetIconPosition(AValue: Integer);
+    procedure SetIconSpacing(AValue: Single);
+    procedure SetDefault(AValue: Boolean);
+    procedure SetCancel(AValue: Boolean);
+    procedure SetModalResult(AValue: Integer);
+    procedure SetAllowGrayed(AValue: Boolean);
+    procedure SetState(AValue: Integer);
+    function GetState: Integer;
     procedure SetChecked(AValue: Boolean);
     function GetChecked: Boolean;
+    procedure SetOnChange(ACallback: NativeInt);
     procedure SetOnClick(ACallback: NativeInt);
+    procedure Toggle;
+    procedure Click;
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
   end;
 
 function InitCWSToggleButton: ICWSToggleButton;
@@ -474,25 +595,58 @@ type
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
-    procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
+    procedure SetAutoSize(AValue: Boolean);
+    procedure SetAccentColor(AValue: Cardinal);
+    procedure SetFillColor(AValue: Cardinal);
+    procedure SetHoverFillColor(AValue: Cardinal);
+    procedure SetPressedFillColor(AValue: Cardinal);
+    procedure SetBorderColor(AValue: Cardinal);
+    procedure SetTextColor(AValue: Cardinal);
+    procedure SetOpaqueFill(AValue: Boolean);
+    procedure SetOpaqueFillColor(AValue: Cardinal);
+    procedure SetIconSize(AValue: Single);
+    procedure SetIconPosition(AValue: Integer);
+    procedure SetIconSpacing(AValue: Single);
+    procedure SetDefault(AValue: Boolean);
+    procedure SetCancel(AValue: Boolean);
+    procedure SetModalResult(AValue: Integer);
     procedure SetChecked(AValue: Boolean);
     function GetChecked: Boolean;
-    procedure SetOnClick(ACallback: NativeInt);
+    procedure SetCheckOnGridSelect(AValue: Boolean);
+    function GetCheckOnGridSelect: Boolean;
     procedure AddMenuItem(const AText: WideString;
       ACallback: NativeInt);
     procedure AddMenuSeparator;
+    procedure DropDown(AKeyboard: Boolean);
+    procedure CloseUp;
+    function IsDroppedDown: Boolean;
     function AddGridItem(const AText: WideString): Integer;
     procedure ClearGridItems;
     function GetGridItemCount: Integer;
-    procedure SetGridItemText(AIndex: Integer; const AText: WideString);
-    procedure SetGridItemColor(AIndex: Integer; AColor: Cardinal);
-    procedure SetGridItemIconColor(AIndex: Integer; AColor: Cardinal);
-    procedure SetGridItemEnabled(AIndex: Integer; AValue: Boolean);
-    procedure SetGridItemTag(AIndex: Integer; AValue: NativeInt);
+    procedure SetGridColumns(AValue: Integer);
+    procedure SetGridItemSize(AValue: Single);
+    procedure SetGridIconSize(AValue: Single);
+    procedure SetGridItemIndex(AValue: Integer);
+    function GetGridItemIndex: Integer;
+    procedure SetShowSelectedItem(AValue: Boolean);
+    procedure SetGridItemText(AIndex: Integer;
+      const AText: WideString);
+    procedure SetGridItemColor(AIndex: Integer;
+      AColor: Cardinal);
+    procedure SetGridItemIconColor(AIndex: Integer;
+      AColor: Cardinal);
+    procedure SetGridItemEnabled(AIndex: Integer;
+      AValue: Boolean);
+    procedure SetGridItemTag(AIndex: Integer;
+      AValue: NativeInt);
     function GetGridItemTag(AIndex: Integer): NativeInt;
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
+    procedure SetOnClick(ACallback: NativeInt);
+    procedure SetOnChange(ACallback: NativeInt);
+    procedure SetOnGridItemClick(ACallback: NativeInt);
+    procedure Click;
   end;
 
 function InitCWSToggleSplitButton: ICWSToggleSplitButton;
@@ -1590,6 +1744,23 @@ type
     function IsEmpty: Boolean;
     function HasAccent: Boolean;
     procedure ApplyToButton(const AButton: ICWSButton);
+    procedure ApplyToDropDownButton(const AButton: ICWSDropDownButton);
+    procedure ApplyToHyperlinkButton(
+      const AButton: ICWSHyperlinkButton);
+    procedure ApplyToRailButton(const ARailButton: ICWSRailButton);
+    procedure ApplyToRailButtonSelected(
+      const ARailButton: ICWSRailButton);
+    procedure ApplyToRepeatButton(
+      const ARepeatButton: ICWSRepeatButton);
+    procedure ApplyToSplitButton(const ASplitButton: ICWSSplitButton);
+    procedure ApplyToSplitButtonGridItem(const ASplitButton: ICWSSplitButton;
+      AIndex: Integer);
+    procedure ApplyToToggleButton(const AButton: ICWSToggleButton);
+    procedure ApplyToToggleSplitButton(
+      const AButton: ICWSToggleSplitButton);
+    procedure ApplyToToggleSplitButtonGridItem(
+      const AButton: ICWSToggleSplitButton;
+      AIndex: Integer);
     procedure ApplyToInfoBadge(const ABadge: ICWSInfoBadge);
     procedure ApplyToInfoBar(const AInfoBar: ICWSInfoBar);
     procedure ApplyToListViewItem(const AListView: ICWSListView;
@@ -1744,6 +1915,15 @@ function InitCWSComboBox: ICWSComboBox;
   external 'InitCWSComboBox@files:CWStudioBridge.dll stdcall delayload';
 
 // ICWSMemo ----- --------------------------------------------------------------
+const
+  CWS_MEMO_CHAR_CASE_NORMAL     = 0;
+  CWS_MEMO_CHAR_CASE_UPPER_CASE = 1;
+  CWS_MEMO_CHAR_CASE_LOWER_CASE = 2;
+
+  CWS_MEMO_TEXT_ALIGN_CENTER   = 0;
+  CWS_MEMO_TEXT_ALIGN_LEADING  = 1;
+  CWS_MEMO_TEXT_ALIGN_TRAILING = 2;
+
 type
   ICWSMemo = interface(IUnknown)
     '{D61A8F42-3C75-4E91-B207-5F8D2A6C9043}'
@@ -1756,14 +1936,33 @@ type
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetText(const AValue: WideString);
     function GetText: WideString;
-    procedure SetHeader(const AValue: WideString);
-    procedure SetPlaceholderText(const AValue: WideString);
+    function GetLineCount: Integer;
+    function GetLine(AIndex: Integer): WideString;
+    procedure SetLine(AIndex: Integer; const AValue: WideString);
+    function AddLine(const AValue: WideString): Integer;
+    procedure InsertLine(AIndex: Integer; const AValue: WideString);
+    procedure DeleteLine(AIndex: Integer);
+    function GetSelStart: Integer;
+    procedure SetSelStart(AValue: Integer);
+    function GetSelLength: Integer;
+    procedure SetSelLength(AValue: Integer);
+    function GetSelText: WideString;
+    procedure SelectAll;
+    function GetCharCase: Integer;
+    procedure SetCharCase(AValue: Integer);
+    function GetTextAlign: Integer;
+    procedure SetTextAlign(AValue: Integer);
     procedure SetMaxLength(AValue: Integer);
     procedure SetReadOnly(AValue: Boolean);
     procedure SetWordWrap(AValue: Boolean);
     procedure SetSmoothScrolling(AValue: Boolean);
+    procedure GetScrollInfo(AVertical: Boolean;
+      out APosition, ARange, AViewport, AExtent: Single);
+    procedure SetScrollPosition(AVertical: Boolean;
+      APosition: Single);
+    procedure SetHeader(const AValue: WideString);
+    procedure SetPlaceholderText(const AValue: WideString);
     procedure Clear;
-    procedure SelectAll;
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
     procedure SetOnChange(ACallback: NativeInt);
