@@ -243,7 +243,7 @@ begin
 
   { The base Button icon integration uses ICWSIcon. }
   CWSButtonIcon := InitCWSIcon;
-  CWSButtonIcon.SetGlyph('&#xE713;');
+  CWSButtonIcon.SetGlyph(#$E713);
   CWSButtonIcon.ApplyToButton(CWSButtonStandard);
 
   CWSButtonStandard.SetIconSize(18);
