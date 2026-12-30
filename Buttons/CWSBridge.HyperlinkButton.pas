@@ -4,7 +4,8 @@ interface
 
 uses
   System.Classes,
-  CWSFMX.WinUI.HyperlinkButton;
+  CWSFMX.WinUI.HyperlinkButton,
+  CWSFMX.WinUI.Icon;
 
 type
   ICWSHyperlinkButton = interface(IUnknown)
@@ -16,12 +17,32 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
-    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetNavigateUri(const AValue: WideString); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetFillColor(AValue: Cardinal); stdcall;
+    procedure SetHoverFillColor(AValue: Cardinal); stdcall;
+    procedure SetPressedFillColor(AValue: Cardinal); stdcall;
+    procedure SetBorderColor(AValue: Cardinal); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetOpaqueFill(AValue: Boolean); stdcall;
+    procedure SetOpaqueFillColor(AValue: Cardinal); stdcall;
+    procedure SetIconSize(AValue: Single); stdcall;
+    procedure SetIconPosition(AValue: Integer); stdcall;
+    procedure SetIconSpacing(AValue: Single); stdcall;
+    procedure SetDefault(AValue: Boolean); stdcall;
+    procedure SetCancel(AValue: Boolean); stdcall;
+    procedure SetModalResult(AValue: Integer); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetNavigateUri(const AValue: WideString); stdcall;
     procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure Click; stdcall;
+  end;
+
+  ICWSHyperlinkButtonIconAccess = interface(IUnknown)
+    ['{B76D1C42-9E35-4A81-AC57-6F20D3B894E1}']
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
 
   TCWSHyperlinkButton = class;
@@ -35,7 +56,8 @@ type
 
   TCWSHyperlinkButtonClickCallback = procedure; stdcall;
 
-  TCWSHyperlinkButton = class(TInterfacedObject, ICWSHyperlinkButton)
+  TCWSHyperlinkButton = class(TInterfacedObject,
+    ICWSHyperlinkButton, ICWSHyperlinkButtonIconAccess)
   private
     FButton: TCWSFMXHyperlinkButton;
     FOwner: TCWSHyperlinkButtonOwner;
@@ -44,6 +66,7 @@ type
     function RequireButton: TCWSFMXHyperlinkButton;
     procedure ApplyOnClick;
     procedure ButtonClick(Sender: TObject);
+
   public
     destructor Destroy; override;
 
@@ -54,13 +77,33 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
-    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetNavigateUri(const AValue: WideString); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetFillColor(AValue: Cardinal); stdcall;
+    procedure SetHoverFillColor(AValue: Cardinal); stdcall;
+    procedure SetPressedFillColor(AValue: Cardinal); stdcall;
+    procedure SetBorderColor(AValue: Cardinal); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetOpaqueFill(AValue: Boolean); stdcall;
+    procedure SetOpaqueFillColor(AValue: Cardinal); stdcall;
+    procedure SetIconSize(AValue: Single); stdcall;
+    procedure SetIconPosition(AValue: Integer); stdcall;
+    procedure SetIconSpacing(AValue: Single); stdcall;
+    procedure SetDefault(AValue: Boolean); stdcall;
+    procedure SetCancel(AValue: Boolean); stdcall;
+    procedure SetModalResult(AValue: Integer); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetNavigateUri(const AValue: WideString); stdcall;
     procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure Click; stdcall;
+
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
+
+procedure AssignIconToHyperlinkButton(
+  const AButton: ICWSHyperlinkButton; AIcon: TCWSFMXIcon);
 
 function InitCWSHyperlinkButton: ICWSHyperlinkButton; stdcall;
 
@@ -68,7 +111,8 @@ implementation
 
 uses
   System.Types, System.SysUtils, System.UITypes,
-  FMX.Types;
+  FMX.Types,
+  CWSFMX.WinUI.Button;
 
 destructor TCWSHyperlinkButtonOwner.Destroy;
 begin
@@ -84,7 +128,8 @@ end;
 function TCWSHyperlinkButton.RequireButton: TCWSFMXHyperlinkButton;
 begin
   if FButton = nil then
-    raise Exception.Create('CWStudio hyperlink button has not been created.');
+    raise Exception.Create(
+      'CWStudio hyperlink button has not been created.');
 
   Result := FButton;
 end;
@@ -116,8 +161,8 @@ var
   ParentObject: TFmxObject;
 begin
   if FButton <> nil then
-    raise Exception.Create
-      ('CWStudio hyperlink button has already been created.');
+    raise Exception.Create(
+      'CWStudio hyperlink button has already been created.');
 
   if AParent = 0 then
     raise Exception.Create('Invalid FMX parent handle.');
@@ -226,14 +271,93 @@ begin
   B.Margins.Bottom := ABottom;
 end;
 
+procedure TCWSHyperlinkButton.SetText(const AValue: WideString);
+begin
+  RequireButton.Text := AValue;
+end;
+
 procedure TCWSHyperlinkButton.SetAutoSize(AValue: Boolean);
 begin
   RequireButton.AutoSize := AValue;
 end;
 
-procedure TCWSHyperlinkButton.SetText(const AValue: WideString);
+procedure TCWSHyperlinkButton.SetNavigateUri(const AValue: WideString);
 begin
-  RequireButton.Text := AValue;
+  RequireButton.NavigateUri := AValue;
+end;
+
+procedure TCWSHyperlinkButton.SetAccentColor(AValue: Cardinal);
+begin
+  RequireButton.AccentColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSHyperlinkButton.SetFillColor(AValue: Cardinal);
+begin
+  RequireButton.FillColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSHyperlinkButton.SetHoverFillColor(AValue: Cardinal);
+begin
+  RequireButton.HoverFillColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSHyperlinkButton.SetPressedFillColor(AValue: Cardinal);
+begin
+  RequireButton.PressedFillColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSHyperlinkButton.SetBorderColor(AValue: Cardinal);
+begin
+  RequireButton.BorderColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSHyperlinkButton.SetTextColor(AValue: Cardinal);
+begin
+  RequireButton.TextColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSHyperlinkButton.SetOpaqueFill(AValue: Boolean);
+begin
+  RequireButton.OpaqueFill := AValue;
+end;
+
+procedure TCWSHyperlinkButton.SetOpaqueFillColor(AValue: Cardinal);
+begin
+  RequireButton.OpaqueFillColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSHyperlinkButton.SetIconSize(AValue: Single);
+begin
+  RequireButton.IconSize := AValue;
+end;
+
+procedure TCWSHyperlinkButton.SetIconPosition(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXButtonIconPosition))) or
+    (AValue > Ord(High(TCWSFMXButtonIconPosition))) then
+    raise Exception.Create('Invalid hyperlink button icon position.');
+
+  RequireButton.IconPosition := TCWSFMXButtonIconPosition(AValue);
+end;
+
+procedure TCWSHyperlinkButton.SetIconSpacing(AValue: Single);
+begin
+  RequireButton.IconSpacing := AValue;
+end;
+
+procedure TCWSHyperlinkButton.SetDefault(AValue: Boolean);
+begin
+  RequireButton.Default := AValue;
+end;
+
+procedure TCWSHyperlinkButton.SetCancel(AValue: Boolean);
+begin
+  RequireButton.Cancel := AValue;
+end;
+
+procedure TCWSHyperlinkButton.SetModalResult(AValue: Integer);
+begin
+  RequireButton.ModalResult := TModalResult(AValue);
 end;
 
 procedure TCWSHyperlinkButton.SetEnabled(AValue: Boolean);
@@ -246,15 +370,40 @@ begin
   RequireButton.Visible := AValue;
 end;
 
-procedure TCWSHyperlinkButton.SetNavigateUri(const AValue: WideString);
-begin
-  RequireButton.NavigateUri := AValue;
-end;
-
 procedure TCWSHyperlinkButton.SetOnClick(ACallback: NativeInt);
 begin
   FOnClickCallback := ACallback;
   ApplyOnClick;
+end;
+
+procedure TCWSHyperlinkButton.Click;
+begin
+  RequireButton.Click;
+end;
+
+procedure TCWSHyperlinkButton.AssignIcon(AIcon: TCWSFMXIcon);
+begin
+  if AIcon = nil then
+    RequireButton.Icon.Clear
+  else
+    RequireButton.Icon.Assign(AIcon);
+end;
+
+procedure AssignIconToHyperlinkButton(
+  const AButton: ICWSHyperlinkButton; AIcon: TCWSFMXIcon);
+var
+  ButtonAccess: ICWSHyperlinkButtonIconAccess;
+begin
+  if AButton = nil then
+    raise Exception.Create(
+      'A hyperlink button is required to apply the icon.');
+
+  if not Supports(
+    AButton, ICWSHyperlinkButtonIconAccess, ButtonAccess) then
+    raise Exception.Create(
+      'The target does not support CWStudio hyperlink button icons.');
+
+  ButtonAccess.AssignIcon(AIcon);
 end;
 
 function InitCWSHyperlinkButton: ICWSHyperlinkButton;

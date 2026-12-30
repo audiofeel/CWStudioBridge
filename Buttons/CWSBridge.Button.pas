@@ -1,3 +1,4 @@
+
 unit CWSBridge.Button;
 
 interface
@@ -16,8 +17,8 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
-    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetButtonStyle(AValue: Integer); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
@@ -30,11 +31,13 @@ type
     procedure SetIconSize(AValue: Single); stdcall;
     procedure SetIconPosition(AValue: Integer); stdcall;
     procedure SetIconSpacing(AValue: Single); stdcall;
-    procedure SetEnabled(AValue: Boolean); stdcall;
-    procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetDefault(AValue: Boolean); stdcall;
     procedure SetCancel(AValue: Boolean); stdcall;
+    procedure SetModalResult(AValue: Integer); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure Click; stdcall;
   end;
 
   ICWSButtonIconAccess = interface(IUnknown)
@@ -62,6 +65,7 @@ type
     function RequireButton: TCWSFMXButton;
     procedure ApplyOnClick;
     procedure ButtonClick(Sender: TObject);
+
   public
     destructor Destroy; override;
 
@@ -72,8 +76,8 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
-    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetButtonStyle(AValue: Integer); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
@@ -86,11 +90,13 @@ type
     procedure SetIconSize(AValue: Single); stdcall;
     procedure SetIconPosition(AValue: Integer); stdcall;
     procedure SetIconSpacing(AValue: Single); stdcall;
-    procedure SetEnabled(AValue: Boolean); stdcall;
-    procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetDefault(AValue: Boolean); stdcall;
     procedure SetCancel(AValue: Boolean); stdcall;
+    procedure SetModalResult(AValue: Integer); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure Click; stdcall;
 
     procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
@@ -260,14 +266,14 @@ begin
   B.Margins.Bottom := ABottom;
 end;
 
-procedure TCWSButton.SetAutoSize(AValue: Boolean);
-begin
-  RequireButton.AutoSize := AValue;
-end;
-
 procedure TCWSButton.SetText(const AValue: WideString);
 begin
   RequireButton.Text := AValue;
+end;
+
+procedure TCWSButton.SetAutoSize(AValue: Boolean);
+begin
+  RequireButton.AutoSize := AValue;
 end;
 
 procedure TCWSButton.SetButtonStyle(AValue: Integer);
@@ -343,16 +349,6 @@ begin
   RequireButton.IconSpacing := AValue;
 end;
 
-procedure TCWSButton.SetEnabled(AValue: Boolean);
-begin
-  RequireButton.Enabled := AValue;
-end;
-
-procedure TCWSButton.SetVisible(AValue: Boolean);
-begin
-  RequireButton.Visible := AValue;
-end;
-
 procedure TCWSButton.SetDefault(AValue: Boolean);
 begin
   RequireButton.Default := AValue;
@@ -363,10 +359,30 @@ begin
   RequireButton.Cancel := AValue;
 end;
 
+procedure TCWSButton.SetModalResult(AValue: Integer);
+begin
+  RequireButton.ModalResult := TModalResult(AValue);
+end;
+
+procedure TCWSButton.SetEnabled(AValue: Boolean);
+begin
+  RequireButton.Enabled := AValue;
+end;
+
+procedure TCWSButton.SetVisible(AValue: Boolean);
+begin
+  RequireButton.Visible := AValue;
+end;
+
 procedure TCWSButton.SetOnClick(ACallback: NativeInt);
 begin
   FOnClickCallback := ACallback;
   ApplyOnClick;
+end;
+
+procedure TCWSButton.Click;
+begin
+  RequireButton.Click;
 end;
 
 procedure TCWSButton.AssignIcon(AIcon: TCWSFMXIcon);
