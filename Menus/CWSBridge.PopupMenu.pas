@@ -26,6 +26,14 @@ type
     procedure SetAcrylicEnabled(AValue: Boolean); stdcall;
     procedure SetShadowEnabled(AValue: Boolean); stdcall;
     procedure SetMaxVisibleItems(AValue: Integer); stdcall;
+    procedure SetItemHeight(AValue: Single); stdcall;
+    procedure SetFontFamily(const AValue: WideString); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
+    procedure SetBackgroundColor(AValue: Cardinal); stdcall;
+    procedure SetBorderColor(AValue: Cardinal); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetShortcutColor(AValue: Cardinal); stdcall;
+    procedure SetCornerRadius(AValue: Single); stdcall;
     procedure PopupAt(X, Y: Single); stdcall;
     procedure Close; stdcall;
     function IsOpen: Boolean; stdcall;
@@ -56,6 +64,10 @@ type
     FOwner: TCWSPopupMenuOwner;
     FItems: TList<TMenuItem>;
     FOnClosedCallback: NativeInt;
+    FBackgroundColor: Cardinal;
+    FBorderColor: Cardinal;
+    FTextColor: Cardinal;
+    FShortcutColor: Cardinal;
 
     function RequirePopupMenu: TCWSFMXPopupMenu;
     function RequireItem(AIndex: Integer): TMenuItem;
@@ -81,10 +93,19 @@ type
     procedure SetAcrylicEnabled(AValue: Boolean); stdcall;
     procedure SetShadowEnabled(AValue: Boolean); stdcall;
     procedure SetMaxVisibleItems(AValue: Integer); stdcall;
+    procedure SetItemHeight(AValue: Single); stdcall;
+    procedure SetFontFamily(const AValue: WideString); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
+    procedure SetBackgroundColor(AValue: Cardinal); stdcall;
+    procedure SetBorderColor(AValue: Cardinal); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetShortcutColor(AValue: Cardinal); stdcall;
+    procedure SetCornerRadius(AValue: Single); stdcall;
     procedure PopupAt(X, Y: Single); stdcall;
     procedure Close; stdcall;
     function IsOpen: Boolean; stdcall;
     procedure SetOnClosed(ACallback: NativeInt); stdcall;
+
     function GetFMXMenu: NativeInt; stdcall;
   end;
 
@@ -93,7 +114,7 @@ function InitCWSPopupMenu: ICWSPopupMenu; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
+  System.Types, System.SysUtils, System.UITypes,
   FMX.Controls, FMX.Forms,
   CWSFMX.WinUI.Theme;
 
@@ -356,6 +377,50 @@ begin
   RequirePopupMenu.MaxVisibleItems := AValue;
 end;
 
+procedure TCWSPopupMenu.SetItemHeight(AValue: Single);
+begin
+  RequirePopupMenu.ItemHeight := AValue;
+end;
+
+procedure TCWSPopupMenu.SetFontFamily(const AValue: WideString);
+begin
+  RequirePopupMenu.FontFamily := AValue;
+end;
+
+procedure TCWSPopupMenu.SetFontSize(AValue: Single);
+begin
+  RequirePopupMenu.FontSize := AValue;
+end;
+
+procedure TCWSPopupMenu.SetBackgroundColor(AValue: Cardinal);
+begin
+  FBackgroundColor := AValue;
+  RequirePopupMenu.BackgroundColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSPopupMenu.SetBorderColor(AValue: Cardinal);
+begin
+  FBorderColor := AValue;
+  RequirePopupMenu.BorderColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSPopupMenu.SetTextColor(AValue: Cardinal);
+begin
+  FTextColor := AValue;
+  RequirePopupMenu.TextColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSPopupMenu.SetShortcutColor(AValue: Cardinal);
+begin
+  FShortcutColor := AValue;
+  RequirePopupMenu.ShortcutColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSPopupMenu.SetCornerRadius(AValue: Single);
+begin
+  RequirePopupMenu.CornerRadius := AValue;
+end;
+
 procedure TCWSPopupMenu.PopupAt(X, Y: Single);
 var
   P: TPointF;
@@ -390,6 +455,18 @@ begin
   M.HoverColor := Pal.SubtleFillSecondary;
   M.PressedColor := Pal.SubtleFillTertiary;
   M.SeparatorColor := Pal.DividerStrokeDefault;
+
+  if FBackgroundColor <> 0 then
+    M.BackgroundColor := TAlphaColor(FBackgroundColor);
+
+  if FBorderColor <> 0 then
+    M.BorderColor := TAlphaColor(FBorderColor);
+
+  if FTextColor <> 0 then
+    M.TextColor := TAlphaColor(FTextColor);
+
+  if FShortcutColor <> 0 then
+    M.ShortcutColor := TAlphaColor(FShortcutColor);
 
   M.PopupComponent := OwnerObject;
   M.Popup(P.X, P.Y);

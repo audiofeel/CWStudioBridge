@@ -4,7 +4,7 @@ interface
 
 uses
   System.Classes,
-  CWSFMX.WinUI.InfoBar;
+  CWSFMX.WinUI.InfoBar, CWSFMX.WinUI.Icon;
 
 type
   ICWSInfoBar = interface(IUnknown)
@@ -26,10 +26,16 @@ type
     procedure SetIsClosable(AValue: Boolean); stdcall;
     function GetIsClosable: Boolean; stdcall;
     procedure SetIsIconVisible(AValue: Boolean); stdcall;
+    procedure SetActionControl(AControl: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure Close; stdcall;
     function IsHorizontal: Boolean; stdcall;
     procedure SetOnClosed(ACallback: NativeInt); stdcall;
+  end;
+
+  ICWSInfoBarIconAccess = interface(IUnknown)
+    ['{4B6D2E91-83A7-4F52-9C10-6E2D8A5F7134}']
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
 
   TCWSInfoBar = class;
@@ -43,7 +49,7 @@ type
 
   TCWSInfoBarClosedCallback = procedure; stdcall;
 
-  TCWSInfoBar = class(TInterfacedObject, ICWSInfoBar)
+  TCWSInfoBar = class(TInterfacedObject, ICWSInfoBar, ICWSInfoBarIconAccess)
   private
     FInfoBar: TCWSFMXInfoBar;
     FOwner: TCWSInfoBarOwner;
@@ -72,11 +78,16 @@ type
     procedure SetIsClosable(AValue: Boolean); stdcall;
     function GetIsClosable: Boolean; stdcall;
     procedure SetIsIconVisible(AValue: Boolean); stdcall;
+    procedure SetActionControl(AControl: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure Close; stdcall;
     function IsHorizontal: Boolean; stdcall;
     procedure SetOnClosed(ACallback: NativeInt); stdcall;
+
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
+
+procedure AssignIconToInfoBar(const AInfoBar: ICWSInfoBar; AIcon: TCWSFMXIcon);
 
 function InitCWSInfoBar: ICWSInfoBar; stdcall;
 
@@ -84,7 +95,7 @@ implementation
 
 uses
   System.Types, System.SysUtils, System.UITypes,
-  FMX.Types;
+  FMX.Types, FMX.Controls;
 
 destructor TCWSInfoBarOwner.Destroy;
 begin
@@ -310,6 +321,14 @@ begin
   RequireInfoBar.IsIconVisible := AValue;
 end;
 
+procedure TCWSInfoBar.SetActionControl(AControl: NativeInt);
+begin
+  if AControl = 0 then
+    RequireInfoBar.ActionControl := nil
+  else
+    RequireInfoBar.ActionControl := TControl(Pointer(AControl));
+end;
+
 procedure TCWSInfoBar.SetEnabled(AValue: Boolean);
 begin
   RequireInfoBar.Enabled := AValue;
@@ -329,6 +348,27 @@ procedure TCWSInfoBar.SetOnClosed(ACallback: NativeInt);
 begin
   FOnClosedCallback := ACallback;
   ApplyOnClosed;
+end;
+
+procedure TCWSInfoBar.AssignIcon(AIcon: TCWSFMXIcon);
+begin
+  if AIcon = nil then
+    RequireInfoBar.Icon.Clear
+  else
+    RequireInfoBar.Icon.Assign(AIcon);
+end;
+
+procedure AssignIconToInfoBar(const AInfoBar: ICWSInfoBar; AIcon: TCWSFMXIcon);
+var
+  InfoBarAccess: ICWSInfoBarIconAccess;
+begin
+  if AInfoBar = nil then
+    raise Exception.Create('An info bar is required to apply the icon.');
+
+  if not Supports(AInfoBar, ICWSInfoBarIconAccess, InfoBarAccess) then
+    raise Exception.Create('The target does not support CWStudio info bar icons.');
+
+  InfoBarAccess.AssignIcon(AIcon);
 end;
 
 function InitCWSInfoBar: ICWSInfoBar;

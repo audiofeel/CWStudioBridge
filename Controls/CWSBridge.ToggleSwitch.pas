@@ -17,9 +17,13 @@ type
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetOnText(const AValue: WideString); stdcall;
     procedure SetOffText(const AValue: WideString); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetRightAlignedCompact(AValue: Boolean); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetIsOn(AValue: Boolean); stdcall;
     function GetIsOn: Boolean; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -58,9 +62,13 @@ type
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetOnText(const AValue: WideString); stdcall;
     procedure SetOffText(const AValue: WideString); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetRightAlignedCompact(AValue: Boolean); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetIsOn(AValue: Boolean); stdcall;
     function GetIsOn: Boolean; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -239,6 +247,11 @@ begin
   RequireToggleSwitch.AutoSize := AValue;
 end;
 
+procedure TCWSToggleSwitch.SetAnimations(AValue: Boolean);
+begin
+  RequireToggleSwitch.Animations := AValue;
+end;
+
 procedure TCWSToggleSwitch.SetText(const AValue: WideString);
 begin
   RequireToggleSwitch.Text := AValue;
@@ -252,6 +265,21 @@ end;
 procedure TCWSToggleSwitch.SetOffText(const AValue: WideString);
 begin
   RequireToggleSwitch.OffText := AValue;
+end;
+
+procedure TCWSToggleSwitch.SetAccentColor(AValue: Cardinal);
+begin
+  RequireToggleSwitch.AccentColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSToggleSwitch.SetRightAlignedCompact(AValue: Boolean);
+begin
+  RequireToggleSwitch.RightAlignedCompact := AValue;
+end;
+
+procedure TCWSToggleSwitch.SetTextColor(AValue: Cardinal);
+begin
+  RequireToggleSwitch.TextColor := TAlphaColor(AValue);
 end;
 
 procedure TCWSToggleSwitch.SetIsOn(AValue: Boolean);

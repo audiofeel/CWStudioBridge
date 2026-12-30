@@ -22,6 +22,9 @@ type
     procedure SetProfilePictureFile(const AFileName: WideString); stdcall;
     procedure SetBadgeNumber(AValue: Integer); stdcall;
     procedure SetBadgeGlyph(const AValue: WideString); stdcall;
+    procedure SetBadgeGlyphOffsetX(AValue: Single); stdcall;
+    procedure SetBadgeGlyphOffsetY(AValue: Single); stdcall;
+    procedure SetBadgeImageFile(const AFileName: WideString); stdcall;
     procedure SetShape(AValue: Integer); stdcall;
     procedure SetCornerRadius(AValue: Single); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
@@ -45,11 +48,14 @@ type
     FPersonPicture: TCWSFMXPersonPicture;
     FOwner: TCWSPersonPictureOwner;
     FFileName: string;
+    FBadgeFileName: string;
     FDeviceRestoredId: TMessageSubscriptionId;
     FDeviceRestoredSubscribed: Boolean;
 
     function RequirePersonPicture: TCWSFMXPersonPicture;
     procedure LoadProfilePictureFile(const AFileName: string;
+      AStoreFileName: Boolean);
+    procedure LoadBadgeImageFile(const AFileName: string;
       AStoreFileName: Boolean);
     procedure SubscribeToDeviceRestored;
     procedure UnsubscribeFromDeviceRestored;
@@ -71,6 +77,9 @@ type
     procedure SetProfilePictureFile(const AFileName: WideString); stdcall;
     procedure SetBadgeNumber(AValue: Integer); stdcall;
     procedure SetBadgeGlyph(const AValue: WideString); stdcall;
+    procedure SetBadgeGlyphOffsetX(AValue: Single); stdcall;
+    procedure SetBadgeGlyphOffsetY(AValue: Single); stdcall;
+    procedure SetBadgeImageFile(const AFileName: WideString); stdcall;
     procedure SetShape(AValue: Integer); stdcall;
     procedure SetCornerRadius(AValue: Single); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
@@ -137,6 +146,36 @@ begin
   end;
 end;
 
+procedure TCWSPersonPicture.LoadBadgeImageFile(const AFileName: string;
+  AStoreFileName: Boolean);
+var
+  P: TCWSFMXPersonPicture;
+  Bitmap: TBitmap;
+begin
+  if AFileName = '' then
+    raise Exception.Create('Person picture badge image file name is empty.');
+
+  if not FileExists(AFileName) then
+    raise Exception.CreateFmt('Person picture badge image file not found: %s',
+      [AFileName]);
+
+  P := RequirePersonPicture;
+  Bitmap := TBitmap.Create;
+  try
+    Bitmap.LoadFromFile(AFileName);
+    if Bitmap.IsEmpty then
+      raise Exception.CreateFmt('Unable to load person picture badge image file: %s',
+        [AFileName]);
+
+    P.BadgeImage.Assign(Bitmap);
+
+    if AStoreFileName then
+      FBadgeFileName := AFileName;
+  finally
+    Bitmap.Free;
+  end;
+end;
+
 procedure TCWSPersonPicture.SubscribeToDeviceRestored;
 begin
   if FDeviceRestoredSubscribed then
@@ -160,13 +199,25 @@ end;
 procedure TCWSPersonPicture.DeviceRestoredHandler(const Sender: TObject;
   const M: TMessage);
 begin
-  if (FPersonPicture = nil) or (FFileName = '') then
+  if FPersonPicture = nil then
     Exit;
 
-  try
-    LoadProfilePictureFile(FFileName, False);
-  except
-    FPersonPicture.ProfilePicture.SetSize(0, 0);
+  if FFileName <> '' then
+  begin
+    try
+      LoadProfilePictureFile(FFileName, False);
+    except
+      FPersonPicture.ProfilePicture.SetSize(0, 0);
+    end;
+  end;
+
+  if FBadgeFileName <> '' then
+  begin
+    try
+      LoadBadgeImageFile(FBadgeFileName, False);
+    except
+      FPersonPicture.BadgeImage.SetSize(0, 0);
+    end;
   end;
 end;
 
@@ -176,6 +227,7 @@ begin
   FPersonPicture := nil;
   FOwner := nil;
   FFileName := '';
+  FBadgeFileName := '';
 end;
 
 procedure TCWSPersonPicture.CreatePersonPicture(AParent: NativeInt);
@@ -228,6 +280,7 @@ begin
   end;
 
   FFileName := '';
+  FBadgeFileName := '';
   FreeAndNil(FOwner);
 end;
 
@@ -333,6 +386,30 @@ end;
 procedure TCWSPersonPicture.SetBadgeGlyph(const AValue: WideString);
 begin
   RequirePersonPicture.BadgeGlyph := AValue;
+end;
+
+procedure TCWSPersonPicture.SetBadgeGlyphOffsetX(AValue: Single);
+begin
+  RequirePersonPicture.BadgeGlyphOffsetX := AValue;
+end;
+
+procedure TCWSPersonPicture.SetBadgeGlyphOffsetY(AValue: Single);
+begin
+  RequirePersonPicture.BadgeGlyphOffsetY := AValue;
+end;
+
+procedure TCWSPersonPicture.SetBadgeImageFile(const AFileName: WideString);
+var
+  P: TCWSFMXPersonPicture;
+begin
+  P := RequirePersonPicture;
+  P.BadgeImage.SetSize(0, 0);
+  FBadgeFileName := '';
+
+  if AFileName = '' then
+    Exit;
+
+  LoadBadgeImageFile(AFileName, True);
 end;
 
 procedure TCWSPersonPicture.SetShape(AValue: Integer);

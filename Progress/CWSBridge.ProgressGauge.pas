@@ -22,8 +22,17 @@ type
     function GetValue: Double; stdcall;
     procedure SetShape(AValue: Integer); stdcall;
     procedure SetSegments(AValue: Integer); stdcall;
+    procedure SetSegmentGap(AValue: Single); stdcall;
+    procedure SetThickness(AValue: Single); stdcall;
+    procedure SetCap(AValue: Integer); stdcall;
+    procedure SetIndicatorColor(AValue: Cardinal); stdcall;
+    procedure SetTrackColor(AValue: Cardinal); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetTextKind(AValue: Integer); stdcall;
+    procedure SetDecimalPlaces(AValue: Integer); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
+    procedure SetFontWeight(AValue: Integer); stdcall;
     procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -60,8 +69,17 @@ type
     function GetValue: Double; stdcall;
     procedure SetShape(AValue: Integer); stdcall;
     procedure SetSegments(AValue: Integer); stdcall;
+    procedure SetSegmentGap(AValue: Single); stdcall;
+    procedure SetThickness(AValue: Single); stdcall;
+    procedure SetCap(AValue: Integer); stdcall;
+    procedure SetIndicatorColor(AValue: Cardinal); stdcall;
+    procedure SetTrackColor(AValue: Cardinal); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetTextKind(AValue: Integer); stdcall;
+    procedure SetDecimalPlaces(AValue: Integer); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
+    procedure SetFontWeight(AValue: Integer); stdcall;
     procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -73,7 +91,7 @@ implementation
 
 uses
   System.Types, System.SysUtils, System.UITypes,
-  FMX.Types;
+  FMX.Graphics, FMX.Types;
 
 destructor TCWSProgressGaugeOwner.Destroy;
 begin
@@ -240,6 +258,16 @@ begin
   RequireProgressGauge.Segments := AValue;
 end;
 
+procedure TCWSProgressGauge.SetSegmentGap(AValue: Single);
+begin
+  RequireProgressGauge.SegmentGap := AValue;
+end;
+
+procedure TCWSProgressGauge.SetThickness(AValue: Single);
+begin
+  RequireProgressGauge.Thickness := AValue;
+end;
+
 procedure TCWSProgressGauge.SetTextKind(AValue: Integer);
 begin
   if (AValue < Ord(Low(TCWSFMXGaugeTextKind))) or
@@ -249,9 +277,52 @@ begin
   RequireProgressGauge.TextKind := TCWSFMXGaugeTextKind(AValue);
 end;
 
+procedure TCWSProgressGauge.SetCap(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXGaugeCap))) or
+    (AValue > Ord(High(TCWSFMXGaugeCap))) then
+    raise Exception.Create('Invalid progress gauge cap.');
+
+  RequireProgressGauge.Cap := TCWSFMXGaugeCap(AValue);
+end;
+
+procedure TCWSProgressGauge.SetIndicatorColor(AValue: Cardinal);
+begin
+  RequireProgressGauge.IndicatorColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSProgressGauge.SetTrackColor(AValue: Cardinal);
+begin
+  RequireProgressGauge.TrackColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSProgressGauge.SetTextColor(AValue: Cardinal);
+begin
+  RequireProgressGauge.TextColor := TAlphaColor(AValue);
+end;
+
 procedure TCWSProgressGauge.SetText(const AValue: WideString);
 begin
   RequireProgressGauge.Text := AValue;
+end;
+
+procedure TCWSProgressGauge.SetDecimalPlaces(AValue: Integer);
+begin
+  RequireProgressGauge.DecimalPlaces := AValue;
+end;
+
+procedure TCWSProgressGauge.SetFontSize(AValue: Single);
+begin
+  RequireProgressGauge.FontSize := AValue;
+end;
+
+procedure TCWSProgressGauge.SetFontWeight(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TFontWeight))) or
+    (AValue > Ord(High(TFontWeight))) then
+    raise Exception.Create('Invalid progress gauge font weight.');
+
+  RequireProgressGauge.FontWeight := TFontWeight(AValue);
 end;
 
 procedure TCWSProgressGauge.SetAnimations(AValue: Boolean);

@@ -19,6 +19,17 @@ type
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetButtonStyle(AValue: Integer); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetFillColor(AValue: Cardinal); stdcall;
+    procedure SetHoverFillColor(AValue: Cardinal); stdcall;
+    procedure SetPressedFillColor(AValue: Cardinal); stdcall;
+    procedure SetBorderColor(AValue: Cardinal); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetOpaqueFill(AValue: Boolean); stdcall;
+    procedure SetOpaqueFillColor(AValue: Cardinal); stdcall;
+    procedure SetIconSize(AValue: Single); stdcall;
+    procedure SetIconPosition(AValue: Integer); stdcall;
+    procedure SetIconSpacing(AValue: Single); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetDefault(AValue: Boolean); stdcall;
@@ -64,6 +75,17 @@ type
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetButtonStyle(AValue: Integer); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetFillColor(AValue: Cardinal); stdcall;
+    procedure SetHoverFillColor(AValue: Cardinal); stdcall;
+    procedure SetPressedFillColor(AValue: Cardinal); stdcall;
+    procedure SetBorderColor(AValue: Cardinal); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetOpaqueFill(AValue: Boolean); stdcall;
+    procedure SetOpaqueFillColor(AValue: Cardinal); stdcall;
+    procedure SetIconSize(AValue: Single); stdcall;
+    procedure SetIconPosition(AValue: Integer); stdcall;
+    procedure SetIconSpacing(AValue: Single); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetDefault(AValue: Boolean); stdcall;
@@ -260,6 +282,65 @@ begin
   else
     raise Exception.Create('Invalid CWStudio button style.');
   end;
+end;
+
+procedure TCWSButton.SetAccentColor(AValue: Cardinal);
+begin
+  RequireButton.AccentColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSButton.SetFillColor(AValue: Cardinal);
+begin
+  RequireButton.FillColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSButton.SetHoverFillColor(AValue: Cardinal);
+begin
+  RequireButton.HoverFillColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSButton.SetPressedFillColor(AValue: Cardinal);
+begin
+  RequireButton.PressedFillColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSButton.SetBorderColor(AValue: Cardinal);
+begin
+  RequireButton.BorderColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSButton.SetTextColor(AValue: Cardinal);
+begin
+  RequireButton.TextColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSButton.SetOpaqueFill(AValue: Boolean);
+begin
+  RequireButton.OpaqueFill := AValue;
+end;
+
+procedure TCWSButton.SetOpaqueFillColor(AValue: Cardinal);
+begin
+  RequireButton.OpaqueFillColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSButton.SetIconSize(AValue: Single);
+begin
+  RequireButton.IconSize := AValue;
+end;
+
+procedure TCWSButton.SetIconPosition(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXButtonIconPosition))) or
+     (AValue > Ord(High(TCWSFMXButtonIconPosition))) then
+    raise Exception.Create('Invalid button icon position.');
+
+  RequireButton.IconPosition := TCWSFMXButtonIconPosition(AValue);
+end;
+
+procedure TCWSButton.SetIconSpacing(AValue: Single);
+begin
+  RequireButton.IconSpacing := AValue;
 end;
 
 procedure TCWSButton.SetEnabled(AValue: Boolean);

@@ -17,7 +17,10 @@ type
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetAllowGrayed(AValue: Boolean); stdcall;
@@ -57,7 +60,10 @@ type
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetAllowGrayed(AValue: Boolean); stdcall;
@@ -237,9 +243,24 @@ begin
   RequireCheckBox.AutoSize := AValue;
 end;
 
+procedure TCWSCheckBox.SetAnimations(AValue: Boolean);
+begin
+  RequireCheckBox.Animations := AValue;
+end;
+
 procedure TCWSCheckBox.SetText(const AValue: WideString);
 begin
   RequireCheckBox.Text := AValue;
+end;
+
+procedure TCWSCheckBox.SetTextColor(AValue: Cardinal);
+begin
+  RequireCheckBox.TextColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSCheckBox.SetAccentColor(AValue: Cardinal);
+begin
+  RequireCheckBox.AccentColor := TAlphaColor(AValue);
 end;
 
 procedure TCWSCheckBox.SetEnabled(AValue: Boolean);

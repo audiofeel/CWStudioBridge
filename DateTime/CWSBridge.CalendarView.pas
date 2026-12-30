@@ -12,6 +12,7 @@ type
     procedure CreateCalendarView(AParent: NativeInt); stdcall;
     procedure DestroyCalendarView; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
@@ -66,6 +67,7 @@ type
     procedure CreateCalendarView(AParent: NativeInt); stdcall;
     procedure DestroyCalendarView; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
@@ -230,6 +232,16 @@ end;
 procedure TCWSCalendarView.SetPosition(X, Y: Single);
 begin
   RequireCalendarView.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSCalendarView.SetBounds(X, Y, AWidth, AHeight: Single);
+var
+  C: TCWSFMXCalendarView;
+begin
+  C := RequireCalendarView;
+  C.Position.Point := TPointF.Create(X, Y);
+  C.Width := AWidth;
+  C.Height := AHeight;
 end;
 
 procedure TCWSCalendarView.SetAlign(AValue: Integer);

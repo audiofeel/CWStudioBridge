@@ -5,7 +5,7 @@ interface
 uses
   System.Classes,
   FMX.Types,
-  CWSFMX.WinUI.StackPanel;
+  CWSFMX.WinUI.StackPanel, CWSFMX.WinUI.Graphics;
 
 type
   ICWSStackPanel = interface(IUnknown)
@@ -18,10 +18,15 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetOrientation(AValue: Integer); stdcall;
     procedure SetSpacing(AValue: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
-    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetMaxWidth(AValue: Single); stdcall;
+    procedure SetMinWidth(AValue: Single); stdcall;
+    procedure SetMaxHeight(AValue: Single); stdcall;
+    procedure SetMinHeight(AValue: Single); stdcall;
+    procedure SetHorizontalAlignment(AValue: Integer); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
@@ -52,10 +57,15 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetOrientation(AValue: Integer); stdcall;
     procedure SetSpacing(AValue: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
-    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetMaxWidth(AValue: Single); stdcall;
+    procedure SetMinWidth(AValue: Single); stdcall;
+    procedure SetMaxHeight(AValue: Single); stdcall;
+    procedure SetMinHeight(AValue: Single); stdcall;
+    procedure SetHorizontalAlignment(AValue: Integer); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
@@ -198,6 +208,17 @@ begin
   P.Margins.Bottom := ABottom;
 end;
 
+procedure TCWSStackPanel.SetPadding(ALeft, ATop, ARight, ABottom: Single);
+var
+  P: TCWSFMXStackPanel;
+begin
+  P := RequireStackPanel;
+  P.Padding.Left := ALeft;
+  P.Padding.Top := ATop;
+  P.Padding.Right := ARight;
+  P.Padding.Bottom := ABottom;
+end;
+
 procedure TCWSStackPanel.SetOrientation(AValue: Integer);
 var
   P: TCWSFMXStackPanel;
@@ -220,9 +241,33 @@ begin
   RequireStackPanel.AutoSize := AValue;
 end;
 
-procedure TCWSStackPanel.SetPadding(ALeft, ATop, ARight, ABottom: Single);
+procedure TCWSStackPanel.SetMaxWidth(AValue: Single);
 begin
-  RequireStackPanel.Padding.Rect := TRectF.Create(ALeft, ATop, ARight, ABottom);
+  RequireStackPanel.MaxWidth := AValue;
+end;
+
+procedure TCWSStackPanel.SetMinWidth(AValue: Single);
+begin
+  RequireStackPanel.MinWidth := AValue;
+end;
+
+procedure TCWSStackPanel.SetMaxHeight(AValue: Single);
+begin
+  RequireStackPanel.MaxHeight := AValue;
+end;
+
+procedure TCWSStackPanel.SetMinHeight(AValue: Single);
+begin
+  RequireStackPanel.MinHeight := AValue;
+end;
+
+procedure TCWSStackPanel.SetHorizontalAlignment(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXHorizontalAlignment))) or
+    (AValue > Ord(High(TCWSFMXHorizontalAlignment))) then
+    raise Exception.Create('Invalid stack panel horizontal alignment.');
+
+  RequireStackPanel.HorizontalAlignment := TCWSFMXHorizontalAlignment(AValue);
 end;
 
 procedure TCWSStackPanel.SetEnabled(AValue: Boolean);

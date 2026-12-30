@@ -11,13 +11,19 @@ const
   CWSBridgeBlankPageClassName = 'TCWSBridgeBlankPage';
 
 type
+  TCWSFrame = class;
+
   TCWSBridgeBlankPage = class(TCWSFMXPage)
   private
     FContent: TLayout;
     FPageKey: string;
+    function GetBridgeWrapper: TCWSFrame;
   protected
     procedure NavigatedTo(const AParameter: TValue;
       AMode: TCWSFMXNavigationMode); override;
+    procedure NavigatingFrom(AMode: TCWSFMXNavigationMode;
+      var ACancel: Boolean); override;
+    procedure NavigatedFrom(AMode: TCWSFMXNavigationMode); override;
   public
     constructor Create(AOwner: TComponent); override;
     function GetContentHandle: NativeInt;
@@ -38,6 +44,7 @@ type
     function Navigate(const APageKey: WideString): Boolean; stdcall;
     function GetCurrentPageContent: NativeInt; stdcall;
     function GetCurrentPageKey: WideString; stdcall;
+    function GetEventPageKey: WideString; stdcall;
     function GoBack: Boolean; stdcall;
     function GoForward: Boolean; stdcall;
     procedure ClearBackStack; stdcall;
@@ -48,11 +55,12 @@ type
     procedure SetTransition(AValue: Integer); stdcall;
     procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetOnNavigated(ACallback: NativeInt); stdcall;
+    procedure SetOnNavigatedTo(ACallback: NativeInt); stdcall;
+    procedure SetOnNavigatingFrom(ACallback: NativeInt); stdcall;
+    procedure SetOnNavigatedFrom(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
-
-  TCWSFrame = class;
 
   TCWSFrameOwner = class(TComponent)
   private
@@ -62,16 +70,28 @@ type
   end;
 
   TCWSFrameCallback = procedure; stdcall;
+  TCWSFramePageEventCallback = procedure(AMode: Integer); stdcall;
+  TCWSFrameNavigatingFromCallback = function(AMode: Integer): Boolean; stdcall;
 
   TCWSFrame = class(TInterfacedObject, ICWSFrame)
   private
     FFrame: TCWSFMXFrame;
     FOwner: TCWSFrameOwner;
     FOnNavigatedCallback: NativeInt;
+    FOnNavigatedToCallback: NativeInt;
+    FOnNavigatingFromCallback: NativeInt;
+    FOnNavigatedFromCallback: NativeInt;
+    FEventPageKey: string;
 
     function RequireFrame: TCWSFMXFrame;
     procedure ApplyCallbacks;
     procedure FrameNavigated(Sender: TObject; APage: TCommonCustomForm;
+      AMode: TCWSFMXNavigationMode);
+    procedure PageNavigatedTo(const APageKey: string;
+      AMode: TCWSFMXNavigationMode);
+    function PageNavigatingFrom(const APageKey: string;
+      AMode: TCWSFMXNavigationMode): Boolean;
+    procedure PageNavigatedFrom(const APageKey: string;
       AMode: TCWSFMXNavigationMode);
   public
     destructor Destroy; override;
@@ -88,6 +108,7 @@ type
     function Navigate(const APageKey: WideString): Boolean; stdcall;
     function GetCurrentPageContent: NativeInt; stdcall;
     function GetCurrentPageKey: WideString; stdcall;
+    function GetEventPageKey: WideString; stdcall;
     function GoBack: Boolean; stdcall;
     function GoForward: Boolean; stdcall;
     procedure ClearBackStack; stdcall;
@@ -98,6 +119,9 @@ type
     procedure SetTransition(AValue: Integer); stdcall;
     procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetOnNavigated(ACallback: NativeInt); stdcall;
+    procedure SetOnNavigatedTo(ACallback: NativeInt); stdcall;
+    procedure SetOnNavigatingFrom(ACallback: NativeInt); stdcall;
+    procedure SetOnNavigatedFrom(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
@@ -123,8 +147,39 @@ begin
   FContent.Stored := False;
 end;
 
-procedure TCWSBridgeBlankPage.NavigatedTo(const AParameter: TValue;
-  AMode: TCWSFMXNavigationMode);
+function TCWSBridgeBlankPage.GetBridgeWrapper: TCWSFrame;
+var
+  I: Integer;
+  Component: TComponent;
+  FrameOwner: TCWSFrameOwner;
+begin
+  Result := nil;
+
+  if (Frame = nil) or (Frame.Owner = nil) then
+    Exit;
+
+  for I := 0 to Frame.Owner.ComponentCount - 1 do
+  begin
+    Component := Frame.Owner.Components[I];
+
+    if Component is TCWSFrameOwner then
+    begin
+      FrameOwner := TCWSFrameOwner(Component);
+
+      if (FrameOwner.FWrapper <> nil) and
+         (FrameOwner.FWrapper.FFrame = Frame) then
+      begin
+        Result := FrameOwner.FWrapper;
+        Exit;
+      end;
+    end;
+  end;
+end;
+
+procedure TCWSBridgeBlankPage.NavigatedTo(
+  const AParameter: TValue; AMode: TCWSFMXNavigationMode);
+var
+  Wrapper: TCWSFrame;
 begin
   FPageKey := '';
 
@@ -133,6 +188,35 @@ begin
     FPageKey := Frame.NavigationView.SelectedItem.TagString;
 
   inherited;
+
+  Wrapper := GetBridgeWrapper;
+  if Wrapper <> nil then
+    Wrapper.PageNavigatedTo(FPageKey, AMode);
+end;
+
+procedure TCWSBridgeBlankPage.NavigatingFrom(
+  AMode: TCWSFMXNavigationMode; var ACancel: Boolean);
+var
+  Wrapper: TCWSFrame;
+begin
+  inherited;
+
+  Wrapper := GetBridgeWrapper;
+  if (Wrapper <> nil) and
+     Wrapper.PageNavigatingFrom(FPageKey, AMode) then
+    ACancel := True;
+end;
+
+procedure TCWSBridgeBlankPage.NavigatedFrom(
+  AMode: TCWSFMXNavigationMode);
+var
+  Wrapper: TCWSFrame;
+begin
+  inherited;
+
+  Wrapper := GetBridgeWrapper;
+  if Wrapper <> nil then
+    Wrapper.PageNavigatedFrom(FPageKey, AMode);
 end;
 
 function TCWSBridgeBlankPage.GetContentHandle: NativeInt;
@@ -147,6 +231,10 @@ begin
     FWrapper.FFrame := nil;
     FWrapper.FOwner := nil;
     FWrapper.FOnNavigatedCallback := 0;
+    FWrapper.FOnNavigatedToCallback := 0;
+    FWrapper.FOnNavigatingFromCallback := 0;
+    FWrapper.FOnNavigatedFromCallback := 0;
+    FWrapper.FEventPageKey := '';
   end;
 
   inherited;
@@ -181,6 +269,62 @@ begin
 
   Callback := TCWSFrameCallback(Pointer(FOnNavigatedCallback));
   Callback;
+end;
+
+procedure TCWSFrame.PageNavigatedTo(
+  const APageKey: string; AMode: TCWSFMXNavigationMode);
+var
+  Callback: TCWSFramePageEventCallback;
+begin
+  if FOnNavigatedToCallback = 0 then
+    Exit;
+
+  FEventPageKey := APageKey;
+  try
+    Callback := TCWSFramePageEventCallback(
+      Pointer(FOnNavigatedToCallback));
+    Callback(Ord(AMode));
+  finally
+    FEventPageKey := '';
+  end;
+end;
+
+function TCWSFrame.PageNavigatingFrom(
+  const APageKey: string; AMode: TCWSFMXNavigationMode): Boolean;
+var
+  Callback: TCWSFrameNavigatingFromCallback;
+begin
+  Result := False;
+
+  if FOnNavigatingFromCallback = 0 then
+    Exit;
+
+  FEventPageKey := APageKey;
+  try
+    Callback := TCWSFrameNavigatingFromCallback(
+      Pointer(FOnNavigatingFromCallback));
+    Result := Callback(Ord(AMode));
+  finally
+    FEventPageKey := '';
+  end;
+end;
+
+procedure TCWSFrame.PageNavigatedFrom(
+  const APageKey: string; AMode: TCWSFMXNavigationMode);
+var
+  Callback: TCWSFramePageEventCallback;
+begin
+  if FOnNavigatedFromCallback = 0 then
+    Exit;
+
+  FEventPageKey := APageKey;
+  try
+    Callback := TCWSFramePageEventCallback(
+      Pointer(FOnNavigatedFromCallback));
+    Callback(Ord(AMode));
+  finally
+    FEventPageKey := '';
+  end;
 end;
 
 procedure TCWSFrame.CreateFrame(AParent: NativeInt);
@@ -234,6 +378,10 @@ begin
   end;
 
   FOnNavigatedCallback := 0;
+  FOnNavigatedToCallback := 0;
+  FOnNavigatingFromCallback := 0;
+  FOnNavigatedFromCallback := 0;
+  FEventPageKey := '';
   FreeAndNil(FOwner);
 end;
 
@@ -391,6 +539,11 @@ begin
     Result := '';
 end;
 
+function TCWSFrame.GetEventPageKey: WideString;
+begin
+  Result := FEventPageKey;
+end;
+
 function TCWSFrame.GoBack: Boolean;
 begin
   Result := RequireFrame.GoBack;
@@ -444,6 +597,21 @@ procedure TCWSFrame.SetOnNavigated(ACallback: NativeInt);
 begin
   FOnNavigatedCallback := ACallback;
   ApplyCallbacks;
+end;
+
+procedure TCWSFrame.SetOnNavigatedTo(ACallback: NativeInt);
+begin
+  FOnNavigatedToCallback := ACallback;
+end;
+
+procedure TCWSFrame.SetOnNavigatingFrom(ACallback: NativeInt);
+begin
+  FOnNavigatingFromCallback := ACallback;
+end;
+
+procedure TCWSFrame.SetOnNavigatedFrom(ACallback: NativeInt);
+begin
+  FOnNavigatedFromCallback := ACallback;
 end;
 
 procedure TCWSFrame.SetEnabled(AValue: Boolean);

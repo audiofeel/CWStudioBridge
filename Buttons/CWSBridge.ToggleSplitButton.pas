@@ -5,7 +5,7 @@ interface
 uses
   System.Classes,
   FMX.Menus,
-  CWSFMX.WinUI.SplitButton;
+  CWSFMX.WinUI.SplitButton, CWSFMX.WinUI.GridFlyout;
 
 type
   ICWSToggleSplitButton = interface(IUnknown)
@@ -27,6 +27,15 @@ type
     procedure AddMenuItem(const AText: WideString;
       ACallback: NativeInt); stdcall;
     procedure AddMenuSeparator; stdcall;
+    function AddGridItem(const AText: WideString): Integer; stdcall;
+    procedure ClearGridItems; stdcall;
+    function GetGridItemCount: Integer; stdcall;
+    procedure SetGridItemText(AIndex: Integer; const AText: WideString); stdcall;
+    procedure SetGridItemColor(AIndex: Integer; AColor: Cardinal); stdcall;
+    procedure SetGridItemIconColor(AIndex: Integer; AColor: Cardinal); stdcall;
+    procedure SetGridItemEnabled(AIndex: Integer; AValue: Boolean); stdcall;
+    procedure SetGridItemTag(AIndex: Integer; AValue: NativeInt); stdcall;
+    function GetGridItemTag(AIndex: Integer): NativeInt; stdcall;
   end;
 
   TCWSToggleSplitButton = class;
@@ -49,6 +58,7 @@ type
 
     function RequireButton: TCWSFMXToggleSplitButton;
     function RequireMenu: TPopupMenu;
+    function RequireGridItem(AIndex: Integer): TCWSFMXGridItem;
     procedure ApplyOnClick;
     procedure ButtonClick(Sender: TObject);
     procedure MenuItemClick(Sender: TObject);
@@ -72,6 +82,15 @@ type
     procedure AddMenuItem(const AText: WideString;
       ACallback: NativeInt); stdcall;
     procedure AddMenuSeparator; stdcall;
+    function AddGridItem(const AText: WideString): Integer; stdcall;
+    procedure ClearGridItems; stdcall;
+    function GetGridItemCount: Integer; stdcall;
+    procedure SetGridItemText(AIndex: Integer; const AText: WideString); stdcall;
+    procedure SetGridItemColor(AIndex: Integer; AColor: Cardinal); stdcall;
+    procedure SetGridItemIconColor(AIndex: Integer; AColor: Cardinal); stdcall;
+    procedure SetGridItemEnabled(AIndex: Integer; AValue: Boolean); stdcall;
+    procedure SetGridItemTag(AIndex: Integer; AValue: NativeInt); stdcall;
+    function GetGridItemTag(AIndex: Integer): NativeInt; stdcall;
   end;
 
 function InitCWSToggleSplitButton: ICWSToggleSplitButton; stdcall;
@@ -111,6 +130,19 @@ begin
       ('CWStudio toggle split button menu has not been created.');
 
   Result := FMenu;
+end;
+
+function TCWSToggleSplitButton.RequireGridItem(
+  AIndex: Integer): TCWSFMXGridItem;
+var
+  B: TCWSFMXToggleSplitButton;
+begin
+  B := RequireButton;
+
+  if (AIndex < 0) or (AIndex >= B.GridItems.Count) then
+    raise Exception.Create('Invalid toggle split button grid item index.');
+
+  Result := B.GridItems[AIndex];
 end;
 
 procedure TCWSToggleSplitButton.ApplyOnClick;
@@ -335,6 +367,61 @@ begin
   Item := TMenuItem.Create(RequireMenu);
   Item.Text := '-';
   RequireMenu.AddObject(Item);
+end;
+
+function TCWSToggleSplitButton.AddGridItem(
+  const AText: WideString): Integer;
+var
+  Item: TCWSFMXGridItem;
+begin
+  Item := RequireButton.GridItems.Add;
+  Item.Text := AText;
+  Result := Item.Index;
+end;
+
+procedure TCWSToggleSplitButton.ClearGridItems;
+begin
+  RequireButton.GridItems.Clear;
+end;
+
+function TCWSToggleSplitButton.GetGridItemCount: Integer;
+begin
+  Result := RequireButton.GridItems.Count;
+end;
+
+procedure TCWSToggleSplitButton.SetGridItemText(AIndex: Integer;
+  const AText: WideString);
+begin
+  RequireGridItem(AIndex).Text := AText;
+end;
+
+procedure TCWSToggleSplitButton.SetGridItemColor(AIndex: Integer;
+  AColor: Cardinal);
+begin
+  RequireGridItem(AIndex).Color := TAlphaColor(AColor);
+end;
+
+procedure TCWSToggleSplitButton.SetGridItemIconColor(AIndex: Integer;
+  AColor: Cardinal);
+begin
+  RequireGridItem(AIndex).IconColor := TAlphaColor(AColor);
+end;
+
+procedure TCWSToggleSplitButton.SetGridItemEnabled(AIndex: Integer;
+  AValue: Boolean);
+begin
+  RequireGridItem(AIndex).Enabled := AValue;
+end;
+
+procedure TCWSToggleSplitButton.SetGridItemTag(AIndex: Integer;
+  AValue: NativeInt);
+begin
+  RequireGridItem(AIndex).Tag := AValue;
+end;
+
+function TCWSToggleSplitButton.GetGridItemTag(AIndex: Integer): NativeInt;
+begin
+  Result := RequireGridItem(AIndex).Tag;
 end;
 
 function InitCWSToggleSplitButton: ICWSToggleSplitButton;

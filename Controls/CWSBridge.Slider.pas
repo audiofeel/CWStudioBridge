@@ -23,6 +23,11 @@ type
     procedure SetValue(AValue: Double); stdcall;
     function GetValue: Double; stdcall;
     procedure SetStepFrequency(AValue: Double); stdcall;
+    procedure SetTickFrequency(AValue: Double); stdcall;
+    procedure SetTickPlacement(AValue: Integer); stdcall;
+    procedure SetSnapsTo(AValue: Integer); stdcall;
+    procedure SetOrientation(AValue: Integer); stdcall;
+    procedure SetIsDirectionReversed(AValue: Boolean); stdcall;
     procedure SetSmallChange(AValue: Double); stdcall;
     procedure SetLargeChange(AValue: Double); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -67,6 +72,11 @@ type
     procedure SetValue(AValue: Double); stdcall;
     function GetValue: Double; stdcall;
     procedure SetStepFrequency(AValue: Double); stdcall;
+    procedure SetTickFrequency(AValue: Double); stdcall;
+    procedure SetTickPlacement(AValue: Integer); stdcall;
+    procedure SetSnapsTo(AValue: Integer); stdcall;
+    procedure SetOrientation(AValue: Integer); stdcall;
+    procedure SetIsDirectionReversed(AValue: Boolean); stdcall;
     procedure SetSmallChange(AValue: Double); stdcall;
     procedure SetLargeChange(AValue: Double); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -286,6 +296,43 @@ end;
 procedure TCWSSlider.SetStepFrequency(AValue: Double);
 begin
   RequireSlider.StepFrequency := AValue;
+end;
+
+procedure TCWSSlider.SetTickFrequency(AValue: Double);
+begin
+  RequireSlider.TickFrequency := AValue;
+end;
+
+procedure TCWSSlider.SetTickPlacement(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXSliderTickPlacement))) or
+    (AValue > Ord(High(TCWSFMXSliderTickPlacement))) then
+    raise Exception.Create('Invalid slider tick placement.');
+
+  RequireSlider.TickPlacement := TCWSFMXSliderTickPlacement(AValue);
+end;
+
+procedure TCWSSlider.SetSnapsTo(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXSliderSnapsTo))) or
+    (AValue > Ord(High(TCWSFMXSliderSnapsTo))) then
+    raise Exception.Create('Invalid slider snaps to mode.');
+
+  RequireSlider.SnapsTo := TCWSFMXSliderSnapsTo(AValue);
+end;
+
+procedure TCWSSlider.SetOrientation(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXSliderOrientation))) or
+    (AValue > Ord(High(TCWSFMXSliderOrientation))) then
+    raise Exception.Create('Invalid slider orientation.');
+
+  RequireSlider.Orientation := TCWSFMXSliderOrientation(AValue);
+end;
+
+procedure TCWSSlider.SetIsDirectionReversed(AValue: Boolean);
+begin
+  RequireSlider.IsDirectionReversed := AValue;
 end;
 
 procedure TCWSSlider.SetSmallChange(AValue: Double);

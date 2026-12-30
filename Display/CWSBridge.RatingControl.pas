@@ -24,6 +24,8 @@ type
     procedure SetIsClearEnabled(AValue: Boolean); stdcall;
     procedure SetIsReadOnly(AValue: Boolean); stdcall;
     procedure SetCaption(const AValue: WideString); stdcall;
+    procedure SetUnsetColor(AValue: Cardinal); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetOnValueChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -68,6 +70,8 @@ type
     procedure SetIsClearEnabled(AValue: Boolean); stdcall;
     procedure SetIsReadOnly(AValue: Boolean); stdcall;
     procedure SetCaption(const AValue: WideString); stdcall;
+    procedure SetUnsetColor(AValue: Cardinal); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetOnValueChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -278,6 +282,16 @@ end;
 procedure TCWSRatingControl.SetCaption(const AValue: WideString);
 begin
   RequireRatingControl.Caption := AValue;
+end;
+
+procedure TCWSRatingControl.SetUnsetColor(AValue: Cardinal);
+begin
+  RequireRatingControl.UnsetColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSRatingControl.SetAccentColor(AValue: Cardinal);
+begin
+  RequireRatingControl.AccentColor := TAlphaColor(AValue);
 end;
 
 procedure TCWSRatingControl.SetAutoSize(AValue: Boolean);

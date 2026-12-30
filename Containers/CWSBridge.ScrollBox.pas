@@ -33,6 +33,7 @@ type
     procedure SetClipChildren(AValue: Boolean); stdcall;
     procedure SetContentMaxWidth(AValue: Single); stdcall;
     procedure SetContentAlignment(AValue: Integer); stdcall;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
@@ -78,6 +79,7 @@ type
     procedure SetClipChildren(AValue: Boolean); stdcall;
     procedure SetContentMaxWidth(AValue: Single); stdcall;
     procedure SetContentAlignment(AValue: Integer); stdcall;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
@@ -326,6 +328,15 @@ begin
 
   S := RequireScrollBox;
   S.ContentAlignment := TCWSFMXHorizontalAlignment(AValue);
+end;
+
+procedure TCWSScrollBox.SetXYFocusKeyboardNavigation(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXXYFocusNavigation))) or
+    (AValue > Ord(High(TCWSFMXXYFocusNavigation))) then
+    raise Exception.Create('Invalid XY focus keyboard navigation mode.');
+
+  RequireScrollBox.XYFocusKeyboardNavigation := TCWSFMXXYFocusNavigation(AValue);
 end;
 
 procedure TCWSScrollBox.SetEnabled(AValue: Boolean);

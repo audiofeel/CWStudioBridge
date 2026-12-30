@@ -19,6 +19,9 @@ type
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetStyle(AValue: Integer); stdcall;
     procedure SetFontSize(AValue: Single); stdcall;
+    procedure SetFontFamily(const AValue: WideString); stdcall;
+    procedure SetFontWeight(AValue: Integer); stdcall;
+    procedure SetFontStyle(AValue: Integer); stdcall;
     procedure SetForeground(AValue: Integer); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetTextAlignment(AValue: Integer); stdcall;
@@ -26,6 +29,7 @@ type
     procedure SetTextWrapping(AValue: Integer); stdcall;
     procedure SetTextTrimming(AValue: Integer); stdcall;
     procedure SetMaxLines(AValue: Integer); stdcall;
+    procedure SetLineHeight(AValue: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     function GetIsTextTrimmed: Boolean; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -60,6 +64,9 @@ type
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetStyle(AValue: Integer); stdcall;
     procedure SetFontSize(AValue: Single); stdcall;
+    procedure SetFontFamily(const AValue: WideString); stdcall;
+    procedure SetFontWeight(AValue: Integer); stdcall;
+    procedure SetFontStyle(AValue: Integer); stdcall;
     procedure SetForeground(AValue: Integer); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetTextAlignment(AValue: Integer); stdcall;
@@ -67,6 +74,7 @@ type
     procedure SetTextWrapping(AValue: Integer); stdcall;
     procedure SetTextTrimming(AValue: Integer); stdcall;
     procedure SetMaxLines(AValue: Integer); stdcall;
+    procedure SetLineHeight(AValue: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     function GetIsTextTrimmed: Boolean; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -79,7 +87,7 @@ implementation
 
 uses
   System.UITypes, System.Types, System.SysUtils,
-  FMX.Types;
+  FMX.Types, FMX.Graphics;
 
 destructor TCWSTextBlockOwner.Destroy;
 begin
@@ -234,6 +242,41 @@ begin
   RequireTextBlock.FontSize := AValue;
 end;
 
+procedure TCWSTextBlock.SetFontFamily(const AValue: WideString);
+begin
+  RequireTextBlock.FontFamily := AValue;
+end;
+
+procedure TCWSTextBlock.SetFontWeight(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TFontWeight))) or
+    (AValue > Ord(High(TFontWeight))) then
+    raise Exception.Create('Invalid text block font weight.');
+
+  RequireTextBlock.FontWeight := TFontWeight(AValue);
+end;
+
+procedure TCWSTextBlock.SetFontStyle(AValue: Integer);
+var
+  Styles: TFontStyles;
+begin
+  if (AValue < 0) or ((AValue and not $0E) <> 0) then
+    raise Exception.Create('Invalid text block font style.');
+
+  Styles := [];
+
+  if (AValue and $02) <> 0 then
+    Include(Styles, TFontStyle.fsItalic);
+
+  if (AValue and $04) <> 0 then
+    Include(Styles, TFontStyle.fsUnderline);
+
+  if (AValue and $08) <> 0 then
+    Include(Styles, TFontStyle.fsStrikeOut);
+
+  RequireTextBlock.FontStyle := Styles;
+end;
+
 procedure TCWSTextBlock.SetForeground(AValue: Integer);
 begin
   if (AValue < Ord(Low(TCWSFMXTextForeground))) or
@@ -285,6 +328,11 @@ end;
 procedure TCWSTextBlock.SetMaxLines(AValue: Integer);
 begin
   RequireTextBlock.MaxLines := AValue;
+end;
+
+procedure TCWSTextBlock.SetLineHeight(AValue: Single);
+begin
+  RequireTextBlock.LineHeight := AValue;
 end;
 
 procedure TCWSTextBlock.SetAutoSize(AValue: Boolean);

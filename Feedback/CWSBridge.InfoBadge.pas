@@ -4,7 +4,7 @@ interface
 
 uses
   System.Classes,
-  CWSFMX.WinUI.InfoBadge;
+  CWSFMX.WinUI.Icon, CWSFMX.WinUI.InfoBadge;
 
 type
   ICWSInfoBadge = interface(IUnknown)
@@ -30,6 +30,11 @@ type
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
 
+  ICWSInfoBadgeIconAccess = interface(IUnknown)
+    ['{E77A4294-3433-4DB1-9823-8A7B8D249059}']
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
+  end;
+
   TCWSInfoBadge = class;
 
   TCWSInfoBadgeOwner = class(TComponent)
@@ -39,7 +44,8 @@ type
     destructor Destroy; override;
   end;
 
-  TCWSInfoBadge = class(TInterfacedObject, ICWSInfoBadge)
+  TCWSInfoBadge = class(TInterfacedObject, ICWSInfoBadge,
+    ICWSInfoBadgeIconAccess)
   private
     FInfoBadge: TCWSFMXInfoBadge;
     FOwner: TCWSInfoBadgeOwner;
@@ -67,7 +73,12 @@ type
     procedure SetForegroundColor(AColor: Cardinal); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
+
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
+
+procedure AssignIconToInfoBadge(const ABadge: ICWSInfoBadge;
+  AIcon: TCWSFMXIcon);
 
 function InitCWSInfoBadge: ICWSInfoBadge; stdcall;
 
@@ -238,6 +249,33 @@ end;
 procedure TCWSInfoBadge.SetShowStyleIcon(AValue: Boolean);
 begin
   RequireInfoBadge.ShowStyleIcon := AValue;
+end;
+
+procedure TCWSInfoBadge.AssignIcon(AIcon: TCWSFMXIcon);
+var
+  Badge: TCWSFMXInfoBadge;
+begin
+  Badge := RequireInfoBadge;
+
+  if AIcon = nil then
+    Badge.Icon.Clear
+  else
+    Badge.Icon.Assign(AIcon);
+end;
+
+procedure AssignIconToInfoBadge(const ABadge: ICWSInfoBadge;
+  AIcon: TCWSFMXIcon);
+var
+  BadgeAccess: ICWSInfoBadgeIconAccess;
+begin
+  if ABadge = nil then
+    raise Exception.Create('A CWStudio info badge is required to apply the icon.');
+
+  if not Supports(ABadge, ICWSInfoBadgeIconAccess, BadgeAccess) then
+    raise Exception.Create
+      ('The target does not support CWStudio info badge icons.');
+
+  BadgeAccess.AssignIcon(AIcon);
 end;
 
 procedure TCWSInfoBadge.SetCornerRadius(AValue: Single);

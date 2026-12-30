@@ -22,12 +22,16 @@ type
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetPlaceholderText(const AValue: WideString); stdcall;
     procedure SetMaxLength(AValue: Integer); stdcall;
+    procedure SetTextAlign(AValue: Integer); stdcall;
+    procedure SetCharCase(AValue: Integer); stdcall;
     procedure SetReadOnly(AValue: Boolean); stdcall;
+    procedure SetPassword(AValue: Boolean); stdcall;
     procedure SetShowClearButton(AValue: Boolean); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SelectAll; stdcall;
     procedure SetOnChangeTracking(ACallback: NativeInt); stdcall;
+    procedure SetOnClear(ACallback: NativeInt); stdcall;
   end;
 
   TCWSTextBox = class;
@@ -40,16 +44,20 @@ type
   end;
 
   TCWSTextBoxChangeTrackingCallback = procedure; stdcall;
+  TCWSTextBoxClearCallback = procedure; stdcall;
 
   TCWSTextBox = class(TInterfacedObject, ICWSTextBox)
   private
     FTextBox: TCWSFMXTextBox;
     FOwner: TCWSTextBoxOwner;
     FOnChangeTrackingCallback: NativeInt;
+    FOnClearCallback: NativeInt;
 
     function RequireTextBox: TCWSFMXTextBox;
     procedure ApplyOnChangeTracking;
     procedure TextBoxChangeTracking(Sender: TObject);
+    procedure ApplyOnClear;
+    procedure TextBoxClear(Sender: TObject);
   public
     destructor Destroy; override;
 
@@ -66,12 +74,16 @@ type
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetPlaceholderText(const AValue: WideString); stdcall;
     procedure SetMaxLength(AValue: Integer); stdcall;
+    procedure SetTextAlign(AValue: Integer); stdcall;
+    procedure SetCharCase(AValue: Integer); stdcall;
     procedure SetReadOnly(AValue: Boolean); stdcall;
+    procedure SetPassword(AValue: Boolean); stdcall;
     procedure SetShowClearButton(AValue: Boolean); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SelectAll; stdcall;
     procedure SetOnChangeTracking(ACallback: NativeInt); stdcall;
+    procedure SetOnClear(ACallback: NativeInt); stdcall;
   end;
 
 function InitCWSTextBox: ICWSTextBox; stdcall;
@@ -89,6 +101,7 @@ begin
     FWrapper.FTextBox := nil;
     FWrapper.FOwner := nil;
     FWrapper.FOnChangeTrackingCallback := 0;
+    FWrapper.FOnClearCallback := 0;
   end;
 
   inherited;
@@ -125,6 +138,28 @@ begin
   Callback;
 end;
 
+procedure TCWSTextBox.ApplyOnClear;
+begin
+  if FTextBox = nil then
+    Exit;
+
+  if FOnClearCallback = 0 then
+    FTextBox.OnClear := nil
+  else
+    FTextBox.OnClear := TextBoxClear;
+end;
+
+procedure TCWSTextBox.TextBoxClear(Sender: TObject);
+var
+  Callback: TCWSTextBoxClearCallback;
+begin
+  if FOnClearCallback = 0 then
+    Exit;
+
+  Callback := TCWSTextBoxClearCallback(Pointer(FOnClearCallback));
+  Callback;
+end;
+
 procedure TCWSTextBox.CreateTextBox(AParent: NativeInt);
 var
   ParentObject: TFmxObject;
@@ -146,10 +181,12 @@ begin
     FTextBox := TCWSFMXTextBox.Create(TComponent(ParentObject));
     FTextBox.Parent := ParentObject;
     ApplyOnChangeTracking;
+    ApplyOnClear;
   except
     if FTextBox <> nil then
     begin
       FTextBox.OnChangeTracking := nil;
+      FTextBox.OnClear := nil;
       FTextBox.Free;
       FTextBox := nil;
     end;
@@ -168,12 +205,14 @@ begin
   if FTextBox <> nil then
   begin
     FTextBox.OnChangeTracking := nil;
+    FTextBox.OnClear := nil;
     FTextBox.Free;
     FTextBox := nil;
   end;
 
   FreeAndNil(FOwner);
   FOnChangeTrackingCallback := 0;
+  FOnClearCallback := 0;
 end;
 
 destructor TCWSTextBox.Destroy;
@@ -271,9 +310,32 @@ begin
   RequireTextBox.MaxLength := AValue;
 end;
 
+procedure TCWSTextBox.SetTextAlign(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TTextAlign))) or
+    (AValue > Ord(High(TTextAlign))) then
+    raise Exception.Create('Invalid text box text alignment.');
+
+  RequireTextBox.TextAlign := TTextAlign(AValue);
+end;
+
+procedure TCWSTextBox.SetCharCase(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TEditCharCase))) or
+    (AValue > Ord(High(TEditCharCase))) then
+    raise Exception.Create('Invalid text box character case.');
+
+  RequireTextBox.CharCase := TEditCharCase(AValue);
+end;
+
 procedure TCWSTextBox.SetReadOnly(AValue: Boolean);
 begin
   RequireTextBox.ReadOnly := AValue;
+end;
+
+procedure TCWSTextBox.SetPassword(AValue: Boolean);
+begin
+  RequireTextBox.Password := AValue;
 end;
 
 procedure TCWSTextBox.SetShowClearButton(AValue: Boolean);
@@ -300,6 +362,12 @@ procedure TCWSTextBox.SetOnChangeTracking(ACallback: NativeInt);
 begin
   FOnChangeTrackingCallback := ACallback;
   ApplyOnChangeTracking;
+end;
+
+procedure TCWSTextBox.SetOnClear(ACallback: NativeInt);
+begin
+  FOnClearCallback := ACallback;
+  ApplyOnClear;
 end;
 
 function InitCWSTextBox: ICWSTextBox;

@@ -17,8 +17,11 @@ type
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetGroupName(const AValue: WideString); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetChecked(AValue: Boolean); stdcall;
@@ -57,8 +60,11 @@ type
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetGroupName(const AValue: WideString); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetChecked(AValue: Boolean); stdcall;
@@ -237,14 +243,29 @@ begin
   RequireRadioButton.AutoSize := AValue;
 end;
 
+procedure TCWSRadioButton.SetAnimations(AValue: Boolean);
+begin
+  RequireRadioButton.Animations := AValue;
+end;
+
 procedure TCWSRadioButton.SetText(const AValue: WideString);
 begin
   RequireRadioButton.Text := AValue;
 end;
 
+procedure TCWSRadioButton.SetTextColor(AValue: Cardinal);
+begin
+  RequireRadioButton.TextColor := TAlphaColor(AValue);
+end;
+
 procedure TCWSRadioButton.SetGroupName(const AValue: WideString);
 begin
   RequireRadioButton.GroupName := AValue;
+end;
+
+procedure TCWSRadioButton.SetAccentColor(AValue: Cardinal);
+begin
+  RequireRadioButton.AccentColor := TAlphaColor(AValue);
 end;
 
 procedure TCWSRadioButton.SetEnabled(AValue: Boolean);

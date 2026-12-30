@@ -18,6 +18,7 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
@@ -56,6 +57,7 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
@@ -209,6 +211,15 @@ begin
   P.Margins.Top := ATop;
   P.Margins.Right := ARight;
   P.Margins.Bottom := ABottom;
+end;
+
+procedure TCWSPanel.SetXYFocusKeyboardNavigation(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXXYFocusNavigation))) or
+    (AValue > Ord(High(TCWSFMXXYFocusNavigation))) then
+    raise Exception.Create('Invalid XY focus keyboard navigation mode.');
+
+  RequirePanel.XYFocusKeyboardNavigation := TCWSFMXXYFocusNavigation(AValue);
 end;
 
 procedure TCWSPanel.SetSurface(AValue: Integer);

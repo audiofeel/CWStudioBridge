@@ -16,18 +16,25 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
     procedure SetIconFontFamily(const AValue: WideString); stdcall;
     procedure SetSelectedIconGlyph(const AValue: WideString); stdcall;
     procedure SetGroupName(const AValue: WideString); stdcall;
     procedure SetButtonSize(AValue: Integer); stdcall;
+    procedure SetPillPosition(AValue: Integer); stdcall;
+    procedure SetHideTextWhenSelected(AValue: Boolean); stdcall;
+    procedure SetIconSize(AValue: Single); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetSelected(AValue: Boolean); stdcall;
     function GetSelected: Boolean; stdcall;
     procedure SetShowBadge(AValue: Boolean); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure SetOnSelectedChanged(ACallback: NativeInt); stdcall;
   end;
 
   TCWSRailButton = class;
@@ -40,16 +47,20 @@ type
   end;
 
   TCWSRailButtonCallback = procedure; stdcall;
+  TCWSRailButtonSelectedChangedCallback = procedure; stdcall;
 
   TCWSRailButton = class(TInterfacedObject, ICWSRailButton)
   private
     FButton: TCWSFMXRailButton;
     FOwner: TCWSRailButtonOwner;
     FOnClickCallback: NativeInt;
+    FOnSelectedChangedCallback: NativeInt;
 
     function RequireButton: TCWSFMXRailButton;
     procedure ApplyOnClick;
     procedure ButtonClick(Sender: TObject);
+    procedure ApplyOnSelectedChanged;
+    procedure RailButtonSelectedChanged(Sender: TObject);
   public
     destructor Destroy; override;
 
@@ -60,18 +71,25 @@ type
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetIconGlyph(const AValue: WideString); stdcall;
     procedure SetIconFontFamily(const AValue: WideString); stdcall;
     procedure SetSelectedIconGlyph(const AValue: WideString); stdcall;
     procedure SetGroupName(const AValue: WideString); stdcall;
     procedure SetButtonSize(AValue: Integer); stdcall;
+    procedure SetPillPosition(AValue: Integer); stdcall;
+    procedure SetHideTextWhenSelected(AValue: Boolean); stdcall;
+    procedure SetIconSize(AValue: Single); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetSelected(AValue: Boolean); stdcall;
     function GetSelected: Boolean; stdcall;
     procedure SetShowBadge(AValue: Boolean); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
     procedure SetOnClick(ACallback: NativeInt); stdcall;
+    procedure SetOnSelectedChanged(ACallback: NativeInt); stdcall;
   end;
 
 function InitCWSRailButton: ICWSRailButton; stdcall;
@@ -89,6 +107,7 @@ begin
     FWrapper.FButton := nil;
     FWrapper.FOwner := nil;
     FWrapper.FOnClickCallback := 0;
+    FWrapper.FOnSelectedChangedCallback := 0;
   end;
 
   inherited;
@@ -124,6 +143,29 @@ begin
   Callback;
 end;
 
+procedure TCWSRailButton.ApplyOnSelectedChanged;
+begin
+  if FButton = nil then
+    Exit;
+
+  if FOnSelectedChangedCallback = 0 then
+    FButton.OnSelectedChanged := nil
+  else
+    FButton.OnSelectedChanged := RailButtonSelectedChanged;
+end;
+
+procedure TCWSRailButton.RailButtonSelectedChanged(Sender: TObject);
+var
+  Callback: TCWSRailButtonSelectedChangedCallback;
+begin
+  if FOnSelectedChangedCallback = 0 then
+    Exit;
+
+  Callback := TCWSRailButtonSelectedChangedCallback(
+    Pointer(FOnSelectedChangedCallback));
+  Callback;
+end;
+
 procedure TCWSRailButton.CreateRailButton(AParent: NativeInt);
 var
   ParentObject: TFmxObject;
@@ -145,10 +187,12 @@ begin
     FButton := TCWSFMXRailButton.Create(TComponent(ParentObject));
     FButton.Parent := ParentObject;
     ApplyOnClick;
+    ApplyOnSelectedChanged;
   except
     if FButton <> nil then
     begin
       FButton.OnClick := nil;
+      FButton.OnSelectedChanged := nil;
       FButton.Free;
       FButton := nil;
     end;
@@ -167,12 +211,14 @@ begin
   if FButton <> nil then
   begin
     FButton.OnClick := nil;
+    FButton.OnSelectedChanged := nil;
     FButton.Free;
     FButton := nil;
   end;
 
   FreeAndNil(FOwner);
   FOnClickCallback := 0;
+  FOnSelectedChangedCallback := 0;
 end;
 
 destructor TCWSRailButton.Destroy;
@@ -240,6 +286,11 @@ begin
   B.Margins.Bottom := ABottom;
 end;
 
+procedure TCWSRailButton.SetAnimations(AValue: Boolean);
+begin
+  RequireButton.Animations := AValue;
+end;
+
 procedure TCWSRailButton.SetText(const AValue: WideString);
 begin
   RequireButton.Text := AValue;
@@ -285,6 +336,30 @@ begin
   end;
 end;
 
+procedure TCWSRailButton.SetPillPosition(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXRailPillPosition))) or
+     (AValue > Ord(High(TCWSFMXRailPillPosition))) then
+    raise Exception.Create('Invalid rail button pill position.');
+
+  RequireButton.PillPosition := TCWSFMXRailPillPosition(AValue);
+end;
+
+procedure TCWSRailButton.SetHideTextWhenSelected(AValue: Boolean);
+begin
+  RequireButton.HideTextWhenSelected := AValue;
+end;
+
+procedure TCWSRailButton.SetIconSize(AValue: Single);
+begin
+  RequireButton.IconSize := AValue;
+end;
+
+procedure TCWSRailButton.SetFontSize(AValue: Single);
+begin
+  RequireButton.FontSize := AValue;
+end;
+
 procedure TCWSRailButton.SetEnabled(AValue: Boolean);
 begin
   RequireButton.Enabled := AValue;
@@ -310,10 +385,21 @@ begin
   RequireButton.ShowBadge := AValue;
 end;
 
+procedure TCWSRailButton.SetAccentColor(AValue: Cardinal);
+begin
+  RequireButton.AccentColor := TAlphaColor(AValue);
+end;
+
 procedure TCWSRailButton.SetOnClick(ACallback: NativeInt);
 begin
   FOnClickCallback := ACallback;
   ApplyOnClick;
+end;
+
+procedure TCWSRailButton.SetOnSelectedChanged(ACallback: NativeInt);
+begin
+  FOnSelectedChangedCallback := ACallback;
+  ApplyOnSelectedChanged;
 end;
 
 function InitCWSRailButton: ICWSRailButton;

@@ -5,7 +5,7 @@ interface
 uses
   System.Classes,
   FMX.Types,
-  CWSFMX.WinUI.ListView;
+  CWSFMX.WinUI.ListView, CWSFMX.WinUI.Icon;
 
 type
   ICWSListView = interface(IUnknown)
@@ -26,13 +26,19 @@ type
     function GetHasMoreItems: Boolean; stdcall;
     procedure SetVirtualItemText(const AValue: WideString); stdcall;
     procedure SetVirtualItemDetail(const AValue: WideString); stdcall;
+    procedure SetVirtualItemValues(const AValues: WideString); stdcall;
+    procedure SetVirtualItemTag(AValue: NativeInt); stdcall;
     procedure SetVirtualItemEnabled(AValue: Boolean); stdcall;
     procedure SetVirtualItemLoaded(AValue: Boolean); stdcall;
     function GetItemText(AIndex: Integer): WideString; stdcall;
     function GetItemDetail(AIndex: Integer): WideString; stdcall;
+    function GetItemValues(AIndex: Integer): WideString; stdcall;
+    function GetItemTag(AIndex: Integer): NativeInt; stdcall;
     procedure SetItemText(AIndex: Integer; const AText: WideString); stdcall;
     procedure SetItemDetail(AIndex: Integer;
       const ADetail: WideString); stdcall;
+    procedure SetItemValues(AIndex: Integer; const AValues: WideString); stdcall;
+    procedure SetItemTag(AIndex: Integer; AValue: NativeInt); stdcall;
     procedure SetItemEnabled(AIndex: Integer; AValue: Boolean); stdcall;
     procedure SetItemSelected(AIndex: Integer; AValue: Boolean); stdcall;
     function GetItemSelected(AIndex: Integer): Boolean; stdcall;
@@ -61,6 +67,11 @@ type
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
 
+  ICWSListViewIconAccess = interface(IUnknown)
+    ['{A6C41F92-5D73-4B08-9E26-7F1D3A5C804B}']
+    procedure AssignItemIcon(AIndex: Integer; AIcon: TCWSFMXIcon); stdcall;
+  end;
+
   TCWSListView = class;
 
   TCWSListViewOwner = class(TComponent)
@@ -74,7 +85,7 @@ type
   TCWSListViewGetItemCallback = procedure(AIndex: Integer); stdcall;
   TCWSListViewRangeCallback = procedure(AFirst, ALast: Integer); stdcall;
 
-  TCWSListView = class(TInterfacedObject, ICWSListView)
+  TCWSListView = class(TInterfacedObject, ICWSListView, ICWSListViewIconAccess)
   private
     FListView: TCWSFMXListView;
     FOwner: TCWSListViewOwner;
@@ -113,13 +124,19 @@ type
     function GetHasMoreItems: Boolean; stdcall;
     procedure SetVirtualItemText(const AValue: WideString); stdcall;
     procedure SetVirtualItemDetail(const AValue: WideString); stdcall;
+    procedure SetVirtualItemValues(const AValues: WideString); stdcall;
+    procedure SetVirtualItemTag(AValue: NativeInt); stdcall;
     procedure SetVirtualItemEnabled(AValue: Boolean); stdcall;
     procedure SetVirtualItemLoaded(AValue: Boolean); stdcall;
     function GetItemText(AIndex: Integer): WideString; stdcall;
     function GetItemDetail(AIndex: Integer): WideString; stdcall;
+    function GetItemValues(AIndex: Integer): WideString; stdcall;
+    function GetItemTag(AIndex: Integer): NativeInt; stdcall;
     procedure SetItemText(AIndex: Integer; const AText: WideString); stdcall;
     procedure SetItemDetail(AIndex: Integer;
       const ADetail: WideString); stdcall;
+    procedure SetItemValues(AIndex: Integer; const AValues: WideString); stdcall;
+    procedure SetItemTag(AIndex: Integer; AValue: NativeInt); stdcall;
     procedure SetItemEnabled(AIndex: Integer; AValue: Boolean); stdcall;
     procedure SetItemSelected(AIndex: Integer; AValue: Boolean); stdcall;
     function GetItemSelected(AIndex: Integer): Boolean; stdcall;
@@ -146,7 +163,12 @@ type
     procedure SetOnSelectionChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
+
+    procedure AssignItemIcon(AIndex: Integer; AIcon: TCWSFMXIcon); stdcall;
   end;
+
+procedure AssignIconToListViewItem(const AListView: ICWSListView;
+  AIndex: Integer; AIcon: TCWSFMXIcon);
 
 function InitCWSListView: ICWSListView; stdcall;
 
@@ -466,6 +488,24 @@ begin
   FVirtualItem.Detail := AValue;
 end;
 
+procedure TCWSListView.SetVirtualItemValues(const AValues: WideString);
+begin
+  if FVirtualItem = nil then
+    raise EInvalidOpException.Create
+      ('Virtual item setters are only valid inside OnGetItem.');
+
+  FVirtualItem.Values.Text := AValues;
+end;
+
+procedure TCWSListView.SetVirtualItemTag(AValue: NativeInt);
+begin
+  if FVirtualItem = nil then
+    raise EInvalidOpException.Create
+      ('Virtual item setters are only valid inside OnGetItem.');
+
+  FVirtualItem.Tag := AValue;
+end;
+
 procedure TCWSListView.SetVirtualItemEnabled(AValue: Boolean);
 begin
   if FVirtualItem = nil then
@@ -494,6 +534,16 @@ begin
   Result := RequireItem(AIndex).Detail;
 end;
 
+function TCWSListView.GetItemValues(AIndex: Integer): WideString;
+begin
+  Result := RequireItem(AIndex).Values.Text;
+end;
+
+function TCWSListView.GetItemTag(AIndex: Integer): NativeInt;
+begin
+  Result := RequireItem(AIndex).Tag;
+end;
+
 procedure TCWSListView.SetItemText(AIndex: Integer; const AText: WideString);
 begin
   RequireItem(AIndex).Text := AText;
@@ -503,6 +553,17 @@ procedure TCWSListView.SetItemDetail(AIndex: Integer;
   const ADetail: WideString);
 begin
   RequireItem(AIndex).Detail := ADetail;
+end;
+
+procedure TCWSListView.SetItemValues(AIndex: Integer;
+  const AValues: WideString);
+begin
+  RequireItem(AIndex).Values.Text := AValues;
+end;
+
+procedure TCWSListView.SetItemTag(AIndex: Integer; AValue: NativeInt);
+begin
+  RequireItem(AIndex).Tag := AValue;
 end;
 
 procedure TCWSListView.SetItemEnabled(AIndex: Integer; AValue: Boolean);
@@ -661,6 +722,37 @@ end;
 procedure TCWSListView.SetVisible(AValue: Boolean);
 begin
   RequireListView.Visible := AValue;
+end;
+
+procedure TCWSListView.AssignItemIcon(AIndex: Integer;
+  AIcon: TCWSFMXIcon);
+var
+  Item: TCWSFMXListItem;
+begin
+  if FVirtualItem <> nil then
+    Item := FVirtualItem
+  else
+    Item := RequireItem(AIndex);
+
+  if AIcon = nil then
+    Item.Icon.Clear
+  else
+    Item.Icon.Assign(AIcon);
+end;
+
+procedure AssignIconToListViewItem(const AListView: ICWSListView;
+  AIndex: Integer; AIcon: TCWSFMXIcon);
+var
+  ListViewAccess: ICWSListViewIconAccess;
+begin
+  if AListView = nil then
+    raise Exception.Create('A list view is required to apply the icon.');
+
+  if not Supports(AListView, ICWSListViewIconAccess, ListViewAccess) then
+    raise Exception.Create
+      ('The target does not support CWStudio list view icons.');
+
+  ListViewAccess.AssignItemIcon(AIndex, AIcon);
 end;
 
 function InitCWSListView: ICWSListView;

@@ -3,7 +3,8 @@ unit CWSBridge.Icon;
 interface
 
 uses
-  CWSFMX.WinUI.Icon, CWSBridge.Button;
+  CWSFMX.WinUI.Icon, CWSBridge.Button, CWSBridge.InfoBadge, CWSBridge.InfoBar,
+  CWSBridge.ListView;
 
 type
   ICWSIcon = interface(IUnknown)
@@ -21,6 +22,10 @@ type
     function IsEmpty: Boolean; stdcall;
     function HasAccent: Boolean; stdcall;
     procedure ApplyToButton(const AButton: ICWSButton); stdcall;
+    procedure ApplyToInfoBadge(const ABadge: ICWSInfoBadge); stdcall;
+    procedure ApplyToInfoBar(const AInfoBar: ICWSInfoBar); stdcall;
+    procedure ApplyToListViewItem(const AListView: ICWSListView;
+      AIndex: Integer); stdcall;
   end;
 
   TCWSIcon = class(TInterfacedObject, ICWSIcon)
@@ -44,6 +49,10 @@ type
     function IsEmpty: Boolean; stdcall;
     function HasAccent: Boolean; stdcall;
     procedure ApplyToButton(const AButton: ICWSButton); stdcall;
+    procedure ApplyToInfoBadge(const ABadge: ICWSInfoBadge); stdcall;
+    procedure ApplyToInfoBar(const AInfoBar: ICWSInfoBar); stdcall;
+    procedure ApplyToListViewItem(const AListView: ICWSListView;
+      AIndex: Integer); stdcall;
   end;
 
 function InitCWSIcon: ICWSIcon; stdcall;
@@ -137,6 +146,22 @@ end;
 procedure TCWSIcon.ApplyToButton(const AButton: ICWSButton);
 begin
   AssignIconToButton(AButton, RequireIcon);
+end;
+
+procedure TCWSIcon.ApplyToInfoBadge(const ABadge: ICWSInfoBadge);
+begin
+  AssignIconToInfoBadge(ABadge, RequireIcon);
+end;
+
+procedure TCWSIcon.ApplyToInfoBar(const AInfoBar: ICWSInfoBar);
+begin
+  AssignIconToInfoBar(AInfoBar, RequireIcon);
+end;
+
+procedure TCWSIcon.ApplyToListViewItem(const AListView: ICWSListView;
+  AIndex: Integer);
+begin
+  AssignIconToListViewItem(AListView, AIndex, RequireIcon);
 end;
 
 function InitCWSIcon: ICWSIcon;

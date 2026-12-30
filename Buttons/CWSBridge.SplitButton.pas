@@ -5,7 +5,7 @@ interface
 uses
   System.Classes,
   FMX.Menus,
-  CWSFMX.WinUI.SplitButton;
+  CWSFMX.WinUI.SplitButton, CWSFMX.WinUI.GridFlyout;
 
 type
   ICWSSplitButton = interface(IUnknown)
@@ -25,6 +25,15 @@ type
     procedure AddMenuItem(const AText: WideString;
       ACallback: NativeInt); stdcall;
     procedure AddMenuSeparator; stdcall;
+    function AddGridItem(const AText: WideString): Integer; stdcall;
+    procedure ClearGridItems; stdcall;
+    function GetGridItemCount: Integer; stdcall;
+    procedure SetGridItemText(AIndex: Integer; const AText: WideString); stdcall;
+    procedure SetGridItemColor(AIndex: Integer; AColor: Cardinal); stdcall;
+    procedure SetGridItemIconColor(AIndex: Integer; AColor: Cardinal); stdcall;
+    procedure SetGridItemEnabled(AIndex: Integer; AValue: Boolean); stdcall;
+    procedure SetGridItemTag(AIndex: Integer; AValue: NativeInt); stdcall;
+    function GetGridItemTag(AIndex: Integer): NativeInt; stdcall;
   end;
 
   TCWSSplitButton = class;
@@ -47,6 +56,7 @@ type
 
     function RequireButton: TCWSFMXSplitButton;
     function RequireMenu: TPopupMenu;
+    function RequireGridItem(AIndex: Integer): TCWSFMXGridItem;
     procedure ApplyOnClick;
     procedure ButtonClick(Sender: TObject);
     procedure MenuItemClick(Sender: TObject);
@@ -68,6 +78,15 @@ type
     procedure AddMenuItem(const AText: WideString;
       ACallback: NativeInt); stdcall;
     procedure AddMenuSeparator; stdcall;
+    function AddGridItem(const AText: WideString): Integer; stdcall;
+    procedure ClearGridItems; stdcall;
+    function GetGridItemCount: Integer; stdcall;
+    procedure SetGridItemText(AIndex: Integer; const AText: WideString); stdcall;
+    procedure SetGridItemColor(AIndex: Integer; AColor: Cardinal); stdcall;
+    procedure SetGridItemIconColor(AIndex: Integer; AColor: Cardinal); stdcall;
+    procedure SetGridItemEnabled(AIndex: Integer; AValue: Boolean); stdcall;
+    procedure SetGridItemTag(AIndex: Integer; AValue: NativeInt); stdcall;
+    function GetGridItemTag(AIndex: Integer): NativeInt; stdcall;
   end;
 
 function InitCWSSplitButton: ICWSSplitButton; stdcall;
@@ -105,6 +124,18 @@ begin
     raise Exception.Create('CWStudio split button menu has not been created.');
 
   Result := FMenu;
+end;
+
+function TCWSSplitButton.RequireGridItem(AIndex: Integer): TCWSFMXGridItem;
+var
+  B: TCWSFMXSplitButton;
+begin
+  B := RequireButton;
+
+  if (AIndex < 0) or (AIndex >= B.GridItems.Count) then
+    raise Exception.Create('Invalid split button grid item index.');
+
+  Result := B.GridItems[AIndex];
 end;
 
 procedure TCWSSplitButton.ApplyOnClick;
@@ -318,6 +349,61 @@ begin
   Item := TMenuItem.Create(RequireMenu);
   Item.Text := '-';
   RequireMenu.AddObject(Item);
+end;
+
+function TCWSSplitButton.AddGridItem(
+  const AText: WideString): Integer;
+var
+  Item: TCWSFMXGridItem;
+begin
+  Item := RequireButton.GridItems.Add;
+  Item.Text := AText;
+  Result := Item.Index;
+end;
+
+procedure TCWSSplitButton.ClearGridItems;
+begin
+  RequireButton.GridItems.Clear;
+end;
+
+function TCWSSplitButton.GetGridItemCount: Integer;
+begin
+  Result := RequireButton.GridItems.Count;
+end;
+
+procedure TCWSSplitButton.SetGridItemText(AIndex: Integer;
+  const AText: WideString);
+begin
+  RequireGridItem(AIndex).Text := AText;
+end;
+
+procedure TCWSSplitButton.SetGridItemColor(AIndex: Integer;
+  AColor: Cardinal);
+begin
+  RequireGridItem(AIndex).Color := TAlphaColor(AColor);
+end;
+
+procedure TCWSSplitButton.SetGridItemIconColor(AIndex: Integer;
+  AColor: Cardinal);
+begin
+  RequireGridItem(AIndex).IconColor := TAlphaColor(AColor);
+end;
+
+procedure TCWSSplitButton.SetGridItemEnabled(AIndex: Integer;
+  AValue: Boolean);
+begin
+  RequireGridItem(AIndex).Enabled := AValue;
+end;
+
+procedure TCWSSplitButton.SetGridItemTag(AIndex: Integer;
+  AValue: NativeInt);
+begin
+  RequireGridItem(AIndex).Tag := AValue;
+end;
+
+function TCWSSplitButton.GetGridItemTag(AIndex: Integer): NativeInt;
+begin
+  Result := RequireGridItem(AIndex).Tag;
 end;
 
 function InitCWSSplitButton: ICWSSplitButton;
