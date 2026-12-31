@@ -1,3 +1,4 @@
+
 [Setup]
 AppName=CWSBridge-Buttons
 AppVersion=1.0
@@ -48,7 +49,6 @@ begin
 end;
 
 { Basic Button }
-
 procedure StandardButtonClick;
 begin
   Log('Standard button clicked.');
@@ -65,7 +65,6 @@ begin
 end;
 
 { ToggleButton }
-
 procedure ToggleButtonChanged(AState: Integer);
 var
   StateText: String;
@@ -91,7 +90,6 @@ begin
 end;
 
 { RepeatButton }
-
 procedure RepeatButtonClick;
 begin
   RepeatCount := RepeatCount + 1;
@@ -99,7 +97,6 @@ begin
 end;
 
 { DropDownButton }
-
 procedure DropDownButtonClick;
 begin
   Log('DropDownButton primary action clicked.');
@@ -121,7 +118,6 @@ begin
 end;
 
 { SplitButton }
-
 procedure SplitButtonClick;
 begin
   Log('SplitButton primary action executed.');
@@ -143,7 +139,6 @@ begin
 end;
 
 { ToggleSplitButton }
-
 procedure ToggleSplitChanged(AChecked: Boolean);
 begin
   if AChecked then
@@ -179,19 +174,16 @@ begin
   else
     CWSToggleSplitButton.SetText('OFF: ' + OptionText);
 
-  Log('ToggleSplitButton selected: ' + OptionText +
-    ', tag=' + IntToStr(ItemTag));
+  Log('ToggleSplitButton selected: ' + OptionText + ', tag=' + IntToStr(ItemTag));
 end;
 
 { HyperlinkButton }
-
 procedure HyperlinkButtonClick;
 begin
   Log('Opening the CWStudioBridge repository.');
 end;
 
 { Navigation rail }
-
 procedure RailSelectionChanged;
 begin
   if CWSRailHome.GetSelected then
@@ -208,7 +200,6 @@ procedure InitializeWizard;
 var
   GridIndex: Integer;
 begin
-  { Wider layout: three rows of buttons and a navigation rail on the right. }
   EmptyWizardForm(1000, 520);
 
   CWSForm := InitCWSFormHandle;
@@ -219,10 +210,7 @@ begin
   CWSForm.SetBorderIcons(CWS_BORDERICON_MINIMIZE);
   CWSForm.CreateForm(WizardForm.Handle);
 
-  { --------------------------------------------------------------------------
-    Standard / Accent / Subtle
-    -------------------------------------------------------------------------- }
-
+  { Standard / Accent / Subtle }
   CWSButtonStandard := InitCWSButton;
   CWSButtonStandard.CreateButton(CWSForm.Handle);
   CWSButtonStandard.SetText('Standard + Icon');
@@ -268,10 +256,7 @@ begin
   CWSButtonSubtle.SetCancel(True);
   CWSButtonSubtle.SetOnClick(CreateCallback(@SubtleButtonClick));
 
-  { --------------------------------------------------------------------------
-    ToggleButton: three states and separate OnChange / OnClick events.
-    -------------------------------------------------------------------------- }
-
+  { ToggleButton: three states and separate OnChange / OnClick events. }
   CWSToggleButton := InitCWSToggleButton;
   CWSToggleButton.CreateToggleButton(CWSForm.Handle);
   CWSToggleButton.SetText('Toggle: OFF');
@@ -283,10 +268,7 @@ begin
   CWSToggleButton.SetOnChange(CreateCallback(@ToggleButtonChanged));
   CWSToggleButton.SetOnClick(CreateCallback(@ToggleButtonClick));
 
-  { --------------------------------------------------------------------------
-    RepeatButton: hold the mouse button to repeat the action.
-    -------------------------------------------------------------------------- }
-
+  { RepeatButton: hold the mouse button to repeat the action. }
   CWSRepeatButton := InitCWSRepeatButton;
   CWSRepeatButton.CreateRepeatButton(CWSForm.Handle);
   CWSRepeatButton.SetText('Hold to repeat: 0');
@@ -297,10 +279,7 @@ begin
   CWSRepeatButton.SetInterval(140);
   CWSRepeatButton.SetOnClick(CreateCallback(@RepeatButtonClick));
 
-  { --------------------------------------------------------------------------
-    DropDownButton: a button with its own menu and menu item callbacks.
-    -------------------------------------------------------------------------- }
-
+  { DropDownButton: a button with its own menu and menu item callbacks. }
   CWSDropDownButton := InitCWSDropDownButton;
   CWSDropDownButton.CreateDropDownButton(CWSForm.Handle);
   CWSDropDownButton.SetText('More actions');
@@ -313,10 +292,7 @@ begin
   CWSDropDownButton.AddMenuSeparator;
   CWSDropDownButton.AddMenuItem('About', CreateCallback(@DropDownAboutClick));
 
-  { --------------------------------------------------------------------------
-    SplitButton: primary action on the left, menu on the arrow side.
-    -------------------------------------------------------------------------- }
-
+  { SplitButton: primary action on the left, menu on the arrow side. }
   CWSSplitButton := InitCWSSplitButton;
   CWSSplitButton.CreateSplitButton(CWSForm.Handle);
   CWSSplitButton.SetText('Run / choose action');
@@ -328,11 +304,8 @@ begin
   CWSSplitButton.AddMenuSeparator;
   CWSSplitButton.AddMenuItem('Export', CreateCallback(@SplitMenuExportClick));
 
-  { --------------------------------------------------------------------------
-    ToggleSplitButton: Checked state + GridFlyout selection.
-    Selecting a grid item also checks the button while CheckOnGridSelect=True.
-    -------------------------------------------------------------------------- }
-
+  { ToggleSplitButton: Checked state + GridFlyout selection.
+    Selecting a grid item also checks the button while CheckOnGridSelect=True. }
   CWSToggleSplitButton := InitCWSToggleSplitButton;
   CWSToggleSplitButton.CreateToggleSplitButton(CWSForm.Handle);
   CWSToggleSplitButton.SetText('Color mode: OFF');
@@ -361,22 +334,16 @@ begin
   CWSToggleSplitButton.SetOnChange(CreateCallback(@ToggleSplitChanged));
   CWSToggleSplitButton.SetOnGridItemClick(CreateCallback(@ToggleSplitGridItemClick));
 
-  { --------------------------------------------------------------------------
-    HyperlinkButton: follows a URI instead of behaving as a normal button.
-    -------------------------------------------------------------------------- }
-
+  { HyperlinkButton: follows a URI instead of behaving as a normal button. }
   CWSHyperlinkButton := InitCWSHyperlinkButton;
   CWSHyperlinkButton.CreateHyperlinkButton(CWSForm.Handle);
   CWSHyperlinkButton.SetText('CWStudioBridge on GitHub');
   CWSHyperlinkButton.SetAutoSize(False);
-  CWSHyperlinkButton.SetBounds(535, 320, 230, 40);
+  CWSHyperlinkButton.SetBounds(555, 320, 230, 40);
   CWSHyperlinkButton.SetNavigateUri('https://github.com/audiofeel/CWStudioBridge');
   CWSHyperlinkButton.SetOnClick(CreateCallback(@HyperlinkButtonClick));
 
-  { --------------------------------------------------------------------------
-    Navigation rail: exclusive selection, icons, badge and selection events.
-    -------------------------------------------------------------------------- }
-
+  { Navigation rail: exclusive selection, icons, badge and selection events. }
   CWSRailHome := InitCWSRailButton;
   CWSRailHome.CreateRailButton(CWSForm.Handle);
   CWSRailHome.SetBounds(845, 125, 100, 62);

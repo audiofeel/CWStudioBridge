@@ -1,4 +1,3 @@
-
 [Setup]
 AppName=CWSBridge-Controls
 AppVersion=1.0
@@ -8,12 +7,7 @@ SetupArchitecture=x64
 Compression=zip
 
 [Files]
-#if SetupSetting("SetupArchitecture") == "x64"
 Source: "Modules\CWStudioBridge_x64.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
-#else
-Source: "Modules\CWStudioBridge_x86.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
-#endif
-
 Source: "Files\setup.ico"; Flags: dontcopy
 
 [Code]
@@ -21,206 +15,405 @@ Source: "Files\setup.ico"; Flags: dontcopy
 
 var
   CWSForm: ICWSForm;
-  CWSCheckBox: ICWSCheckBox;
-  CWSTriStateCheckBox: ICWSCheckBox;
+
+  { CheckBox }
+  CWSCheckShortcut: ICWSCheckBox;
+  CWSCheckLanguage: ICWSCheckBox;
+  CWSCheckHardware: ICWSCheckBox;
+
+  { RadioButton group }
   CWSRadioTypical: ICWSRadioButton;
   CWSRadioMinimal: ICWSRadioButton;
   CWSRadioCustom: ICWSRadioButton;
-  CWSRadioButtons: ICWSRadioButtons;
-  CWSToggleSwitch: ICWSToggleSwitch;
-  CWSSlider: ICWSSlider;
+
+  { RadioButtons collection }
+  CWSRadioPreset: ICWSRadioButtons;
+
+  { ToggleSwitch }
+  CWSToggleUpdates: ICWSToggleSwitch;
+  CWSToggleMetered: ICWSToggleSwitch;
+
+  { Slider }
+  CWSSliderBandwidth: ICWSSlider;
+  CWSSliderCompression: ICWSSlider;
+
+  { TrendLabel section headings and live status }
+  CWSHeadingOptions: ICWSTrendLabel;
+  CWSHeadingPreset: ICWSTrendLabel;
+  CWSHeadingInstallType: ICWSTrendLabel;
+  CWSHeadingTuning: ICWSTrendLabel;
+  CWSStatusShortcut: ICWSTrendLabel;
+  CWSStatusLanguage: ICWSTrendLabel;
+  CWSStatusProfile: ICWSTrendLabel;
+  CWSStatusPreset: ICWSTrendLabel;
+  CWSStatusUpdates: ICWSTrendLabel;
+  CWSStatusMetered: ICWSTrendLabel;
+  CWSStatusBandwidth: ICWSTrendLabel;
+  CWSStatusCompression: ICWSTrendLabel;
+
+  { TrendLabel severity samples }
   CWSTrendAccent: ICWSTrendLabel;
   CWSTrendNeutral: ICWSTrendLabel;
+  CWSTrendInformational: ICWSTrendLabel;
   CWSTrendSuccess: ICWSTrendLabel;
+  CWSTrendCaution: ICWSTrendLabel;
   CWSTrendCritical: ICWSTrendLabel;
+
+  { Icons applied through ICWSIcon }
+  CWSIconSuccess: ICWSIcon;
+  CWSIconCaution: ICWSIcon;
 
 procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
 begin
   Confirm := False;
 end;
 
-procedure CheckBoxChange;
+procedure CheckShortcutChanged;
 begin
-  case CWSCheckBox.GetState of
-    CWS_CHECK_STATE_CHECKED:
-      CWSCheckBox.SetText('Create desktop shortcut: checked');
+  if CWSCheckShortcut.GetChecked then
+  begin
+    CWSStatusShortcut.SetText('Desktop shortcut: enabled');
+    CWSStatusShortcut.SetSeverity(CWS_TREND_SEVERITY_SUCCESS);
+  end
   else
-    CWSCheckBox.SetText('Create desktop shortcut: unchecked');
+  begin
+    CWSStatusShortcut.SetText('Desktop shortcut: disabled');
+    CWSStatusShortcut.SetSeverity(CWS_TREND_SEVERITY_NEUTRAL);
   end;
 end;
 
-procedure TriStateCheckBoxChange;
+procedure CheckLanguageChanged;
 begin
-  case CWSTriStateCheckBox.GetState of
+  case CWSCheckLanguage.GetState of
     CWS_CHECK_STATE_UNCHECKED:
-      CWSTriStateCheckBox.SetText('Three-state option: unchecked');
+      begin
+        CWSStatusLanguage.SetText('Language pack: excluded');
+        CWSStatusLanguage.SetSeverity(CWS_TREND_SEVERITY_NEUTRAL);
+      end;
     CWS_CHECK_STATE_CHECKED:
-      CWSTriStateCheckBox.SetText('Three-state option: checked');
+      begin
+        CWSStatusLanguage.SetText('Language pack: installed');
+        CWSStatusLanguage.SetSeverity(CWS_TREND_SEVERITY_SUCCESS);
+      end;
     CWS_CHECK_STATE_GRAYED:
-      CWSTriStateCheckBox.SetText('Three-state option: indeterminate');
+      begin
+        CWSStatusLanguage.SetText('Language pack: inherited');
+        CWSStatusLanguage.SetSeverity(CWS_TREND_SEVERITY_INFORMATIONAL);
+      end;
   end;
 end;
 
 procedure RadioButtonChanged;
 begin
   if CWSRadioTypical.GetChecked then
-    CWSRadioTypical.SetText('Typical installation (selected)')
-  else
-    CWSRadioTypical.SetText('Typical installation');
-
-  if CWSRadioMinimal.GetChecked then
-    CWSRadioMinimal.SetText('Minimal installation (selected)')
-  else
-    CWSRadioMinimal.SetText('Minimal installation');
-
-  if CWSRadioCustom.GetChecked then
-    CWSRadioCustom.SetText('Custom installation (selected)')
-  else
-    CWSRadioCustom.SetText('Custom installation');
+    CWSStatusProfile.SetText('Install profile: Typical')
+  else if CWSRadioMinimal.GetChecked then
+    CWSStatusProfile.SetText('Install profile: Minimal')
+  else if CWSRadioCustom.GetChecked then
+    CWSStatusProfile.SetText('Install profile: Custom');
 end;
 
-procedure RadioButtonsChanged;
+procedure RadioPresetChanged;
 begin
-  case CWSRadioButtons.GetItemIndex of
-    0: CWSRadioButtons.SetHeader('Color scheme: Light');
-    1: CWSRadioButtons.SetHeader('Color scheme: Dark');
-    2: CWSRadioButtons.SetHeader('Color scheme: System');
+  case CWSRadioPreset.GetItemIndex of
+    0:
+      begin
+        CWSRadioPreset.SetHeader('Component preset: Full');
+        CWSStatusPreset.SetText('Preset: Full');
+      end;
+    1:
+      begin
+        CWSRadioPreset.SetHeader('Component preset: Standard');
+        CWSStatusPreset.SetText('Preset: Standard');
+      end;
+    2:
+      begin
+        CWSRadioPreset.SetHeader('Component preset: Minimal');
+        CWSStatusPreset.SetText('Preset: Minimal');
+      end;
   else
-    CWSRadioButtons.SetHeader('Color scheme');
+    begin
+      CWSRadioPreset.SetHeader('Component preset');
+      CWSStatusPreset.SetText('Preset: not selected');
+    end;
   end;
 end;
 
-procedure ToggleSwitchChanged;
+procedure ToggleUpdatesChanged;
 begin
-  if CWSToggleSwitch.GetIsOn then
-    CWSToggleSwitch.SetText('Automatic updates: enabled')
+  if CWSToggleUpdates.GetIsOn then
+  begin
+    CWSStatusUpdates.SetText('Automatic updates: on');
+    CWSStatusUpdates.SetSeverity(CWS_TREND_SEVERITY_SUCCESS);
+  end
   else
-    CWSToggleSwitch.SetText('Automatic updates: disabled');
+  begin
+    CWSStatusUpdates.SetText('Automatic updates: off');
+    CWSStatusUpdates.SetSeverity(CWS_TREND_SEVERITY_NEUTRAL);
+  end;
 end;
 
-procedure SliderChanged;
+procedure ToggleMeteredChanged;
 begin
-  CWSSlider.SetHeader('Volume: ' + FloatToStr(CWSSlider.GetValue));
+  if CWSToggleMetered.GetIsOn then
+  begin
+    CWSStatusMetered.SetText('Metered network: allowed');
+    CWSStatusMetered.SetSeverity(CWS_TREND_SEVERITY_CAUTION);
+  end
+  else
+  begin
+    CWSStatusMetered.SetText('Metered network: blocked');
+    CWSStatusMetered.SetSeverity(CWS_TREND_SEVERITY_SUCCESS);
+  end;
+end;
+
+procedure BandwidthChanged;
+var
+  ValueText: String;
+begin
+  ValueText := FloatToStr(CWSSliderBandwidth.GetValue);
+  CWSSliderBandwidth.SetHeader('Download bandwidth limit: ' + ValueText + ' %');
+  CWSStatusBandwidth.SetText('Bandwidth: ' + ValueText + ' %');
+end;
+
+procedure CompressionChanged;
+var
+  ValueText: String;
+begin
+  ValueText := FloatToStr(CWSSliderCompression.GetValue);
+  CWSSliderCompression.SetHeader('Compression level: ' + ValueText);
+  CWSStatusCompression.SetText('Compression: ' + ValueText);
+end;
+
+procedure CreateTrendLabel(var ALabel: ICWSTrendLabel; const AText: String; ASeverity: Integer; X, Y: Single; ACapsule: Boolean);
+begin
+  ALabel := InitCWSTrendLabel;
+  ALabel.CreateTrendLabel(CWSForm.Handle);
+  ALabel.SetText(AText);
+  ALabel.SetSeverity(ASeverity);
+  ALabel.SetCapsule(ACapsule);
+  ALabel.SetAutoSize(True);
+  ALabel.SetPaddingHorz(10);
+  ALabel.SetPaddingVert(4);
+  ALabel.SetFontSize(12);
+  ALabel.SetPosition(X, Y);
 end;
 
 procedure InitializeWizard;
 begin
-  EmptyWizardForm(580, 780);
+  EmptyWizardForm(1080, 790);
 
   CWSForm := InitCWSFormHandle;
   CWSForm.SetTheme(CWS_THEME_DARK);
-  CWSForm.SetBackdrop(CWS_BACKDROP_MICA_ALT);
+  CWSForm.SetBackdrop(CWS_BACKDROP_MICA);
   CWSForm.SetUseThemeBackground(True);
   CWSForm.SetResizable(False);
   CWSForm.SetBorderIcons(CWS_BORDERICON_MINIMIZE);
   CWSForm.CreateForm(WizardForm.Handle);
 
-  CWSCheckBox := InitCWSCheckBox;
-  CWSCheckBox.CreateCheckBox(CWSForm.Handle);
-  CWSCheckBox.SetAutoSize(False);
-  CWSCheckBox.SetBounds(95, 125, 390, 32);
-  CWSCheckBox.SetText('Create desktop shortcut: unchecked');
-  CWSCheckBox.SetState(CWS_CHECK_STATE_UNCHECKED);
-  CWSCheckBox.SetOnChange(CreateCallback(@CheckBoxChange));
+  { TrendLabel headings }
+  CreateTrendLabel(CWSHeadingOptions, 'INSTALL OPTIONS', CWS_TREND_SEVERITY_NEUTRAL, 42, 48, False);
+  CreateTrendLabel(CWSHeadingPreset, 'PRESET AND PREFERENCES', CWS_TREND_SEVERITY_NEUTRAL, 400, 48, False);
+  CreateTrendLabel(CWSHeadingInstallType, 'INSTALL TYPE', CWS_TREND_SEVERITY_NEUTRAL, 42, 245, False);
+  CreateTrendLabel(CWSHeadingTuning, 'TUNING', CWS_TREND_SEVERITY_NEUTRAL, 800, 48, False);
 
-  CWSTriStateCheckBox := InitCWSCheckBox;
-  CWSTriStateCheckBox.CreateCheckBox(CWSForm.Handle);
-  CWSTriStateCheckBox.SetAutoSize(False);
-  CWSTriStateCheckBox.SetBounds(95, 190, 390, 32);
-  CWSTriStateCheckBox.SetText('Three-state option: unchecked');
-  CWSTriStateCheckBox.SetAllowGrayed(True);
-  CWSTriStateCheckBox.SetState(CWS_CHECK_STATE_UNCHECKED);
-  CWSTriStateCheckBox.SetOnChange(CreateCallback(@TriStateCheckBoxChange));
+  { Live status labels }
+  CreateTrendLabel(CWSStatusShortcut, 'Desktop shortcut: enabled', CWS_TREND_SEVERITY_SUCCESS, 42, 555, True);
+  CreateTrendLabel(CWSStatusLanguage, 'Language pack: inherited', CWS_TREND_SEVERITY_INFORMATIONAL, 42, 592, True);
+  CreateTrendLabel(CWSStatusProfile, 'Install profile: Typical', CWS_TREND_SEVERITY_ACCENT, 42, 629, True);
 
-  { Radio buttons: one selection within the shared group. }
+  CreateTrendLabel(CWSStatusPreset, 'Preset: Full', CWS_TREND_SEVERITY_ACCENT, 400, 555, True);
+  CreateTrendLabel(CWSStatusUpdates, 'Automatic updates: on', CWS_TREND_SEVERITY_SUCCESS, 400, 592, True);
+  CreateTrendLabel(CWSStatusMetered, 'Metered network: blocked', CWS_TREND_SEVERITY_SUCCESS, 400, 629, True);
+
+  CreateTrendLabel(CWSStatusBandwidth, 'Bandwidth: 65 %', CWS_TREND_SEVERITY_INFORMATIONAL, 800, 555, True);
+  CreateTrendLabel(CWSStatusCompression, 'Compression: 6', CWS_TREND_SEVERITY_INFORMATIONAL, 800, 592, True);
+
+  { CheckBox: normal Boolean state, three-state mode and disabled appearance. }
+  CWSCheckShortcut := InitCWSCheckBox;
+  CWSCheckShortcut.CreateCheckBox(CWSForm.Handle);
+  CWSCheckShortcut.SetAutoSize(False);
+  CWSCheckShortcut.SetBounds(48, 100, 310, 34);
+  CWSCheckShortcut.SetText('Create desktop shortcut');
+  CWSCheckShortcut.SetChecked(True);
+  CWSCheckShortcut.SetAccentColor($FF00B7C3);
+  CWSCheckShortcut.SetTextColor($FFF2F2F2);
+  CWSCheckShortcut.SetAnimations(True);
+  CWSCheckShortcut.SetOnChange(CreateCallback(@CheckShortcutChanged));
+
+  CWSCheckLanguage := InitCWSCheckBox;
+  CWSCheckLanguage.CreateCheckBox(CWSForm.Handle);
+  CWSCheckLanguage.SetAutoSize(False);
+  CWSCheckLanguage.SetBounds(48, 145, 310, 34);
+  CWSCheckLanguage.SetText('Install optional language pack');
+  CWSCheckLanguage.SetAllowGrayed(True);
+  CWSCheckLanguage.SetState(CWS_CHECK_STATE_GRAYED);
+  CWSCheckLanguage.SetAccentColor($FF00B7C3);
+  CWSCheckLanguage.SetTextColor($FFF2F2F2);
+  CWSCheckLanguage.SetAnimations(True);
+  CWSCheckLanguage.SetOnChange(CreateCallback(@CheckLanguageChanged));
+
+  CWSCheckHardware := InitCWSCheckBox;
+  CWSCheckHardware.CreateCheckBox(CWSForm.Handle);
+  CWSCheckHardware.SetAutoSize(False);
+  CWSCheckHardware.SetPosition(48, 190);
+  CWSCheckHardware.SetSize(310, 34);
+  CWSCheckHardware.SetText('Hardware acceleration (unavailable)');
+  CWSCheckHardware.SetChecked(False);
+  CWSCheckHardware.SetTextColor($FF929292);
+  CWSCheckHardware.SetEnabled(False);
+
+  { RadioButton: three individual controls sharing one named group. }
   CWSRadioTypical := InitCWSRadioButton;
   CWSRadioTypical.CreateRadioButton(CWSForm.Handle);
   CWSRadioTypical.SetAutoSize(False);
-  CWSRadioTypical.SetBounds(95, 270, 390, 32);
+  CWSRadioTypical.SetBounds(48, 285, 310, 32);
   CWSRadioTypical.SetText('Typical installation');
-  CWSRadioTypical.SetGroupName('InstallType');
+  CWSRadioTypical.SetGroupName('ControlsDemoInstallProfile');
+  CWSRadioTypical.SetAccentColor($FF00B7C3);
+  CWSRadioTypical.SetTextColor($FFF2F2F2);
+  CWSRadioTypical.SetAnimations(True);
 
   CWSRadioMinimal := InitCWSRadioButton;
   CWSRadioMinimal.CreateRadioButton(CWSForm.Handle);
   CWSRadioMinimal.SetAutoSize(False);
-  CWSRadioMinimal.SetBounds(95, 310, 390, 32);
+  CWSRadioMinimal.SetBounds(48, 326, 310, 32);
   CWSRadioMinimal.SetText('Minimal installation');
-  CWSRadioMinimal.SetGroupName('InstallType');
+  CWSRadioMinimal.SetGroupName('ControlsDemoInstallProfile');
+  CWSRadioMinimal.SetAccentColor($FF00B7C3);
+  CWSRadioMinimal.SetTextColor($FFF2F2F2);
+  CWSRadioMinimal.SetAnimations(True);
 
   CWSRadioCustom := InitCWSRadioButton;
   CWSRadioCustom.CreateRadioButton(CWSForm.Handle);
   CWSRadioCustom.SetAutoSize(False);
-  CWSRadioCustom.SetBounds(95, 350, 390, 32);
+  CWSRadioCustom.SetBounds(48, 367, 310, 32);
   CWSRadioCustom.SetText('Custom installation');
-  CWSRadioCustom.SetGroupName('InstallType');
+  CWSRadioCustom.SetGroupName('ControlsDemoInstallProfile');
+  CWSRadioCustom.SetAccentColor($FF00B7C3);
+  CWSRadioCustom.SetTextColor($FFF2F2F2);
+  CWSRadioCustom.SetAnimations(True);
 
   CWSRadioTypical.SetChecked(True);
   CWSRadioTypical.SetOnChange(CreateCallback(@RadioButtonChanged));
   CWSRadioMinimal.SetOnChange(CreateCallback(@RadioButtonChanged));
   CWSRadioCustom.SetOnChange(CreateCallback(@RadioButtonChanged));
 
-  CWSRadioButtons := InitCWSRadioButtons;
-  CWSRadioButtons.CreateRadioButtons(CWSForm.Handle);
-  CWSRadioButtons.SetAutoSize(True);
-  CWSRadioButtons.SetPosition(95, 415);
-  CWSRadioButtons.SetHeader('Color scheme');
-  CWSRadioButtons.AddItem('Light');
-  CWSRadioButtons.AddItem('Dark');
-  CWSRadioButtons.AddItem('System');
-  CWSRadioButtons.SetMaxColumns(2);
-  CWSRadioButtons.SetItemIndex(0);
-  CWSRadioButtons.SetOnChange(CreateCallback(@RadioButtonsChanged));
+  { RadioButtons: collection-style group with a header and multiple columns. }
+  CWSRadioPreset := InitCWSRadioButtons;
+  CWSRadioPreset.CreateRadioButtons(CWSForm.Handle);
+  CWSRadioPreset.SetAutoSize(False);
+  CWSRadioPreset.SetPosition(400, 92);
+  CWSRadioPreset.SetSize(330, 132);
+  CWSRadioPreset.SetHeader('Component preset: Full');
+  CWSRadioPreset.AddItem('Full');
+  CWSRadioPreset.AddItem('Standard');
+  CWSRadioPreset.AddItem('Minimal');
+  CWSRadioPreset.SetMaxColumns(2);
+  CWSRadioPreset.SetItemIndex(0);
+  CWSRadioPreset.SetTextColor($FFF2F2F2);
+  CWSRadioPreset.SetAccentColor($FF00B7C3);
+  CWSRadioPreset.SetAnimations(True);
+  CWSRadioPreset.SetOnChange(CreateCallback(@RadioPresetChanged));
 
-  CWSToggleSwitch := InitCWSToggleSwitch;
-  CWSToggleSwitch.CreateToggleSwitch(CWSForm.Handle);
-  CWSToggleSwitch.SetAutoSize(True);
-  CWSToggleSwitch.SetPosition(95, 525);
-  CWSToggleSwitch.SetText('Automatic updates: disabled');
-  CWSToggleSwitch.SetOnText('Enabled');
-  CWSToggleSwitch.SetOffText('Disabled');
-  CWSToggleSwitch.SetIsOn(False);
-  CWSToggleSwitch.SetOnChange(CreateCallback(@ToggleSwitchChanged));
+  { ToggleSwitch: standard and compact right-aligned styles. }
+  CWSToggleUpdates := InitCWSToggleSwitch;
+  CWSToggleUpdates.CreateToggleSwitch(CWSForm.Handle);
+  CWSToggleUpdates.SetAutoSize(False);
+  CWSToggleUpdates.SetBounds(400, 260, 330, 55);
+  CWSToggleUpdates.SetText('Automatic updates');
+  CWSToggleUpdates.SetOnText('Enabled');
+  CWSToggleUpdates.SetOffText('Disabled');
+  CWSToggleUpdates.SetAccentColor($FF00B7C3);
+  CWSToggleUpdates.SetTextColor($FFF2F2F2);
+  CWSToggleUpdates.SetAnimations(True);
+  CWSToggleUpdates.SetIsOn(True);
+  CWSToggleUpdates.SetOnChange(CreateCallback(@ToggleUpdatesChanged));
 
-  CWSSlider := InitCWSSlider;
-  CWSSlider.CreateSlider(CWSForm.Handle);
-  CWSSlider.SetAutoSize(True);
-  CWSSlider.SetMinimum(0);
-  CWSSlider.SetMaximum(100);
-  CWSSlider.SetStepFrequency(5);
-  CWSSlider.SetSmallChange(5);
-  CWSSlider.SetLargeChange(10);
-  CWSSlider.SetValue(40);
-  CWSSlider.SetHeader('Volume: 40');
-  CWSSlider.SetBounds(95, 610, 390, 55);
-  CWSSlider.SetOnChange(CreateCallback(@SliderChanged));
+  CWSToggleMetered := InitCWSToggleSwitch;
+  CWSToggleMetered.CreateToggleSwitch(CWSForm.Handle);
+  CWSToggleMetered.SetAutoSize(False);
+  CWSToggleMetered.SetRightAlignedCompact(True);
+  CWSToggleMetered.SetBounds(400, 335, 330, 36);
+  CWSToggleMetered.SetText('Metered network');
+  CWSToggleMetered.SetOnText('Allow');
+  CWSToggleMetered.SetOffText('Block');
+  CWSToggleMetered.SetAccentColor($FF00B7C3);
+  CWSToggleMetered.SetTextColor($FFF2F2F2);
+  CWSToggleMetered.SetAnimations(True);
+  CWSToggleMetered.SetIsOn(False);
+  CWSToggleMetered.SetOnChange(CreateCallback(@ToggleMeteredChanged));
 
-  CWSTrendAccent := InitCWSTrendLabel;
-  CWSTrendAccent.CreateTrendLabel(CWSForm.Handle);
-  CWSTrendAccent.SetPosition(95, 700);
-  CWSTrendAccent.SetText('Accent');
-  CWSTrendAccent.SetSeverity(CWS_TREND_SEVERITY_ACCENT);
-  CWSTrendAccent.SetCapsule(True);
+  { Slider: horizontal bandwidth control with step snapping and tick marks. }
+  CWSSliderBandwidth := InitCWSSlider;
+  CWSSliderBandwidth.CreateSlider(CWSForm.Handle);
+  CWSSliderBandwidth.SetAutoSize(False);
+  CWSSliderBandwidth.SetOrientation(CWS_SLIDER_ORIENTATION_HORIZONTAL);
+  CWSSliderBandwidth.SetMinimum(0);
+  CWSSliderBandwidth.SetMaximum(100);
+  CWSSliderBandwidth.SetStepFrequency(5);
+  CWSSliderBandwidth.SetSmallChange(5);
+  CWSSliderBandwidth.SetLargeChange(20);
+  CWSSliderBandwidth.SetTickFrequency(10);
+  CWSSliderBandwidth.SetTickPlacement(CWS_SLIDER_TICK_BOTTOM_RIGHT);
+  CWSSliderBandwidth.SetSnapsTo(CWS_SLIDER_SNAPS_STEP_VALUES);
+  CWSSliderBandwidth.SetAccentColor($FF00B7C3);
+  CWSSliderBandwidth.SetTextColor($FFF2F2F2);
+  CWSSliderBandwidth.SetAnimations(True);
+  CWSSliderBandwidth.SetValue(65);
+  CWSSliderBandwidth.SetHeader('Download bandwidth limit: 65 %');
+  CWSSliderBandwidth.SetBounds(400, 425, 330, 100);
+  CWSSliderBandwidth.SetOnChange(CreateCallback(@BandwidthChanged));
 
-  CWSTrendNeutral := InitCWSTrendLabel;
-  CWSTrendNeutral.CreateTrendLabel(CWSForm.Handle);
-  CWSTrendNeutral.SetPosition(190, 700);
-  CWSTrendNeutral.SetText('Neutral');
-  CWSTrendNeutral.SetSeverity(CWS_TREND_SEVERITY_NEUTRAL);
-  CWSTrendNeutral.SetCapsule(True);
+  { Slider: vertical orientation, larger keyboard increment, tick snapping. }
+  CWSSliderCompression := InitCWSSlider;
+  CWSSliderCompression.CreateSlider(CWSForm.Handle);
+  CWSSliderCompression.SetAutoSize(False);
+  CWSSliderCompression.SetOrientation(CWS_SLIDER_ORIENTATION_VERTICAL);
+  CWSSliderCompression.SetMinimum(0);
+  CWSSliderCompression.SetMaximum(10);
+  CWSSliderCompression.SetStepFrequency(1);
+  CWSSliderCompression.SetSmallChange(1);
+  CWSSliderCompression.SetLargeChange(2);
+  CWSSliderCompression.SetTickFrequency(2);
+  CWSSliderCompression.SetTickPlacement(CWS_SLIDER_TICK_OUTSIDE);
+  CWSSliderCompression.SetSnapsTo(CWS_SLIDER_SNAPS_TICKS);
+  CWSSliderCompression.SetIsDirectionReversed(True);
+  CWSSliderCompression.SetAccentColor($FF00B7C3);
+  CWSSliderCompression.SetTextColor($FFF2F2F2);
+  CWSSliderCompression.SetAnimations(True);
+  CWSSliderCompression.SetValue(6);
+  CWSSliderCompression.SetHeader('Compression level: 6');
+  CWSSliderCompression.SetPosition(825, 125);
+  CWSSliderCompression.SetSize(150, 380);
+  CWSSliderCompression.SetOnChange(CreateCallback(@CompressionChanged));
 
-  CWSTrendSuccess := InitCWSTrendLabel;
-  CWSTrendSuccess.CreateTrendLabel(CWSForm.Handle);
-  CWSTrendSuccess.SetPosition(285, 700);
-  CWSTrendSuccess.SetText('Success');
-  CWSTrendSuccess.SetSeverity(CWS_TREND_SEVERITY_SUCCESS);
-  CWSTrendSuccess.SetCapsule(True);
+  { TrendLabel: all six severity palettes and customizable appearance. }
+  CreateTrendLabel(CWSTrendAccent, 'Accent', CWS_TREND_SEVERITY_ACCENT, 42, 675, True);
+  CWSTrendAccent.SetFillColor($FF176B73);
+  CWSTrendAccent.SetTextColor($FFFFFFFF);
 
-  CWSTrendCritical := InitCWSTrendLabel;
-  CWSTrendCritical.CreateTrendLabel(CWSForm.Handle);
-  CWSTrendCritical.SetPosition(380, 700);
-  CWSTrendCritical.SetText('Critical');
-  CWSTrendCritical.SetSeverity(CWS_TREND_SEVERITY_CRITICAL);
-  CWSTrendCritical.SetCapsule(True);
+  CreateTrendLabel(CWSTrendNeutral, 'Neutral', CWS_TREND_SEVERITY_NEUTRAL, 400, 675, False);
+  CWSTrendNeutral.SetAutoSize(False);
+  CWSTrendNeutral.SetSize(115, 28);
+  CWSTrendNeutral.SetBorderColor($FF617985);
+  CWSTrendNeutral.SetBorderWidth(1.5);
+
+  CreateTrendLabel(CWSTrendInformational, 'Informational', CWS_TREND_SEVERITY_INFORMATIONAL, 760, 675, True);
+
+  CreateTrendLabel(CWSTrendSuccess, 'Success', CWS_TREND_SEVERITY_SUCCESS, 42, 720, True);
+  CWSTrendSuccess.SetLeftIconColor($FF107C10);
+  CWSIconSuccess := InitCWSIcon;
+  CWSIconSuccess.SetGlyph(#$E73E);
+  CWSIconSuccess.ApplyToTrendLabelLeftIcon(CWSTrendSuccess);
+
+  CreateTrendLabel(CWSTrendCaution, 'Caution', CWS_TREND_SEVERITY_CAUTION, 400, 720, True);
+  CWSTrendCaution.SetRightIconColor($FFD98200);
+  CWSIconCaution := InitCWSIcon;
+  CWSIconCaution.SetGlyph(#$E7BA);
+  CWSIconCaution.ApplyToTrendLabelRightIcon(CWSTrendCaution);
+
+  CreateTrendLabel(CWSTrendCritical, 'Critical', CWS_TREND_SEVERITY_CRITICAL, 760, 720, True);
 
   CWSForm.Show;
 end;
