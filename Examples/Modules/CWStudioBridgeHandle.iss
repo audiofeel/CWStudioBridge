@@ -1581,12 +1581,18 @@ const
   CWS_PERSON_PICTURE_SHAPE_ROUNDEDRECT = 1;
   CWS_PERSON_PICTURE_SHAPE_SQUARE      = 2;
 
+  CWS_PERSON_PICTURE_KIND_PHOTO         = 0;
+  CWS_PERSON_PICTURE_KIND_INITIALS      = 1;
+  CWS_PERSON_PICTURE_KIND_CONTACT_GLYPH = 2;
+  CWS_PERSON_PICTURE_KIND_GROUP         = 3;
+
 type
   ICWSPersonPicture = interface(IUnknown)
     '{F31C8A72-5D94-4B60-AE27-8C1D5F903B46}'
     procedure CreatePersonPicture(AParent: NativeInt);
     procedure DestroyPersonPicture;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
@@ -1600,11 +1606,15 @@ type
     procedure SetBadgeGlyphOffsetX(AValue: Single);
     procedure SetBadgeGlyphOffsetY(AValue: Single);
     procedure SetBadgeImageFile(const AFileName: WideString);
+    function GetHasBadge: Boolean;
+    function GetBadgeDisplayText: WideString;
     procedure SetShape(AValue: Integer);
     procedure SetCornerRadius(AValue: Single);
     procedure SetFillColor(AValue: Cardinal);
     procedure SetBorderColor(AValue: Cardinal);
     procedure SetForegroundColor(AValue: Cardinal);
+    function GetKind: Integer;
+    function GetActualInitials: WideString;
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
   end;
@@ -1613,16 +1623,23 @@ function InitCWSPersonPicture: ICWSPersonPicture;
   external 'InitCWSPersonPicture@files:CWStudioBridge.dll stdcall delayload';
 
 // ICWSRatingControl ----- -----------------------------------------------------
+const
+  CWS_RATING_NONE        = -1;
+  CWS_RATING_DEFAULT_MAX = 5;
+  CWS_RATING_HALF_STEP   = 0.5;
+
 type
   ICWSRatingControl = interface(IUnknown)
     '{D4A8F271-6C35-4E91-B82D-5F7A3C9E1046}'
     procedure CreateRatingControl(AParent: NativeInt);
     procedure DestroyRatingControl;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
+    procedure SetAutoSize(AValue: Boolean);
     procedure SetValue(AValue: Double);
     function GetValue: Double;
     procedure SetPlaceholderValue(AValue: Double);
@@ -1633,7 +1650,6 @@ type
     procedure SetCaption(const AValue: WideString);
     procedure SetUnsetColor(AValue: Cardinal);
     procedure SetAccentColor(AValue: Cardinal);
-    procedure SetAutoSize(AValue: Boolean);
     procedure SetOnValueChanged(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
@@ -1681,14 +1697,17 @@ type
     procedure CreateTextBlock(AParent: NativeInt);
     procedure DestroyTextBlock;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single);
+    procedure SetAutoSize(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetStyle(AValue: Integer);
-    procedure SetFontSize(AValue: Single);
     procedure SetFontFamily(const AValue: WideString);
+    procedure SetFontSize(AValue: Single);
     procedure SetFontWeight(AValue: Integer);
     procedure SetFontStyle(AValue: Integer);
     procedure SetForeground(AValue: Integer);
@@ -1699,7 +1718,6 @@ type
     procedure SetTextTrimming(AValue: Integer);
     procedure SetMaxLines(AValue: Integer);
     procedure SetLineHeight(AValue: Single);
-    procedure SetAutoSize(AValue: Boolean);
     function GetIsTextTrimmed: Boolean;
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
@@ -1715,6 +1733,11 @@ const
   CWS_TOOLTIP_PLACEMENT_LEFT   = 2;
   CWS_TOOLTIP_PLACEMENT_RIGHT  = 3;
 
+  CWS_TOOLTIP_DELAY_SYSTEM              = 0;
+  CWS_TOOLTIP_SHOW_DURATION_SYSTEM      = 0;
+  CWS_TOOLTIP_SHOW_DURATION_UNTIL_LEAVE = -1;
+  CWS_TOOLTIP_DEFAULT_MAX_WIDTH         = 320;
+
 type
   ICWSToolTip = interface(IUnknown)
     '{9E6C2A41-7B35-4D80-AF12-5C8E3B716D94}'
@@ -1729,6 +1752,7 @@ type
     procedure SetAcrylic(AValue: Boolean);
     procedure SetControlHint(AControl: NativeInt;
       const AText: WideString);
+    procedure ShowFor(AControl: NativeInt; X, Y: Single);
     procedure Hide;
     function IsOpen: Boolean;
   end;
