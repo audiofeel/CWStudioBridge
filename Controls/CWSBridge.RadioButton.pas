@@ -12,21 +12,22 @@ type
     procedure CreateRadioButton(AParent: NativeInt); stdcall;
     procedure DestroyRadioButton; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
-    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
-    procedure SetGroupName(const AValue: WideString); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
-    procedure SetEnabled(AValue: Boolean); stdcall;
-    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
+    procedure SetGroupName(const AValue: WideString); stdcall;
     procedure SetChecked(AValue: Boolean); stdcall;
     function GetChecked: Boolean; stdcall;
     procedure SetOnChange(ACallback: NativeInt); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
   end;
 
   TCWSRadioButton = class;
@@ -49,27 +50,29 @@ type
     function RequireRadioButton: TCWSFMXRadioButton;
     procedure ApplyOnChange;
     procedure RadioButtonChange(Sender: TObject);
+
   public
     destructor Destroy; override;
 
     procedure CreateRadioButton(AParent: NativeInt); stdcall;
     procedure DestroyRadioButton; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
-    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
-    procedure SetGroupName(const AValue: WideString); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
-    procedure SetEnabled(AValue: Boolean); stdcall;
-    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
+    procedure SetGroupName(const AValue: WideString); stdcall;
     procedure SetChecked(AValue: Boolean); stdcall;
     function GetChecked: Boolean; stdcall;
     procedure SetOnChange(ACallback: NativeInt); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
   end;
 
 function InitCWSRadioButton: ICWSRadioButton; stdcall;
@@ -184,6 +187,15 @@ begin
   RequireRadioButton.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSRadioButton.SetSize(AWidth, AHeight: Single);
+var
+  B: TCWSFMXRadioButton;
+begin
+  B := RequireRadioButton;
+  B.Width := AWidth;
+  B.Height := AHeight;
+end;
+
 procedure TCWSRadioButton.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   B: TCWSFMXRadioButton;
@@ -198,7 +210,7 @@ procedure TCWSRadioButton.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
     (AValue > Ord(High(TAlignLayout))) then
-    raise Exception.Create('Invalid check box alignment.');
+    raise Exception.Create('Invalid radio button alignment.');
 
   RequireRadioButton.Align := TAlignLayout(AValue);
 end;

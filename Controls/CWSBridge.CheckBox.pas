@@ -12,21 +12,24 @@ type
     procedure CreateCheckBox(AParent: NativeInt); stdcall;
     procedure DestroyCheckBox; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
-    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
-    procedure SetEnabled(AValue: Boolean); stdcall;
-    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetAllowGrayed(AValue: Boolean); stdcall;
+    procedure SetChecked(AValue: Boolean); stdcall;
+    function GetChecked: Boolean; stdcall;
     procedure SetState(AValue: Integer); stdcall;
     function GetState: Integer; stdcall;
     procedure SetOnChange(ACallback: NativeInt); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
   end;
 
   TCWSCheckBox = class;
@@ -55,21 +58,24 @@ type
     procedure CreateCheckBox(AParent: NativeInt); stdcall;
     procedure DestroyCheckBox; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
-    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
-    procedure SetEnabled(AValue: Boolean); stdcall;
-    procedure SetVisible(AValue: Boolean); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetAllowGrayed(AValue: Boolean); stdcall;
+    procedure SetChecked(AValue: Boolean); stdcall;
+    function GetChecked: Boolean; stdcall;
     procedure SetState(AValue: Integer); stdcall;
     function GetState: Integer; stdcall;
     procedure SetOnChange(ACallback: NativeInt); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
   end;
 
 function InitCWSCheckBox: ICWSCheckBox; stdcall;
@@ -184,6 +190,15 @@ begin
   RequireCheckBox.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSCheckBox.SetSize(AWidth, AHeight: Single);
+var
+  B: TCWSFMXCheckBox;
+begin
+  B := RequireCheckBox;
+  B.Width := AWidth;
+  B.Height := AHeight;
+end;
+
 procedure TCWSCheckBox.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   B: TCWSFMXCheckBox;
@@ -276,6 +291,16 @@ end;
 procedure TCWSCheckBox.SetAllowGrayed(AValue: Boolean);
 begin
   RequireCheckBox.AllowGrayed := AValue;
+end;
+
+procedure TCWSCheckBox.SetChecked(AValue: Boolean);
+begin
+  RequireCheckBox.Checked := AValue;
+end;
+
+function TCWSCheckBox.GetChecked: Boolean;
+begin
+  Result := RequireCheckBox.Checked;
 end;
 
 procedure TCWSCheckBox.SetState(AValue: Integer);

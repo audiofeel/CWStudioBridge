@@ -4,7 +4,7 @@ interface
 
 uses
   System.Classes,
-  CWSFMX.WinUI.TrendLabel;
+  CWSFMX.WinUI.Icon, CWSFMX.WinUI.TrendLabel;
 
 type
   ICWSTrendLabel = interface(IUnknown)
@@ -12,6 +12,7 @@ type
     procedure CreateTrendLabel(AParent: NativeInt); stdcall;
     procedure DestroyTrendLabel; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -22,8 +23,21 @@ type
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetBorderColor(AValue: Cardinal); stdcall;
+    procedure SetBorderWidth(AValue: Single); stdcall;
+    procedure SetPaddingHorz(AValue: Single); stdcall;
+    procedure SetPaddingVert(AValue: Single); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
+    procedure SetLeftIconColor(AValue: Cardinal); stdcall;
+    procedure SetRightIconColor(AValue: Cardinal); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
+  end;
+
+  ICWSTrendLabelIconAccess = interface(IUnknown)
+    ['{B4A7D2E9-6C31-4F85-9A20-7E3D1C6B5048}']
+    procedure AssignLeftIcon(AIcon: TCWSFMXIcon); stdcall;
+    procedure AssignRightIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
 
   TCWSTrendLabel = class;
@@ -35,18 +49,21 @@ type
     destructor Destroy; override;
   end;
 
-  TCWSTrendLabel = class(TInterfacedObject, ICWSTrendLabel)
+  TCWSTrendLabel = class(TInterfacedObject, ICWSTrendLabel,
+    ICWSTrendLabelIconAccess)
   private
     FTrendLabel: TCWSFMXTrendLabel;
     FOwner: TCWSTrendLabelOwner;
 
     function RequireTrendLabel: TCWSFMXTrendLabel;
+
   public
     destructor Destroy; override;
 
     procedure CreateTrendLabel(AParent: NativeInt); stdcall;
     procedure DestroyTrendLabel; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -57,9 +74,25 @@ type
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetBorderColor(AValue: Cardinal); stdcall;
+    procedure SetBorderWidth(AValue: Single); stdcall;
+    procedure SetPaddingHorz(AValue: Single); stdcall;
+    procedure SetPaddingVert(AValue: Single); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
+    procedure SetLeftIconColor(AValue: Cardinal); stdcall;
+    procedure SetRightIconColor(AValue: Cardinal); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
+
+    procedure AssignLeftIcon(AIcon: TCWSFMXIcon); stdcall;
+    procedure AssignRightIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
+
+procedure AssignIconToTrendLabelLeftIcon(const ALabel: ICWSTrendLabel;
+  AIcon: TCWSFMXIcon);
+
+procedure AssignIconToTrendLabelRightIcon(const ALabel: ICWSTrendLabel;
+  AIcon: TCWSFMXIcon);
 
 function InitCWSTrendLabel: ICWSTrendLabel; stdcall;
 
@@ -146,6 +179,15 @@ begin
   RequireTrendLabel.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSTrendLabel.SetSize(AWidth, AHeight: Single);
+var
+  L: TCWSFMXTrendLabel;
+begin
+  L := RequireTrendLabel;
+  L.Width := AWidth;
+  L.Height := AHeight;
+end;
+
 procedure TCWSTrendLabel.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   L: TCWSFMXTrendLabel;
@@ -158,8 +200,8 @@ end;
 
 procedure TCWSTrendLabel.SetAlign(AValue: Integer);
 begin
-  if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
+  if (AValue < Ord(Low(TAlignLayout))) or (AValue > Ord(High(TAlignLayout)))
+  then
     raise Exception.Create('Invalid trend label alignment.');
 
   RequireTrendLabel.Align := TAlignLayout(AValue);
@@ -234,6 +276,41 @@ begin
   RequireTrendLabel.TextColor := TAlphaColor(AValue);
 end;
 
+procedure TCWSTrendLabel.SetBorderColor(AValue: Cardinal);
+begin
+  RequireTrendLabel.BorderColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSTrendLabel.SetBorderWidth(AValue: Single);
+begin
+  RequireTrendLabel.BorderWidth := AValue;
+end;
+
+procedure TCWSTrendLabel.SetPaddingHorz(AValue: Single);
+begin
+  RequireTrendLabel.PaddingHorz := AValue;
+end;
+
+procedure TCWSTrendLabel.SetPaddingVert(AValue: Single);
+begin
+  RequireTrendLabel.PaddingVert := AValue;
+end;
+
+procedure TCWSTrendLabel.SetFontSize(AValue: Single);
+begin
+  RequireTrendLabel.FontSize := AValue;
+end;
+
+procedure TCWSTrendLabel.SetLeftIconColor(AValue: Cardinal);
+begin
+  RequireTrendLabel.LeftIcon.Color := TAlphaColor(AValue);
+end;
+
+procedure TCWSTrendLabel.SetRightIconColor(AValue: Cardinal);
+begin
+  RequireTrendLabel.RightIcon.Color := TAlphaColor(AValue);
+end;
+
 procedure TCWSTrendLabel.SetEnabled(AValue: Boolean);
 begin
   RequireTrendLabel.Enabled := AValue;
@@ -242,6 +319,53 @@ end;
 procedure TCWSTrendLabel.SetVisible(AValue: Boolean);
 begin
   RequireTrendLabel.Visible := AValue;
+end;
+
+procedure TCWSTrendLabel.AssignLeftIcon(AIcon: TCWSFMXIcon);
+begin
+  if AIcon = nil then
+    RequireTrendLabel.LeftIcon.Icon.Clear
+  else
+    RequireTrendLabel.LeftIcon.Icon.Assign(AIcon);
+end;
+
+procedure TCWSTrendLabel.AssignRightIcon(AIcon: TCWSFMXIcon);
+begin
+  if AIcon = nil then
+    RequireTrendLabel.RightIcon.Icon.Clear
+  else
+    RequireTrendLabel.RightIcon.Icon.Assign(AIcon);
+end;
+
+procedure AssignIconToTrendLabelLeftIcon(const ALabel: ICWSTrendLabel;
+  AIcon: TCWSFMXIcon);
+var
+  TrendLabelAccess: ICWSTrendLabelIconAccess;
+begin
+  if ALabel = nil then
+    raise Exception.Create('A trend label is required to apply the left icon.');
+
+  if not Supports(ALabel, ICWSTrendLabelIconAccess, TrendLabelAccess) then
+    raise Exception.Create
+      ('The target does not support CWStudio trend label icons.');
+
+  TrendLabelAccess.AssignLeftIcon(AIcon);
+end;
+
+procedure AssignIconToTrendLabelRightIcon(const ALabel: ICWSTrendLabel;
+  AIcon: TCWSFMXIcon);
+var
+  TrendLabelAccess: ICWSTrendLabelIconAccess;
+begin
+  if ALabel = nil then
+    raise Exception.Create
+      ('A trend label is required to apply the right icon.');
+
+  if not Supports(ALabel, ICWSTrendLabelIconAccess, TrendLabelAccess) then
+    raise Exception.Create
+      ('The target does not support CWStudio trend label icons.');
+
+  TrendLabelAccess.AssignRightIcon(AIcon);
 end;
 
 function InitCWSTrendLabel: ICWSTrendLabel;

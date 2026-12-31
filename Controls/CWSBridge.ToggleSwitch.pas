@@ -12,23 +12,24 @@ type
     procedure CreateToggleSwitch(AParent: NativeInt); stdcall;
     procedure DestroyToggleSwitch; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
-    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetOnText(const AValue: WideString); stdcall;
     procedure SetOffText(const AValue: WideString); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
-    procedure SetRightAlignedCompact(AValue: Boolean); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
+    procedure SetRightAlignedCompact(AValue: Boolean); stdcall;
     procedure SetIsOn(AValue: Boolean); stdcall;
     function GetIsOn: Boolean; stdcall;
+    procedure SetOnChange(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetOnChange(ACallback: NativeInt); stdcall;
   end;
 
   TCWSToggleSwitch = class;
@@ -51,29 +52,31 @@ type
     function RequireToggleSwitch: TCWSFMXToggleSwitch;
     procedure ApplyOnChange;
     procedure ToggleSwitchChange(Sender: TObject);
+
   public
     destructor Destroy; override;
 
     procedure CreateToggleSwitch(AParent: NativeInt); stdcall;
     procedure DestroyToggleSwitch; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
-    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetOnText(const AValue: WideString); stdcall;
     procedure SetOffText(const AValue: WideString); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
-    procedure SetRightAlignedCompact(AValue: Boolean); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
+    procedure SetRightAlignedCompact(AValue: Boolean); stdcall;
     procedure SetIsOn(AValue: Boolean); stdcall;
     function GetIsOn: Boolean; stdcall;
+    procedure SetOnChange(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetOnChange(ACallback: NativeInt); stdcall;
   end;
 
 function InitCWSToggleSwitch: ICWSToggleSwitch; stdcall;
@@ -186,6 +189,15 @@ end;
 procedure TCWSToggleSwitch.SetPosition(X, Y: Single);
 begin
   RequireToggleSwitch.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSToggleSwitch.SetSize(AWidth, AHeight: Single);
+var
+  S: TCWSFMXToggleSwitch;
+begin
+  S := RequireToggleSwitch;
+  S.Width := AWidth;
+  S.Height := AHeight;
 end;
 
 procedure TCWSToggleSwitch.SetBounds(X, Y, AWidth, AHeight: Single);

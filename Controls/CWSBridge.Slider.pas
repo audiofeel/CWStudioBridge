@@ -12,27 +12,31 @@ type
     procedure CreateSlider(AParent: NativeInt); stdcall;
     procedure DestroySlider; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetMinimum(AValue: Double); stdcall;
     procedure SetMaximum(AValue: Double); stdcall;
     procedure SetValue(AValue: Double); stdcall;
     function GetValue: Double; stdcall;
     procedure SetStepFrequency(AValue: Double); stdcall;
+    procedure SetSmallChange(AValue: Double); stdcall;
+    procedure SetLargeChange(AValue: Double); stdcall;
     procedure SetTickFrequency(AValue: Double); stdcall;
     procedure SetTickPlacement(AValue: Integer); stdcall;
     procedure SetSnapsTo(AValue: Integer); stdcall;
     procedure SetOrientation(AValue: Integer); stdcall;
     procedure SetIsDirectionReversed(AValue: Boolean); stdcall;
-    procedure SetSmallChange(AValue: Double); stdcall;
-    procedure SetLargeChange(AValue: Double); stdcall;
+    procedure SetOnChange(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetOnChange(ACallback: NativeInt); stdcall;
   end;
 
   TCWSSlider = class;
@@ -55,33 +59,38 @@ type
     function RequireSlider: TCWSFMXSlider;
     procedure ApplyOnChange;
     procedure SliderChange(Sender: TObject);
+
   public
     destructor Destroy; override;
 
     procedure CreateSlider(AParent: NativeInt); stdcall;
     procedure DestroySlider; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetMinimum(AValue: Double); stdcall;
     procedure SetMaximum(AValue: Double); stdcall;
     procedure SetValue(AValue: Double); stdcall;
     function GetValue: Double; stdcall;
     procedure SetStepFrequency(AValue: Double); stdcall;
+    procedure SetSmallChange(AValue: Double); stdcall;
+    procedure SetLargeChange(AValue: Double); stdcall;
     procedure SetTickFrequency(AValue: Double); stdcall;
     procedure SetTickPlacement(AValue: Integer); stdcall;
     procedure SetSnapsTo(AValue: Integer); stdcall;
     procedure SetOrientation(AValue: Integer); stdcall;
     procedure SetIsDirectionReversed(AValue: Boolean); stdcall;
-    procedure SetSmallChange(AValue: Double); stdcall;
-    procedure SetLargeChange(AValue: Double); stdcall;
+    procedure SetOnChange(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetOnChange(ACallback: NativeInt); stdcall;
   end;
 
 function InitCWSSlider: ICWSSlider; stdcall;
@@ -166,7 +175,9 @@ begin
   try
     FSlider := TCWSFMXSlider.Create(TComponent(ParentObject));
     FSlider.Parent := ParentObject;
+
     TCWSBridgeSlider(FSlider).InitializeVisualState;
+
     ApplyOnChange;
   except
     if FSlider <> nil then
@@ -207,6 +218,15 @@ end;
 procedure TCWSSlider.SetPosition(X, Y: Single);
 begin
   RequireSlider.Position.Point := TPointF.Create(X, Y);
+end;
+
+procedure TCWSSlider.SetSize(AWidth, AHeight: Single);
+var
+  S: TCWSFMXSlider;
+begin
+  S := RequireSlider;
+  S.Width := AWidth;
+  S.Height := AHeight;
 end;
 
 procedure TCWSSlider.SetBounds(X, Y, AWidth, AHeight: Single);
@@ -273,6 +293,21 @@ begin
   RequireSlider.Header := AValue;
 end;
 
+procedure TCWSSlider.SetTextColor(AValue: Cardinal);
+begin
+  RequireSlider.TextColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSSlider.SetAccentColor(AValue: Cardinal);
+begin
+  RequireSlider.AccentColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSSlider.SetAnimations(AValue: Boolean);
+begin
+  RequireSlider.Animations := AValue;
+end;
+
 procedure TCWSSlider.SetMinimum(AValue: Double);
 begin
   RequireSlider.Minimum := AValue;
@@ -296,6 +331,16 @@ end;
 procedure TCWSSlider.SetStepFrequency(AValue: Double);
 begin
   RequireSlider.StepFrequency := AValue;
+end;
+
+procedure TCWSSlider.SetSmallChange(AValue: Double);
+begin
+  RequireSlider.SmallChange := AValue;
+end;
+
+procedure TCWSSlider.SetLargeChange(AValue: Double);
+begin
+  RequireSlider.LargeChange := AValue;
 end;
 
 procedure TCWSSlider.SetTickFrequency(AValue: Double);
@@ -333,16 +378,6 @@ end;
 procedure TCWSSlider.SetIsDirectionReversed(AValue: Boolean);
 begin
   RequireSlider.IsDirectionReversed := AValue;
-end;
-
-procedure TCWSSlider.SetSmallChange(AValue: Double);
-begin
-  RequireSlider.SmallChange := AValue;
-end;
-
-procedure TCWSSlider.SetLargeChange(AValue: Double);
-begin
-  RequireSlider.LargeChange := AValue;
 end;
 
 procedure TCWSSlider.SetEnabled(AValue: Boolean);

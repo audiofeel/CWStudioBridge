@@ -12,6 +12,7 @@ type
     procedure CreateRadioButtons(AParent: NativeInt); stdcall;
     procedure DestroyRadioButtons; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -19,12 +20,16 @@ type
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure AddItem(const AValue: WideString); stdcall;
+    procedure ClearItems; stdcall;
     procedure SetItemIndex(AValue: Integer); stdcall;
     function GetItemIndex: Integer; stdcall;
     procedure SetMaxColumns(AValue: Integer); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
+    procedure SetOnChange(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetOnChange(ACallback: NativeInt); stdcall;
   end;
 
   TCWSRadioButtons = class;
@@ -47,12 +52,14 @@ type
     function RequireRadioButtons: TCWSFMXRadioButtons;
     procedure ApplyOnChange;
     procedure RadioButtonsChange(Sender: TObject);
+
   public
     destructor Destroy; override;
 
     procedure CreateRadioButtons(AParent: NativeInt); stdcall;
     procedure DestroyRadioButtons; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -60,12 +67,16 @@ type
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure AddItem(const AValue: WideString); stdcall;
+    procedure ClearItems; stdcall;
     procedure SetItemIndex(AValue: Integer); stdcall;
     function GetItemIndex: Integer; stdcall;
     procedure SetMaxColumns(AValue: Integer); stdcall;
+    procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetAccentColor(AValue: Cardinal); stdcall;
+    procedure SetAnimations(AValue: Boolean); stdcall;
+    procedure SetOnChange(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetOnChange(ACallback: NativeInt); stdcall;
   end;
 
 function InitCWSRadioButtons: ICWSRadioButtons; stdcall;
@@ -180,6 +191,15 @@ begin
   RequireRadioButtons.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSRadioButtons.SetSize(AWidth, AHeight: Single);
+var
+  B: TCWSFMXRadioButtons;
+begin
+  B := RequireRadioButtons;
+  B.Width := AWidth;
+  B.Height := AHeight;
+end;
+
 procedure TCWSRadioButtons.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   B: TCWSFMXRadioButtons;
@@ -194,7 +214,7 @@ procedure TCWSRadioButtons.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
     (AValue > Ord(High(TAlignLayout))) then
-    raise Exception.Create('Invalid check box alignment.');
+    raise Exception.Create('Invalid radio buttons alignment.');
 
   RequireRadioButtons.Align := TAlignLayout(AValue);
 end;
@@ -249,6 +269,11 @@ begin
   RequireRadioButtons.Items.Add(AValue);
 end;
 
+procedure TCWSRadioButtons.ClearItems;
+begin
+  RequireRadioButtons.Items.Clear;
+end;
+
 procedure TCWSRadioButtons.SetItemIndex(AValue: Integer);
 begin
   RequireRadioButtons.ItemIndex := AValue;
@@ -264,6 +289,27 @@ begin
   RequireRadioButtons.MaxColumns := AValue;
 end;
 
+procedure TCWSRadioButtons.SetTextColor(AValue: Cardinal);
+begin
+  RequireRadioButtons.TextColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSRadioButtons.SetAccentColor(AValue: Cardinal);
+begin
+  RequireRadioButtons.AccentColor := TAlphaColor(AValue);
+end;
+
+procedure TCWSRadioButtons.SetAnimations(AValue: Boolean);
+begin
+  RequireRadioButtons.Animations := AValue;
+end;
+
+procedure TCWSRadioButtons.SetOnChange(ACallback: NativeInt);
+begin
+  FOnChangeCallback := ACallback;
+  ApplyOnChange;
+end;
+
 procedure TCWSRadioButtons.SetEnabled(AValue: Boolean);
 begin
   RequireRadioButtons.Enabled := AValue;
@@ -272,12 +318,6 @@ end;
 procedure TCWSRadioButtons.SetVisible(AValue: Boolean);
 begin
   RequireRadioButtons.Visible := AValue;
-end;
-
-procedure TCWSRadioButtons.SetOnChange(ACallback: NativeInt);
-begin
-  FOnChangeCallback := ACallback;
-  ApplyOnChange;
 end;
 
 function InitCWSRadioButtons: ICWSRadioButtons;
