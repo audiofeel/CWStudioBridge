@@ -1,3 +1,4 @@
+
 [Setup]
 AppName=CWSBridge-Controls
 AppVersion=1.0
@@ -7,7 +8,12 @@ SetupArchitecture=x64
 Compression=zip
 
 [Files]
+#if SetupSetting("SetupArchitecture") == "x64"
 Source: "Modules\CWStudioBridge_x64.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
+#else
+Source: "Modules\CWStudioBridge_x86.dll"; DestName: "CWStudioBridge.dll"; Flags: dontcopy
+#endif
+
 Source: "Files\setup.ico"; Flags: dontcopy
 
 [Code]
