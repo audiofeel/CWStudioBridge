@@ -15,9 +15,11 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetScrollDirections(AValue: Integer); stdcall;
     procedure SetShowScrollBars(AValue: Boolean); stdcall;
     procedure SetSmoothScrolling(AValue: Boolean); stdcall;
@@ -25,14 +27,16 @@ type
     function GetScrollPosition(AVertical: Boolean): Single; stdcall;
     function GetScrollRange(AVertical: Boolean): Single; stdcall;
     procedure ScrollBy(Dx, Dy: Single); stdcall;
+    procedure BringIntoView(AControl: NativeInt); stdcall;
+    procedure SetContentMaxWidth(AValue: Single); stdcall;
+    procedure SetContentAlignment(AValue: Integer); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
     procedure SetCornerRadius(AValue: Single); stdcall;
     procedure SetBorderThickness(AValue: Single); stdcall;
     procedure SetClipChildren(AValue: Boolean); stdcall;
-    procedure SetContentMaxWidth(AValue: Single); stdcall;
-    procedure SetContentAlignment(AValue: Integer); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
     procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -53,6 +57,7 @@ type
     FOwner: TCWSScrollBoxOwner;
 
     function RequireScrollBox: TCWSFMXScrollBox;
+
   public
     destructor Destroy; override;
 
@@ -61,9 +66,11 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetScrollDirections(AValue: Integer); stdcall;
     procedure SetShowScrollBars(AValue: Boolean); stdcall;
     procedure SetSmoothScrolling(AValue: Boolean); stdcall;
@@ -71,14 +78,16 @@ type
     function GetScrollPosition(AVertical: Boolean): Single; stdcall;
     function GetScrollRange(AVertical: Boolean): Single; stdcall;
     procedure ScrollBy(Dx, Dy: Single); stdcall;
+    procedure BringIntoView(AControl: NativeInt); stdcall;
+    procedure SetContentMaxWidth(AValue: Single); stdcall;
+    procedure SetContentAlignment(AValue: Integer); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
     procedure SetCornerRadius(AValue: Single); stdcall;
     procedure SetBorderThickness(AValue: Single); stdcall;
     procedure SetClipChildren(AValue: Boolean); stdcall;
-    procedure SetContentMaxWidth(AValue: Single); stdcall;
-    procedure SetContentAlignment(AValue: Integer); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
     procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -90,7 +99,7 @@ implementation
 
 uses
   System.UITypes, System.Types, System.SysUtils,
-  FMX.Layouts;
+  FMX.Controls, FMX.Layouts;
 
 destructor TCWSScrollBoxOwner.Destroy;
 begin
@@ -179,7 +188,18 @@ var
   S: TCWSFMXScrollBox;
 begin
   S := RequireScrollBox;
+
   S.Position.Point := TPointF.Create(X, Y);
+  S.Width := AWidth;
+  S.Height := AHeight;
+end;
+
+procedure TCWSScrollBox.SetSize(AWidth, AHeight: Single);
+var
+  S: TCWSFMXScrollBox;
+begin
+  S := RequireScrollBox;
+
   S.Width := AWidth;
   S.Height := AHeight;
 end;
@@ -187,7 +207,7 @@ end;
 procedure TCWSScrollBox.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
+     (AValue > Ord(High(TAlignLayout))) then
     raise Exception.Create('Invalid scroll box alignment.');
 
   RequireScrollBox.Align := TAlignLayout(AValue);
@@ -229,6 +249,18 @@ begin
   S.Margins.Bottom := ABottom;
 end;
 
+procedure TCWSScrollBox.SetPadding(ALeft, ATop, ARight, ABottom: Single);
+var
+  S: TCWSFMXScrollBox;
+begin
+  S := RequireScrollBox;
+
+  S.Padding.Left := ALeft;
+  S.Padding.Top := ATop;
+  S.Padding.Right := ARight;
+  S.Padding.Bottom := ABottom;
+end;
+
 procedure TCWSScrollBox.SetScrollDirections(AValue: Integer);
 var
   S: TCWSFMXScrollBox;
@@ -251,8 +283,7 @@ begin
   RequireScrollBox.SmoothScrolling := AValue;
 end;
 
-procedure TCWSScrollBox.SetScrollPosition(AVertical: Boolean;
-  APosition: Single);
+procedure TCWSScrollBox.SetScrollPosition(AVertical: Boolean; APosition: Single);
 begin
   RequireScrollBox.SetScrollPosition(AVertical, APosition);
 end;
@@ -276,12 +307,45 @@ begin
   RequireScrollBox.ScrollBy(Dx, Dy);
 end;
 
+procedure TCWSScrollBox.BringIntoView(AControl: NativeInt);
+var
+  ControlObject: TObject;
+begin
+  if AControl = 0 then
+    raise Exception.Create('Invalid scroll box child control handle.');
+
+  ControlObject := TObject(Pointer(AControl));
+
+  if not (ControlObject is TControl) then
+    raise Exception.Create(
+      'BringIntoView requires an FMX TControl handle.');
+
+  RequireScrollBox.BringIntoView(TControl(ControlObject));
+end;
+
+procedure TCWSScrollBox.SetContentMaxWidth(AValue: Single);
+begin
+  RequireScrollBox.ContentMaxWidth := AValue;
+end;
+
+procedure TCWSScrollBox.SetContentAlignment(AValue: Integer);
+var
+  S: TCWSFMXScrollBox;
+begin
+  if (AValue < Ord(Low(TCWSFMXHorizontalAlignment))) or
+     (AValue > Ord(High(TCWSFMXHorizontalAlignment))) then
+    raise Exception.Create('Invalid scroll box content alignment.');
+
+  S := RequireScrollBox;
+  S.ContentAlignment := TCWSFMXHorizontalAlignment(AValue);
+end;
+
 procedure TCWSScrollBox.SetSurface(AValue: Integer);
 var
   S: TCWSFMXScrollBox;
 begin
-  if (AValue < Ord(Low(TCWSFMXSurface))) or (AValue > Ord(High(TCWSFMXSurface)))
-  then
+  if (AValue < Ord(Low(TCWSFMXSurface))) or
+     (AValue > Ord(High(TCWSFMXSurface))) then
     raise Exception.Create('Invalid scroll box surface.');
 
   S := RequireScrollBox;
@@ -313,30 +377,19 @@ begin
   RequireScrollBox.ClipChildren := AValue;
 end;
 
-procedure TCWSScrollBox.SetContentMaxWidth(AValue: Single);
+procedure TCWSScrollBox.SetTabStop(AValue: Boolean);
 begin
-  RequireScrollBox.ContentMaxWidth := AValue;
-end;
-
-procedure TCWSScrollBox.SetContentAlignment(AValue: Integer);
-var
-  S: TCWSFMXScrollBox;
-begin
-  if (AValue < Ord(Low(TCWSFMXHorizontalAlignment))) or
-    (AValue > Ord(High(TCWSFMXHorizontalAlignment))) then
-    raise Exception.Create('Invalid scroll box content alignment.');
-
-  S := RequireScrollBox;
-  S.ContentAlignment := TCWSFMXHorizontalAlignment(AValue);
+  RequireScrollBox.TabStop := AValue;
 end;
 
 procedure TCWSScrollBox.SetXYFocusKeyboardNavigation(AValue: Integer);
 begin
   if (AValue < Ord(Low(TCWSFMXXYFocusNavigation))) or
-    (AValue > Ord(High(TCWSFMXXYFocusNavigation))) then
+     (AValue > Ord(High(TCWSFMXXYFocusNavigation))) then
     raise Exception.Create('Invalid XY focus keyboard navigation mode.');
 
-  RequireScrollBox.XYFocusKeyboardNavigation := TCWSFMXXYFocusNavigation(AValue);
+  RequireScrollBox.XYFocusKeyboardNavigation :=
+    TCWSFMXXYFocusNavigation(AValue);
 end;
 
 procedure TCWSScrollBox.SetEnabled(AValue: Boolean);

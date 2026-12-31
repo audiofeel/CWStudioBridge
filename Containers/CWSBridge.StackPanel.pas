@@ -14,6 +14,7 @@ type
     procedure DestroyStackPanel; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -46,6 +47,7 @@ type
     FOwner: TCWSStackPanelOwner;
 
     function RequireStackPanel: TCWSFMXStackPanel;
+
   public
     destructor Destroy; override;
 
@@ -53,6 +55,7 @@ type
     procedure DestroyStackPanel; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -91,7 +94,8 @@ end;
 function TCWSStackPanel.RequireStackPanel: TCWSFMXStackPanel;
 begin
   if FStackPanel = nil then
-    raise Exception.Create('CWStudio stack panel has not been created.');
+    raise Exception.Create(
+      'CWStudio stack panel has not been created.');
 
   Result := FStackPanel;
 end;
@@ -101,20 +105,26 @@ var
   ParentObject: TFmxObject;
 begin
   if FStackPanel <> nil then
-    raise Exception.Create('CWStudio stack panel has already been created.');
+    raise Exception.Create(
+      'CWStudio stack panel has already been created.');
 
   if AParent = 0 then
     raise Exception.Create('Invalid FMX parent handle.');
 
   ParentObject := TFmxObject(Pointer(AParent));
+
   if ParentObject = nil then
     raise Exception.Create('Invalid FMX parent handle.');
 
-  FOwner := TCWSStackPanelOwner.Create(TComponent(ParentObject));
+  FOwner := TCWSStackPanelOwner.Create(
+    TComponent(ParentObject));
+
   FOwner.FWrapper := Self;
 
   try
-    FStackPanel := TCWSFMXStackPanel.Create(TComponent(ParentObject));
+    FStackPanel := TCWSFMXStackPanel.Create(
+      TComponent(ParentObject));
+
     FStackPanel.Parent := ParentObject;
   except
     if FStackPanel <> nil then
@@ -159,6 +169,15 @@ begin
   RequireStackPanel.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSStackPanel.SetSize(AWidth, AHeight: Single);
+var
+  P: TCWSFMXStackPanel;
+begin
+  P := RequireStackPanel;
+
+  P.SetBounds(P.Position.X, P.Position.Y, AWidth, AHeight);
+end;
+
 procedure TCWSStackPanel.SetBounds(X, Y, AWidth, AHeight: Single);
 begin
   RequireStackPanel.SetBounds(X, Y, AWidth, AHeight);
@@ -167,8 +186,9 @@ end;
 procedure TCWSStackPanel.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
-    raise Exception.Create('Invalid stack panel alignment.');
+     (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create(
+      'Invalid stack panel alignment.');
 
   RequireStackPanel.Align := TAlignLayout(AValue);
 end;
@@ -202,6 +222,7 @@ var
   P: TCWSFMXStackPanel;
 begin
   P := RequireStackPanel;
+
   P.Margins.Left := ALeft;
   P.Margins.Top := ATop;
   P.Margins.Right := ARight;
@@ -213,6 +234,7 @@ var
   P: TCWSFMXStackPanel;
 begin
   P := RequireStackPanel;
+
   P.Padding.Left := ALeft;
   P.Padding.Top := ATop;
   P.Padding.Right := ARight;
@@ -224,8 +246,9 @@ var
   P: TCWSFMXStackPanel;
 begin
   if (AValue < Ord(Low(TCWSFMXOrientation))) or
-    (AValue > Ord(High(TCWSFMXOrientation))) then
-    raise Exception.Create('Invalid stack panel orientation.');
+     (AValue > Ord(High(TCWSFMXOrientation))) then
+    raise Exception.Create(
+      'Invalid stack panel orientation.');
 
   P := RequireStackPanel;
   P.Orientation := TCWSFMXOrientation(AValue);
@@ -264,10 +287,12 @@ end;
 procedure TCWSStackPanel.SetHorizontalAlignment(AValue: Integer);
 begin
   if (AValue < Ord(Low(TCWSFMXHorizontalAlignment))) or
-    (AValue > Ord(High(TCWSFMXHorizontalAlignment))) then
-    raise Exception.Create('Invalid stack panel horizontal alignment.');
+     (AValue > Ord(High(TCWSFMXHorizontalAlignment))) then
+    raise Exception.Create(
+      'Invalid stack panel horizontal alignment.');
 
-  RequireStackPanel.HorizontalAlignment := TCWSFMXHorizontalAlignment(AValue);
+  RequireStackPanel.HorizontalAlignment :=
+    TCWSFMXHorizontalAlignment(AValue);
 end;
 
 procedure TCWSStackPanel.SetEnabled(AValue: Boolean);

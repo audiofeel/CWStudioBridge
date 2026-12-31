@@ -15,9 +15,12 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
@@ -49,6 +52,7 @@ type
     FOwner: TCWSAcrylicPanelOwner;
 
     function RequireAcrylicPanel: TCWSFMXAcrylicPanel;
+
   public
     destructor Destroy; override;
 
@@ -57,9 +61,12 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
@@ -176,10 +183,19 @@ begin
   P.Height := AHeight;
 end;
 
+procedure TCWSAcrylicPanel.SetSize(AWidth, AHeight: Single);
+var
+  P: TCWSFMXAcrylicPanel;
+begin
+  P := RequireAcrylicPanel;
+  P.Width := AWidth;
+  P.Height := AHeight;
+end;
+
 procedure TCWSAcrylicPanel.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
+     (AValue > Ord(High(TAlignLayout))) then
     raise Exception.Create('Invalid acrylic panel alignment.');
 
   RequireAcrylicPanel.Align := TAlignLayout(AValue);
@@ -214,18 +230,42 @@ var
   P: TCWSFMXAcrylicPanel;
 begin
   P := RequireAcrylicPanel;
+
   P.Margins.Left := ALeft;
   P.Margins.Top := ATop;
   P.Margins.Right := ARight;
   P.Margins.Bottom := ABottom;
 end;
 
+procedure TCWSAcrylicPanel.SetPadding(ALeft, ATop, ARight, ABottom: Single);
+var
+  P: TCWSFMXAcrylicPanel;
+begin
+  P := RequireAcrylicPanel;
+
+  P.Padding.Left := ALeft;
+  P.Padding.Top := ATop;
+  P.Padding.Right := ARight;
+  P.Padding.Bottom := ABottom;
+end;
+
+procedure TCWSAcrylicPanel.SetXYFocusKeyboardNavigation(AValue: Integer);
+begin
+  if (AValue < Ord(Low(TCWSFMXXYFocusNavigation))) or
+     (AValue > Ord(High(TCWSFMXXYFocusNavigation))) then
+    raise Exception.Create(
+      'Invalid XY focus keyboard navigation mode.');
+
+  RequireAcrylicPanel.XYFocusKeyboardNavigation :=
+    TCWSFMXXYFocusNavigation(AValue);
+end;
+
 procedure TCWSAcrylicPanel.SetSurface(AValue: Integer);
 var
   P: TCWSFMXAcrylicPanel;
 begin
-  if (AValue < Ord(Low(TCWSFMXSurface))) or (AValue > Ord(High(TCWSFMXSurface)))
-  then
+  if (AValue < Ord(Low(TCWSFMXSurface))) or
+     (AValue > Ord(High(TCWSFMXSurface))) then
     raise Exception.Create('Invalid acrylic panel surface.');
 
   P := RequireAcrylicPanel;
@@ -267,7 +307,7 @@ var
   P: TCWSFMXAcrylicPanel;
 begin
   if (AValue < Ord(Low(TCWSFMXPanelShadow))) or
-    (AValue > Ord(High(TCWSFMXPanelShadow))) then
+     (AValue > Ord(High(TCWSFMXPanelShadow))) then
     raise Exception.Create('Invalid acrylic panel shadow.');
 
   P := RequireAcrylicPanel;
@@ -288,7 +328,8 @@ begin
   end;
 
   SourceObject := TObject(Pointer(AValue));
-  if not(SourceObject is TControl) then
+
+  if not (SourceObject is TControl) then
     raise Exception.Create('Backdrop source must be an FMX TControl.');
 
   P.BackdropSource := TControl(SourceObject);

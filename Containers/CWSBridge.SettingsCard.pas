@@ -5,7 +5,7 @@ interface
 uses
   System.Classes,
   FMX.Types,
-  CWSFMX.WinUI.SettingsCard;
+  CWSFMX.WinUI.Icon, CWSFMX.WinUI.SettingsCard;
 
 type
   ICWSSettingsCard = interface(IUnknown)
@@ -14,6 +14,7 @@ type
     procedure DestroySettingsCard; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -25,12 +26,18 @@ type
     procedure SetContentAlignment(AValue: Integer); stdcall;
     procedure SetIsClickEnabled(AValue: Boolean); stdcall;
     procedure SetActionIconVisible(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetOnClick(ACallback: NativeInt); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
     function GetDesiredHeight: Single; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetOnClick(ACallback: NativeInt); stdcall;
+  end;
+
+  ICWSSettingsCardIconAccess = interface(IUnknown)
+    ['{9E44F6A2-3D81-4B57-AB20-6C7E1D905F34}']
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
 
   TCWSSettingsCard = class;
@@ -44,7 +51,10 @@ type
 
   TCWSSettingsCardClickCallback = procedure; stdcall;
 
-  TCWSSettingsCard = class(TInterfacedObject, ICWSSettingsCard)
+  TCWSSettingsCard = class(
+    TInterfacedObject,
+    ICWSSettingsCard,
+    ICWSSettingsCardIconAccess)
   private
     FSettingsCard: TCWSFMXSettingsCard;
     FOwner: TCWSSettingsCardOwner;
@@ -53,6 +63,7 @@ type
     function RequireSettingsCard: TCWSFMXSettingsCard;
     procedure ApplyOnClick;
     procedure SettingsCardClick(Sender: TObject);
+
   public
     destructor Destroy; override;
 
@@ -60,6 +71,7 @@ type
     procedure DestroySettingsCard; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -71,13 +83,19 @@ type
     procedure SetContentAlignment(AValue: Integer); stdcall;
     procedure SetIsClickEnabled(AValue: Boolean); stdcall;
     procedure SetActionIconVisible(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetOnClick(ACallback: NativeInt); stdcall;
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
     function GetDesiredHeight: Single; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
-    procedure SetOnClick(ACallback: NativeInt); stdcall;
+
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
+
+procedure AssignIconToSettingsCard(const ACard: ICWSSettingsCard;
+  AIcon: TCWSFMXIcon);
 
 function InitCWSSettingsCard: ICWSSettingsCard; stdcall;
 
@@ -101,7 +119,8 @@ end;
 function TCWSSettingsCard.RequireSettingsCard: TCWSFMXSettingsCard;
 begin
   if FSettingsCard = nil then
-    raise Exception.Create('CWStudio settings card has not been created.');
+    raise Exception.Create(
+      'CWStudio settings card has not been created.');
 
   Result := FSettingsCard;
 end;
@@ -125,6 +144,7 @@ begin
     Exit;
 
   Callback := TCWSSettingsCardClickCallback(Pointer(FOnClickCallback));
+
   Callback;
 end;
 
@@ -133,21 +153,27 @@ var
   ParentObject: TFmxObject;
 begin
   if FSettingsCard <> nil then
-    raise Exception.Create('CWStudio settings card has already been created.');
+    raise Exception.Create(
+      'CWStudio settings card has already been created.');
 
   if AParent = 0 then
     raise Exception.Create('Invalid FMX parent handle.');
 
   ParentObject := TFmxObject(Pointer(AParent));
+
   if ParentObject = nil then
     raise Exception.Create('Invalid FMX parent handle.');
 
-  FOwner := TCWSSettingsCardOwner.Create(TComponent(ParentObject));
+  FOwner := TCWSSettingsCardOwner.Create(
+    TComponent(ParentObject));
+
   FOwner.FWrapper := Self;
 
   try
     FSettingsCard := TCWSFMXSettingsCard.Create(TComponent(ParentObject));
+
     FSettingsCard.Parent := ParentObject;
+
     ApplyOnClick;
   except
     if FSettingsCard <> nil then
@@ -195,11 +221,21 @@ begin
   RequireSettingsCard.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSSettingsCard.SetSize(AWidth, AHeight: Single);
+var
+  C: TCWSFMXSettingsCard;
+begin
+  C := RequireSettingsCard;
+  C.Width := AWidth;
+  C.Height := AHeight;
+end;
+
 procedure TCWSSettingsCard.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   C: TCWSFMXSettingsCard;
 begin
   C := RequireSettingsCard;
+
   C.Position.Point := TPointF.Create(X, Y);
   C.Width := AWidth;
   C.Height := AHeight;
@@ -208,8 +244,9 @@ end;
 procedure TCWSSettingsCard.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
-    raise Exception.Create('Invalid settings card alignment.');
+     (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create(
+      'Invalid settings card alignment.');
 
   RequireSettingsCard.Align := TAlignLayout(AValue);
 end;
@@ -273,11 +310,11 @@ end;
 procedure TCWSSettingsCard.SetContentAlignment(AValue: Integer);
 begin
   if (AValue < Ord(Low(TCWSFMXSettingsContentAlignment))) or
-    (AValue > Ord(High(TCWSFMXSettingsContentAlignment))) then
-    raise Exception.Create('Invalid settings card content alignment.');
+     (AValue > Ord(High(TCWSFMXSettingsContentAlignment))) then
+    raise Exception.Create(
+      'Invalid settings card content alignment.');
 
-  RequireSettingsCard.ContentAlignment :=
-    TCWSFMXSettingsContentAlignment(AValue);
+  RequireSettingsCard.ContentAlignment :=TCWSFMXSettingsContentAlignment(AValue);
 end;
 
 procedure TCWSSettingsCard.SetIsClickEnabled(AValue: Boolean);
@@ -288,6 +325,17 @@ end;
 procedure TCWSSettingsCard.SetActionIconVisible(AValue: Boolean);
 begin
   RequireSettingsCard.IsActionIconVisible := AValue;
+end;
+
+procedure TCWSSettingsCard.SetTabStop(AValue: Boolean);
+begin
+  RequireSettingsCard.TabStop := AValue;
+end;
+
+procedure TCWSSettingsCard.SetOnClick(ACallback: NativeInt);
+begin
+  FOnClickCallback := ACallback;
+  ApplyOnClick;
 end;
 
 procedure TCWSSettingsCard.SetAutoSize(AValue: Boolean);
@@ -315,10 +363,28 @@ begin
   RequireSettingsCard.Visible := AValue;
 end;
 
-procedure TCWSSettingsCard.SetOnClick(ACallback: NativeInt);
+procedure TCWSSettingsCard.AssignIcon(AIcon: TCWSFMXIcon);
 begin
-  FOnClickCallback := ACallback;
-  ApplyOnClick;
+  if AIcon = nil then
+    RequireSettingsCard.Icon.Clear
+  else
+    RequireSettingsCard.Icon.Assign(AIcon);
+end;
+
+procedure AssignIconToSettingsCard(
+  const ACard: ICWSSettingsCard;
+  AIcon: TCWSFMXIcon);
+var
+  SettingsCardAccess: ICWSSettingsCardIconAccess;
+begin
+  if ACard = nil then
+    raise Exception.Create('A settings card is required to apply the icon.');
+
+  if not Supports(ACard, ICWSSettingsCardIconAccess, SettingsCardAccess) then
+    raise Exception.Create(
+      'The target does not support CWStudio settings card icons.');
+
+  SettingsCardAccess.AssignIcon(AIcon);
 end;
 
 function InitCWSSettingsCard: ICWSSettingsCard;

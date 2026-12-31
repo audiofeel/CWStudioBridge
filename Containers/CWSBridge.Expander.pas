@@ -15,12 +15,15 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetIsExpanded(AValue: Boolean); stdcall;
     function GetIsExpanded: Boolean; stdcall;
+    procedure Toggle; stdcall;
     procedure SetExpandDirection(AValue: Integer); stdcall;
     procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetContentHeight(AValue: Single); stdcall;
@@ -28,10 +31,10 @@ type
     procedure SetContentFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
-    procedure SetEnabled(AValue: Boolean); stdcall;
-    procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetOnExpanding(ACallback: NativeInt); stdcall;
     procedure SetOnCollapsed(ACallback: NativeInt); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
   end;
 
   TCWSExpander = class;
@@ -53,9 +56,11 @@ type
     FOnCollapsedCallback: NativeInt;
 
     function RequireExpander: TCWSFMXExpander;
+
     procedure ApplyCallbacks;
     procedure ExpanderExpanding(Sender: TObject);
     procedure ExpanderCollapsed(Sender: TObject);
+
   public
     destructor Destroy; override;
 
@@ -64,12 +69,15 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
     procedure SetIsExpanded(AValue: Boolean); stdcall;
     function GetIsExpanded: Boolean; stdcall;
+    procedure Toggle; stdcall;
     procedure SetExpandDirection(AValue: Integer); stdcall;
     procedure SetAnimations(AValue: Boolean); stdcall;
     procedure SetContentHeight(AValue: Single); stdcall;
@@ -77,10 +85,10 @@ type
     procedure SetContentFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
-    procedure SetEnabled(AValue: Boolean); stdcall;
-    procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetOnExpanding(ACallback: NativeInt); stdcall;
     procedure SetOnCollapsed(ACallback: NativeInt); stdcall;
+    procedure SetEnabled(AValue: Boolean); stdcall;
+    procedure SetVisible(AValue: Boolean); stdcall;
   end;
 
 function InitCWSExpander: ICWSExpander; stdcall;
@@ -149,6 +157,18 @@ begin
   Callback;
 end;
 
+procedure TCWSExpander.SetOnExpanding(ACallback: NativeInt);
+begin
+  FOnExpandingCallback := ACallback;
+  ApplyCallbacks;
+end;
+
+procedure TCWSExpander.SetOnCollapsed(ACallback: NativeInt);
+begin
+  FOnCollapsedCallback := ACallback;
+  ApplyCallbacks;
+end;
+
 procedure TCWSExpander.CreateExpander(AParent: NativeInt);
 var
   ParentObject: TFmxObject;
@@ -169,6 +189,7 @@ begin
   try
     FExpander := TCWSFMXExpander.Create(TComponent(ParentObject));
     FExpander.Parent := ParentObject;
+
     ApplyCallbacks;
   except
     if FExpander <> nil then
@@ -192,11 +213,13 @@ begin
   begin
     FExpander.OnExpanding := nil;
     FExpander.OnCollapsed := nil;
+
     FExpander.Free;
     FExpander := nil;
   end;
 
   FreeAndNil(FOwner);
+
   FOnExpandingCallback := 0;
   FOnCollapsedCallback := 0;
 end;
@@ -217,12 +240,24 @@ begin
   RequireExpander.Position.Point := TPointF.Create(X, Y);
 end;
 
-procedure TCWSExpander.SetBounds(X, Y, AWidth, AHeight: Single);
+procedure TCWSExpander.SetBounds(
+  X, Y, AWidth, AHeight: Single);
 var
   E: TCWSFMXExpander;
 begin
   E := RequireExpander;
+
   E.Position.Point := TPointF.Create(X, Y);
+  E.Width := AWidth;
+  E.Height := AHeight;
+end;
+
+procedure TCWSExpander.SetSize(AWidth, AHeight: Single);
+var
+  E: TCWSFMXExpander;
+begin
+  E := RequireExpander;
+
   E.Width := AWidth;
   E.Height := AHeight;
 end;
@@ -230,7 +265,7 @@ end;
 procedure TCWSExpander.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
+     (AValue > Ord(High(TAlignLayout))) then
     raise Exception.Create('Invalid expander alignment.');
 
   RequireExpander.Align := TAlignLayout(AValue);
@@ -265,10 +300,23 @@ var
   E: TCWSFMXExpander;
 begin
   E := RequireExpander;
+
   E.Margins.Left := ALeft;
   E.Margins.Top := ATop;
   E.Margins.Right := ARight;
   E.Margins.Bottom := ABottom;
+end;
+
+procedure TCWSExpander.SetPadding(ALeft, ATop, ARight, ABottom: Single);
+var
+  E: TCWSFMXExpander;
+begin
+  E := RequireExpander;
+
+  E.Padding.Left := ALeft;
+  E.Padding.Top := ATop;
+  E.Padding.Right := ARight;
+  E.Padding.Bottom := ABottom;
 end;
 
 procedure TCWSExpander.SetHeader(const AValue: WideString);
@@ -286,10 +334,15 @@ begin
   Result := RequireExpander.IsExpanded;
 end;
 
+procedure TCWSExpander.Toggle;
+begin
+  RequireExpander.Toggle;
+end;
+
 procedure TCWSExpander.SetExpandDirection(AValue: Integer);
 begin
   if (AValue < Ord(Low(TCWSFMXExpandDirection))) or
-    (AValue > Ord(High(TCWSFMXExpandDirection))) then
+     (AValue > Ord(High(TCWSFMXExpandDirection))) then
     raise Exception.Create('Invalid expander direction.');
 
   RequireExpander.ExpandDirection := TCWSFMXExpandDirection(AValue);
@@ -333,18 +386,6 @@ end;
 procedure TCWSExpander.SetVisible(AValue: Boolean);
 begin
   RequireExpander.Visible := AValue;
-end;
-
-procedure TCWSExpander.SetOnExpanding(ACallback: NativeInt);
-begin
-  FOnExpandingCallback := ACallback;
-  ApplyCallbacks;
-end;
-
-procedure TCWSExpander.SetOnCollapsed(ACallback: NativeInt);
-begin
-  FOnCollapsedCallback := ACallback;
-  ApplyCallbacks;
 end;
 
 function InitCWSExpander: ICWSExpander;

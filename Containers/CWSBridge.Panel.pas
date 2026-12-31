@@ -15,9 +15,11 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
@@ -46,6 +48,7 @@ type
     FOwner: TCWSPanelOwner;
 
     function RequirePanel: TCWSFMXPanel;
+
   public
     destructor Destroy; override;
 
@@ -54,9 +57,11 @@ type
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
     procedure SetXYFocusKeyboardNavigation(AValue: Integer); stdcall;
     procedure SetSurface(AValue: Integer); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
@@ -164,7 +169,18 @@ var
   P: TCWSFMXPanel;
 begin
   P := RequirePanel;
+
   P.Position.Point := TPointF.Create(X, Y);
+  P.Width := AWidth;
+  P.Height := AHeight;
+end;
+
+procedure TCWSPanel.SetSize(AWidth, AHeight: Single);
+var
+  P: TCWSFMXPanel;
+begin
+  P := RequirePanel;
+
   P.Width := AWidth;
   P.Height := AHeight;
 end;
@@ -172,7 +188,7 @@ end;
 procedure TCWSPanel.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
+     (AValue > Ord(High(TAlignLayout))) then
     raise Exception.Create('Invalid panel alignment.');
 
   RequirePanel.Align := TAlignLayout(AValue);
@@ -207,16 +223,29 @@ var
   P: TCWSFMXPanel;
 begin
   P := RequirePanel;
+
   P.Margins.Left := ALeft;
   P.Margins.Top := ATop;
   P.Margins.Right := ARight;
   P.Margins.Bottom := ABottom;
 end;
 
+procedure TCWSPanel.SetPadding(ALeft, ATop, ARight, ABottom: Single);
+var
+  P: TCWSFMXPanel;
+begin
+  P := RequirePanel;
+
+  P.Padding.Left := ALeft;
+  P.Padding.Top := ATop;
+  P.Padding.Right := ARight;
+  P.Padding.Bottom := ABottom;
+end;
+
 procedure TCWSPanel.SetXYFocusKeyboardNavigation(AValue: Integer);
 begin
   if (AValue < Ord(Low(TCWSFMXXYFocusNavigation))) or
-    (AValue > Ord(High(TCWSFMXXYFocusNavigation))) then
+     (AValue > Ord(High(TCWSFMXXYFocusNavigation))) then
     raise Exception.Create('Invalid XY focus keyboard navigation mode.');
 
   RequirePanel.XYFocusKeyboardNavigation := TCWSFMXXYFocusNavigation(AValue);
@@ -226,8 +255,8 @@ procedure TCWSPanel.SetSurface(AValue: Integer);
 var
   P: TCWSFMXPanel;
 begin
-  if (AValue < Ord(Low(TCWSFMXSurface))) or (AValue > Ord(High(TCWSFMXSurface)))
-  then
+  if (AValue < Ord(Low(TCWSFMXSurface))) or
+     (AValue > Ord(High(TCWSFMXSurface))) then
     raise Exception.Create('Invalid panel surface.');
 
   P := RequirePanel;
@@ -269,7 +298,7 @@ var
   P: TCWSFMXPanel;
 begin
   if (AValue < Ord(Low(TCWSFMXPanelShadow))) or
-    (AValue > Ord(High(TCWSFMXPanelShadow))) then
+     (AValue > Ord(High(TCWSFMXPanelShadow))) then
     raise Exception.Create('Invalid panel shadow.');
 
   P := RequirePanel;

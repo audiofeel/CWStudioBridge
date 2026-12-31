@@ -5,7 +5,8 @@ interface
 uses
   System.Classes,
   FMX.Types,
-  CWSFMX.WinUI.SettingsCard, CWSFMX.WinUI.Icon;
+  CWSFMX.WinUI.SettingsCard,
+  CWSFMX.WinUI.Icon;
 
 type
   ICWSSettingsExpander = interface(IUnknown)
@@ -14,6 +15,7 @@ type
     procedure DestroySettingsExpander; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -27,13 +29,21 @@ type
     procedure SetAnimations(AValue: Boolean); stdcall;
     function AddItem(const AHeader, ADescription: WideString)
       : TFmxObject; stdcall;
+    function GetItem(AIndex: Integer): TFmxObject; stdcall;
     function GetItemCount: Integer; stdcall;
     function GetCollapsedHeight: Single; stdcall;
     function GetExpandedHeight: Single; stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetOnExpandedChanged(ACallback: NativeInt); stdcall;
+  end;
+
+  ICWSSettingsExpanderIconAccess = interface(IUnknown)
+    ['{3B1F9D72-6A84-4C25-9E31-7D5A2F80B641}']
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
 
   TCWSSettingsExpander = class;
@@ -47,7 +57,10 @@ type
 
   TCWSSettingsExpanderCallback = procedure; stdcall;
 
-  TCWSSettingsExpander = class(TInterfacedObject, ICWSSettingsExpander)
+  TCWSSettingsExpander = class(
+    TInterfacedObject,
+    ICWSSettingsExpander,
+    ICWSSettingsExpanderIconAccess)
   private
     FSettingsExpander: TCWSFMXSettingsExpander;
     FOwner: TCWSSettingsExpanderOwner;
@@ -56,6 +69,7 @@ type
     function RequireSettingsExpander: TCWSFMXSettingsExpander;
     procedure ApplyOnExpandedChanged;
     procedure SettingsExpanderExpandedChanged(Sender: TObject);
+
   public
     destructor Destroy; override;
 
@@ -63,6 +77,7 @@ type
     procedure DestroySettingsExpander; stdcall;
     function GetHandle: TFmxObject; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -76,21 +91,31 @@ type
     procedure SetAnimations(AValue: Boolean); stdcall;
     function AddItem(const AHeader, ADescription: WideString)
       : TFmxObject; stdcall;
+    function GetItem(AIndex: Integer): TFmxObject; stdcall;
     function GetItemCount: Integer; stdcall;
     function GetCollapsedHeight: Single; stdcall;
     function GetExpandedHeight: Single; stdcall;
     procedure SetTextColor(AValue: Cardinal); stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
     procedure SetOnExpandedChanged(ACallback: NativeInt); stdcall;
+
+    procedure AssignIcon(AIcon: TCWSFMXIcon); stdcall;
   end;
+
+procedure AssignIconToSettingsExpander(const AExpander: ICWSSettingsExpander;
+  AIcon: TCWSFMXIcon);
 
 function InitCWSSettingsExpander: ICWSSettingsExpander; stdcall;
 
 implementation
 
 uses
-  System.UITypes, System.Types, System.SysUtils;
+  System.UITypes,
+  System.Types,
+  System.SysUtils;
 
 destructor TCWSSettingsExpanderOwner.Destroy;
 begin
@@ -104,10 +129,12 @@ begin
   inherited;
 end;
 
-function TCWSSettingsExpander.RequireSettingsExpander: TCWSFMXSettingsExpander;
+function TCWSSettingsExpander.RequireSettingsExpander:
+  TCWSFMXSettingsExpander;
 begin
   if FSettingsExpander = nil then
-    raise Exception.Create('CWStudio settings expander has not been created.');
+    raise Exception.Create(
+      'CWStudio settings expander has not been created.');
 
   Result := FSettingsExpander;
 end;
@@ -120,10 +147,12 @@ begin
   if FOnExpandedChangedCallback = 0 then
     FSettingsExpander.OnExpandedChanged := nil
   else
-    FSettingsExpander.OnExpandedChanged := SettingsExpanderExpandedChanged;
+    FSettingsExpander.OnExpandedChanged :=
+      SettingsExpanderExpandedChanged;
 end;
 
-procedure TCWSSettingsExpander.SettingsExpanderExpandedChanged(Sender: TObject);
+procedure TCWSSettingsExpander.SettingsExpanderExpandedChanged(
+  Sender: TObject);
 var
   Callback: TCWSSettingsExpanderCallback;
 begin
@@ -131,6 +160,7 @@ begin
     Exit;
 
   Callback := TCWSSettingsExpanderCallback(Pointer(FOnExpandedChangedCallback));
+
   Callback;
 end;
 
@@ -139,23 +169,27 @@ var
   ParentObject: TFmxObject;
 begin
   if FSettingsExpander <> nil then
-    raise Exception.Create
-      ('CWStudio settings expander has already been created.');
+    raise Exception.Create(
+      'CWStudio settings expander has already been created.');
 
   if AParent = 0 then
     raise Exception.Create('Invalid FMX parent handle.');
 
   ParentObject := TFmxObject(Pointer(AParent));
+
   if ParentObject = nil then
     raise Exception.Create('Invalid FMX parent handle.');
 
   FOwner := TCWSSettingsExpanderOwner.Create(TComponent(ParentObject));
+
   FOwner.FWrapper := Self;
 
   try
-    FSettingsExpander := TCWSFMXSettingsExpander.Create
-      (TComponent(ParentObject));
+    FSettingsExpander := TCWSFMXSettingsExpander.Create(
+      TComponent(ParentObject));
+
     FSettingsExpander.Parent := ParentObject;
+
     ApplyOnExpandedChanged;
   except
     if FSettingsExpander <> nil then
@@ -180,6 +214,7 @@ begin
     FOwner.FWrapper := nil;
 
   E := FSettingsExpander;
+
   if E <> nil then
   begin
     E.OnExpandedChanged := nil;
@@ -211,11 +246,22 @@ begin
   RequireSettingsExpander.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSSettingsExpander.SetSize(AWidth, AHeight: Single);
+var
+  E: TCWSFMXSettingsExpander;
+begin
+  E := RequireSettingsExpander;
+
+  E.Width := AWidth;
+  E.Height := AHeight;
+end;
+
 procedure TCWSSettingsExpander.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   E: TCWSFMXSettingsExpander;
 begin
   E := RequireSettingsExpander;
+
   E.Position.Point := TPointF.Create(X, Y);
   E.Width := AWidth;
   E.Height := AHeight;
@@ -224,8 +270,9 @@ end;
 procedure TCWSSettingsExpander.SetAlign(AValue: Integer);
 begin
   if (AValue < Ord(Low(TAlignLayout))) or
-    (AValue > Ord(High(TAlignLayout))) then
-    raise Exception.Create('Invalid settings expander alignment.');
+     (AValue > Ord(High(TAlignLayout))) then
+    raise Exception.Create(
+      'Invalid settings expander alignment.');
 
   RequireSettingsExpander.Align := TAlignLayout(AValue);
 end;
@@ -235,7 +282,8 @@ var
   Anchors: TAnchors;
 begin
   if (AValue < 0) or (AValue > 15) then
-    raise Exception.Create('Invalid settings expander anchors.');
+    raise Exception.Create(
+      'Invalid settings expander anchors.');
 
   Anchors := [];
 
@@ -259,6 +307,7 @@ var
   E: TCWSFMXSettingsExpander;
 begin
   E := RequireSettingsExpander;
+
   E.Margins.Left := ALeft;
   E.Margins.Top := ATop;
   E.Margins.Right := ARight;
@@ -300,10 +349,24 @@ begin
   RequireSettingsExpander.Animations := AValue;
 end;
 
-function TCWSSettingsExpander.AddItem(const AHeader, ADescription: WideString)
-  : TFmxObject;
+function TCWSSettingsExpander.AddItem(
+  const AHeader, ADescription: WideString): TFmxObject;
 begin
-  Result := RequireSettingsExpander.AddItem(AHeader, ADescription);
+  Result := RequireSettingsExpander.AddItem(
+    AHeader, ADescription);
+end;
+
+function TCWSSettingsExpander.GetItem(AIndex: Integer): TFmxObject;
+var
+  E: TCWSFMXSettingsExpander;
+begin
+  E := RequireSettingsExpander;
+
+  if (AIndex < 0) or (AIndex >= E.ItemCount) then
+    raise EArgumentOutOfRangeException.CreateFmt(
+      'Settings expander item index %d is out of range.', [AIndex]);
+
+  Result := E.Items[AIndex];
 end;
 
 function TCWSSettingsExpander.GetItemCount: Integer;
@@ -326,6 +389,16 @@ begin
   RequireSettingsExpander.TextColor := TAlphaColor(AValue);
 end;
 
+procedure TCWSSettingsExpander.SetCanFocus(AValue: Boolean);
+begin
+  RequireSettingsExpander.CanFocus := AValue;
+end;
+
+procedure TCWSSettingsExpander.SetTabStop(AValue: Boolean);
+begin
+  RequireSettingsExpander.TabStop := AValue;
+end;
+
 procedure TCWSSettingsExpander.SetEnabled(AValue: Boolean);
 begin
   RequireSettingsExpander.Enabled := AValue;
@@ -336,10 +409,35 @@ begin
   RequireSettingsExpander.Visible := AValue;
 end;
 
-procedure TCWSSettingsExpander.SetOnExpandedChanged(ACallback: NativeInt);
+procedure TCWSSettingsExpander.SetOnExpandedChanged(
+  ACallback: NativeInt);
 begin
   FOnExpandedChangedCallback := ACallback;
   ApplyOnExpandedChanged;
+end;
+
+procedure TCWSSettingsExpander.AssignIcon(AIcon: TCWSFMXIcon);
+begin
+  if AIcon = nil then
+    RequireSettingsExpander.Icon.Clear
+  else
+    RequireSettingsExpander.Icon.Assign(AIcon);
+end;
+
+procedure AssignIconToSettingsExpander(const AExpander: ICWSSettingsExpander;
+  AIcon: TCWSFMXIcon);
+var
+  ExpanderAccess: ICWSSettingsExpanderIconAccess;
+begin
+  if AExpander = nil then
+    raise Exception.Create(
+      'A settings expander is required to apply the icon.');
+
+  if not Supports(AExpander, ICWSSettingsExpanderIconAccess,ExpanderAccess) then
+    raise Exception.Create(
+      'The target does not support CWStudio settings expander icons.');
+
+  ExpanderAccess.AssignIcon(AIcon);
 end;
 
 function InitCWSSettingsExpander: ICWSSettingsExpander;
