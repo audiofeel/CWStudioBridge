@@ -1385,6 +1385,17 @@ function InitCWSTableView: ICWSTableView;
 // =============================================================================
 // DataTime
 // =============================================================================
+const
+  CWS_CALENDAR_DATE_NONE = 0;
+
+  CWS_CALENDAR_FIRST_DAY_SYSTEM    = 0;
+  CWS_CALENDAR_FIRST_DAY_MONDAY    = 1;
+  CWS_CALENDAR_FIRST_DAY_TUESDAY   = 2;
+  CWS_CALENDAR_FIRST_DAY_WEDNESDAY = 3;
+  CWS_CALENDAR_FIRST_DAY_THURSDAY  = 4;
+  CWS_CALENDAR_FIRST_DAY_FRIDAY    = 5;
+  CWS_CALENDAR_FIRST_DAY_SATURDAY  = 6;
+  CWS_CALENDAR_FIRST_DAY_SUNDAY    = 7;
 
 // ICWSCalendarDatePicker ----- ------------------------------------------------
 type
@@ -1400,18 +1411,22 @@ type
     procedure SetAutoSize(AValue: Boolean);
     procedure SetDate(AValue: Double);
     function GetDate: Double;
+    procedure ClearDate;
     function GetDateText: WideString;
     procedure SetDateFormat(const AValue: WideString);
-    procedure SetHeader(const AValue: WideString);
-    procedure SetPlaceholderText(const AValue: WideString);
     procedure SetMinDate(AValue: Double);
     procedure SetMaxDate(AValue: Double);
     procedure SetFirstDayOfWeek(AValue: Integer);
     function GetFirstDayOfWeek: Integer;
     procedure SetLocale(const AValue: WideString);
+    procedure SetHeader(const AValue: WideString);
+    procedure SetPlaceholderText(const AValue: WideString);
     procedure DropDown;
     procedure CloseUp;
     function IsDroppedDown: Boolean;
+    procedure SetCanFocus(AValue: Boolean);
+    procedure SetTabStop(AValue: Boolean);
+    procedure SetFocus;
     procedure SetOnDateChanged(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
@@ -1422,23 +1437,12 @@ function InitCWSCalendarDatePicker: ICWSCalendarDatePicker;
 
 // ICWSCalendarView ----- ------------------------------------------------------
 const
-  CWS_CALENDAR_DATE_NONE = 0;
-
   CWS_CALENDAR_DISPLAY_MONTH  = 0;
   CWS_CALENDAR_DISPLAY_YEAR   = 1;
   CWS_CALENDAR_DISPLAY_DECADE = 2;
 
   CWS_CALENDAR_SELECTION_NONE   = 0;
   CWS_CALENDAR_SELECTION_SINGLE = 1;
-
-  CWS_CALENDAR_FIRST_DAY_SYSTEM    = 0;
-  CWS_CALENDAR_FIRST_DAY_MONDAY    = 1;
-  CWS_CALENDAR_FIRST_DAY_TUESDAY   = 2;
-  CWS_CALENDAR_FIRST_DAY_WEDNESDAY = 3;
-  CWS_CALENDAR_FIRST_DAY_THURSDAY  = 4;
-  CWS_CALENDAR_FIRST_DAY_FRIDAY    = 5;
-  CWS_CALENDAR_FIRST_DAY_SATURDAY  = 6;
-  CWS_CALENDAR_FIRST_DAY_SUNDAY    = 7;
 
 type
   ICWSCalendarView = interface(IUnknown)
@@ -1453,6 +1457,7 @@ type
     procedure SetSelectedDate(AValue: Double);
     function GetSelectedDate: Double;
     function GetSelectedDateText: WideString;
+    procedure ClearSelection;
     procedure SetDisplayDate(AValue: Double);
     function GetDisplayDate: Double;
     function GetDisplayDateText: WideString;
@@ -1466,6 +1471,9 @@ type
     procedure SetMaxDate(AValue: Double);
     procedure SetLocale(const AValue: WideString);
     procedure SetAnimate(AValue: Boolean);
+    procedure SetCanFocus(AValue: Boolean);
+    procedure SetTabStop(AValue: Boolean);
+    procedure SetFocus;
     procedure SetOnSelectedDateChanged(ACallback: NativeInt);
     procedure SetOnDisplayDateChanged(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
@@ -1506,10 +1514,12 @@ type
     procedure SetYearVisible(AValue: Boolean);
     procedure SetMonthFormat(AValue: Integer);
     procedure SetHeader(const AValue: WideString);
-    procedure SetPlaceholderText(const AValue: WideString);
     procedure DropDown(AKeyboard: Boolean);
     procedure CloseUp;
     function IsDroppedDown: Boolean;
+    procedure SetCanFocus(AValue: Boolean);
+    procedure SetTabStop(AValue: Boolean);
+    procedure SetFocus;
     procedure SetOnDateChanged(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
@@ -1550,6 +1560,9 @@ type
     procedure DropDown(AKeyboard: Boolean);
     procedure CloseUp;
     function IsDroppedDown: Boolean;
+    procedure SetCanFocus(AValue: Boolean);
+    procedure SetTabStop(AValue: Boolean);
+    procedure SetFocus;
     procedure SetOnTimeChanged(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
