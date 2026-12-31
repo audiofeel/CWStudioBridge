@@ -669,9 +669,12 @@ type
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single);
+    procedure SetXYFocusKeyboardNavigation(AValue: Integer);
     procedure SetSurface(AValue: Integer);
     procedure SetFillColor(AValue: Cardinal);
     procedure SetBorderColor(AValue: Cardinal);
@@ -705,12 +708,15 @@ type
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single);
     procedure SetHeader(const AValue: WideString);
     procedure SetIsExpanded(AValue: Boolean);
     function GetIsExpanded: Boolean;
+    procedure Toggle;
     procedure SetExpandDirection(AValue: Integer);
     procedure SetAnimations(AValue: Boolean);
     procedure SetContentHeight(AValue: Single);
@@ -718,10 +724,10 @@ type
     procedure SetContentFillColor(AValue: Cardinal);
     procedure SetBorderColor(AValue: Cardinal);
     procedure SetTextColor(AValue: Cardinal);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
     procedure SetOnExpanding(ACallback: NativeInt);
     procedure SetOnCollapsed(ACallback: NativeInt);
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
   end;
 
 function InitCWSExpander: ICWSExpander;
@@ -745,9 +751,11 @@ type
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single);
     procedure SetXYFocusKeyboardNavigation(AValue: Integer);
     procedure SetSurface(AValue: Integer);
     procedure SetFillColor(AValue: Cardinal);
@@ -778,9 +786,11 @@ type
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single);
     procedure SetScrollDirections(AValue: Integer);
     procedure SetShowScrollBars(AValue: Boolean);
     procedure SetSmoothScrolling(AValue: Boolean);
@@ -788,14 +798,16 @@ type
     function GetScrollPosition(AVertical: Boolean): Single;
     function GetScrollRange(AVertical: Boolean): Single;
     procedure ScrollBy(Dx, Dy: Single);
+    procedure BringIntoView(AControl: NativeInt);
+    procedure SetContentMaxWidth(AValue: Single);
+    procedure SetContentAlignment(AValue: Integer);
     procedure SetSurface(AValue: Integer);
     procedure SetFillColor(AValue: Cardinal);
     procedure SetBorderColor(AValue: Cardinal);
     procedure SetCornerRadius(AValue: Single);
     procedure SetBorderThickness(AValue: Single);
     procedure SetClipChildren(AValue: Boolean);
-    procedure SetContentMaxWidth(AValue: Single);
-    procedure SetContentAlignment(AValue: Integer);
+    procedure SetTabStop(AValue: Boolean);
     procedure SetXYFocusKeyboardNavigation(AValue: Integer);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
@@ -805,6 +817,11 @@ function InitCWSScrollBox: ICWSScrollBox;
   external 'InitCWSScrollBox@files:CWStudioBridge.dll stdcall delayload';
 
 // ICWSSettingsCard ----- ------------------------------------------------------
+const
+  CWS_SETTINGS_CONTENT_RIGHT    = 0;
+  CWS_SETTINGS_CONTENT_LEFT     = 1;
+  CWS_SETTINGS_CONTENT_VERTICAL = 2;
+
 type
   ICWSSettingsCard = interface(IUnknown)
     '{B73C1D84-6E2A-4F91-9C35-7A2E6D1048B5}'
@@ -812,6 +829,7 @@ type
     procedure DestroySettingsCard;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
@@ -823,12 +841,13 @@ type
     procedure SetContentAlignment(AValue: Integer);
     procedure SetIsClickEnabled(AValue: Boolean);
     procedure SetActionIconVisible(AValue: Boolean);
+    procedure SetTabStop(AValue: Boolean);
+    procedure SetOnClick(ACallback: NativeInt);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetTextColor(AValue: Cardinal);
     function GetDesiredHeight: Single;
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
-    procedure SetOnClick(ACallback: NativeInt);
   end;
 
 function InitCWSSettingsCard: ICWSSettingsCard;
@@ -842,6 +861,7 @@ type
     procedure DestroySettingsExpander;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
@@ -855,10 +875,13 @@ type
     procedure SetAnimations(AValue: Boolean);
     function AddItem(const AHeader, ADescription: WideString)
       : TFmxObject;
+    function GetItem(AIndex: Integer): TFmxObject;
     function GetItemCount: Integer;
     function GetCollapsedHeight: Single;
     function GetExpandedHeight: Single;
     procedure SetTextColor(AValue: Cardinal);
+    procedure SetCanFocus(AValue: Boolean);
+    procedure SetTabStop(AValue: Boolean);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
     procedure SetOnExpandedChanged(ACallback: NativeInt);
@@ -872,6 +895,11 @@ const
   CWS_STACKPANEL_VERTICAL   = 0;
   CWS_STACKPANEL_HORIZONTAL = 1;
 
+  CWS_STACKPANEL_HORIZONTAL_ALIGNMENT_STRETCH = 0;
+  CWS_STACKPANEL_HORIZONTAL_ALIGNMENT_LEFT    = 1;
+  CWS_STACKPANEL_HORIZONTAL_ALIGNMENT_CENTER  = 2;
+  CWS_STACKPANEL_HORIZONTAL_ALIGNMENT_RIGHT   = 3;
+
 type
   ICWSStackPanel = interface(IUnknown)
     '{E14A6B83-2C59-4D70-9F31-8B6C5A2D7041}'
@@ -879,6 +907,7 @@ type
     procedure DestroyStackPanel;
     function GetHandle: TFmxObject;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
@@ -1761,6 +1790,9 @@ type
     procedure ApplyToToggleSplitButtonGridItem(
       const AButton: ICWSToggleSplitButton;
       AIndex: Integer);
+    procedure ApplyToSettingsCard(const ACard: ICWSSettingsCard);
+    procedure ApplyToSettingsExpander(
+      const AExpander: ICWSSettingsExpander);
     procedure ApplyToInfoBadge(const ABadge: ICWSInfoBadge);
     procedure ApplyToInfoBar(const AInfoBar: ICWSInfoBar);
     procedure ApplyToListViewItem(const AListView: ICWSListView;
