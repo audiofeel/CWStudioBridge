@@ -19,18 +19,22 @@ type
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetDate(AValue: Double); stdcall;
     function GetDate: Double; stdcall;
+    procedure ClearDate; stdcall;
     function GetDateText: WideString; stdcall;
     procedure SetDateFormat(const AValue: WideString); stdcall;
-    procedure SetHeader(const AValue: WideString); stdcall;
-    procedure SetPlaceholderText(const AValue: WideString); stdcall;
     procedure SetMinDate(AValue: Double); stdcall;
     procedure SetMaxDate(AValue: Double); stdcall;
     procedure SetFirstDayOfWeek(AValue: Integer); stdcall;
     function GetFirstDayOfWeek: Integer; stdcall;
     procedure SetLocale(const AValue: WideString); stdcall;
+    procedure SetHeader(const AValue: WideString); stdcall;
+    procedure SetPlaceholderText(const AValue: WideString); stdcall;
     procedure DropDown; stdcall;
     procedure CloseUp; stdcall;
     function IsDroppedDown: Boolean; stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetFocus; stdcall;
     procedure SetOnDateChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -69,18 +73,22 @@ type
     procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetDate(AValue: Double); stdcall;
     function GetDate: Double; stdcall;
+    procedure ClearDate; stdcall;
     function GetDateText: WideString; stdcall;
     procedure SetDateFormat(const AValue: WideString); stdcall;
-    procedure SetHeader(const AValue: WideString); stdcall;
-    procedure SetPlaceholderText(const AValue: WideString); stdcall;
     procedure SetMinDate(AValue: Double); stdcall;
     procedure SetMaxDate(AValue: Double); stdcall;
     procedure SetFirstDayOfWeek(AValue: Integer); stdcall;
     function GetFirstDayOfWeek: Integer; stdcall;
     procedure SetLocale(const AValue: WideString); stdcall;
+    procedure SetHeader(const AValue: WideString); stdcall;
+    procedure SetPlaceholderText(const AValue: WideString); stdcall;
     procedure DropDown; stdcall;
     procedure CloseUp; stdcall;
     function IsDroppedDown: Boolean; stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetFocus; stdcall;
     procedure SetOnDateChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -272,6 +280,11 @@ begin
   Result := RequireDatePicker.Date;
 end;
 
+procedure TCWSCalendarDatePicker.ClearDate;
+begin
+  RequireDatePicker.Date := 0;
+end;
+
 function TCWSCalendarDatePicker.GetDateText: WideString;
 var
   C: TCWSFMXCalendarDatePicker;
@@ -288,16 +301,6 @@ end;
 procedure TCWSCalendarDatePicker.SetDateFormat(const AValue: WideString);
 begin
   RequireDatePicker.DateFormat := AValue;
-end;
-
-procedure TCWSCalendarDatePicker.SetHeader(const AValue: WideString);
-begin
-  RequireDatePicker.Header := AValue;
-end;
-
-procedure TCWSCalendarDatePicker.SetPlaceholderText(const AValue: WideString);
-begin
-  RequireDatePicker.PlaceholderText := AValue;
 end;
 
 procedure TCWSCalendarDatePicker.SetMinDate(AValue: Double);
@@ -332,6 +335,16 @@ begin
   RequireDatePicker.Locale := AValue;
 end;
 
+procedure TCWSCalendarDatePicker.SetHeader(const AValue: WideString);
+begin
+  RequireDatePicker.Header := AValue;
+end;
+
+procedure TCWSCalendarDatePicker.SetPlaceholderText(const AValue: WideString);
+begin
+  RequireDatePicker.PlaceholderText := AValue;
+end;
+
 procedure TCWSCalendarDatePicker.DropDown;
 begin
   RequireDatePicker.DropDown;
@@ -345,6 +358,21 @@ end;
 function TCWSCalendarDatePicker.IsDroppedDown: Boolean;
 begin
   Result := RequireDatePicker.IsDroppedDown;
+end;
+
+procedure TCWSCalendarDatePicker.SetCanFocus(AValue: Boolean);
+begin
+  RequireDatePicker.CanFocus := AValue;
+end;
+
+procedure TCWSCalendarDatePicker.SetTabStop(AValue: Boolean);
+begin
+  RequireDatePicker.TabStop := AValue;
+end;
+
+procedure TCWSCalendarDatePicker.SetFocus;
+begin
+  RequireDatePicker.SetFocus;
 end;
 
 procedure TCWSCalendarDatePicker.SetOnDateChanged(ACallback: NativeInt);

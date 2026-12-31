@@ -30,10 +30,12 @@ type
     procedure SetYearVisible(AValue: Boolean); stdcall;
     procedure SetMonthFormat(AValue: Integer); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
-    procedure SetPlaceholderText(const AValue: WideString); stdcall;
     procedure DropDown(AKeyboard: Boolean); stdcall;
     procedure CloseUp; stdcall;
     function IsDroppedDown: Boolean; stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetFocus; stdcall;
     procedure SetOnDateChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -83,10 +85,12 @@ type
     procedure SetYearVisible(AValue: Boolean); stdcall;
     procedure SetMonthFormat(AValue: Integer); stdcall;
     procedure SetHeader(const AValue: WideString); stdcall;
-    procedure SetPlaceholderText(const AValue: WideString); stdcall;
     procedure DropDown(AKeyboard: Boolean); stdcall;
     procedure CloseUp; stdcall;
     function IsDroppedDown: Boolean; stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetFocus; stdcall;
     procedure SetOnDateChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -349,11 +353,6 @@ begin
   RequireDatePicker.Header := AValue;
 end;
 
-procedure TCWSDatePicker.SetPlaceholderText(const AValue: WideString);
-begin
-  RequireDatePicker.PlaceholderText := AValue;
-end;
-
 procedure TCWSDatePicker.DropDown(AKeyboard: Boolean);
 begin
   RequireDatePicker.DropDown(AKeyboard);
@@ -367,6 +366,21 @@ end;
 function TCWSDatePicker.IsDroppedDown: Boolean;
 begin
   Result := RequireDatePicker.IsDroppedDown;
+end;
+
+procedure TCWSDatePicker.SetCanFocus(AValue: Boolean);
+begin
+  RequireDatePicker.CanFocus := AValue;
+end;
+
+procedure TCWSDatePicker.SetTabStop(AValue: Boolean);
+begin
+  RequireDatePicker.TabStop := AValue;
+end;
+
+procedure TCWSDatePicker.SetFocus;
+begin
+  RequireDatePicker.SetFocus;
 end;
 
 procedure TCWSDatePicker.SetOnDateChanged(ACallback: NativeInt);

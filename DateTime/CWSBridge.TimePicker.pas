@@ -32,6 +32,9 @@ type
     procedure DropDown(AKeyboard: Boolean); stdcall;
     procedure CloseUp; stdcall;
     function IsDroppedDown: Boolean; stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetFocus; stdcall;
     procedure SetOnTimeChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -83,6 +86,9 @@ type
     procedure DropDown(AKeyboard: Boolean); stdcall;
     procedure CloseUp; stdcall;
     function IsDroppedDown: Boolean; stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetFocus; stdcall;
     procedure SetOnTimeChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -380,6 +386,21 @@ end;
 function TCWSTimePicker.IsDroppedDown: Boolean;
 begin
   Result := RequireTimePicker.IsDroppedDown;
+end;
+
+procedure TCWSTimePicker.SetCanFocus(AValue: Boolean);
+begin
+  RequireTimePicker.CanFocus := AValue;
+end;
+
+procedure TCWSTimePicker.SetTabStop(AValue: Boolean);
+begin
+  RequireTimePicker.TabStop := AValue;
+end;
+
+procedure TCWSTimePicker.SetFocus;
+begin
+  RequireTimePicker.SetFocus;
 end;
 
 procedure TCWSTimePicker.SetOnTimeChanged(ACallback: NativeInt);

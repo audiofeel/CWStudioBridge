@@ -19,6 +19,7 @@ type
     procedure SetSelectedDate(AValue: Double); stdcall;
     function GetSelectedDate: Double; stdcall;
     function GetSelectedDateText: WideString; stdcall;
+    procedure ClearSelection; stdcall;
     procedure SetDisplayDate(AValue: Double); stdcall;
     function GetDisplayDate: Double; stdcall;
     function GetDisplayDateText: WideString; stdcall;
@@ -32,6 +33,9 @@ type
     procedure SetMaxDate(AValue: Double); stdcall;
     procedure SetLocale(const AValue: WideString); stdcall;
     procedure SetAnimate(AValue: Boolean); stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetFocus; stdcall;
     procedure SetOnSelectedDateChanged(ACallback: NativeInt); stdcall;
     procedure SetOnDisplayDateChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -74,6 +78,7 @@ type
     procedure SetSelectedDate(AValue: Double); stdcall;
     function GetSelectedDate: Double; stdcall;
     function GetSelectedDateText: WideString; stdcall;
+    procedure ClearSelection; stdcall;
     procedure SetDisplayDate(AValue: Double); stdcall;
     function GetDisplayDate: Double; stdcall;
     function GetDisplayDateText: WideString; stdcall;
@@ -87,6 +92,9 @@ type
     procedure SetMaxDate(AValue: Double); stdcall;
     procedure SetLocale(const AValue: WideString); stdcall;
     procedure SetAnimate(AValue: Boolean); stdcall;
+    procedure SetCanFocus(AValue: Boolean); stdcall;
+    procedure SetTabStop(AValue: Boolean); stdcall;
+    procedure SetFocus; stdcall;
     procedure SetOnSelectedDateChanged(ACallback: NativeInt); stdcall;
     procedure SetOnDisplayDateChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
@@ -309,6 +317,11 @@ begin
     Result := FormatDateTime('dddd, dd mmmm yyyy', D);
 end;
 
+procedure TCWSCalendarView.ClearSelection;
+begin
+  RequireCalendarView.SelectedDate := 0;
+end;
+
 procedure TCWSCalendarView.SetDisplayDate(AValue: Double);
 begin
   RequireCalendarView.DisplayDate := AValue;
@@ -393,6 +406,21 @@ end;
 procedure TCWSCalendarView.SetAnimate(AValue: Boolean);
 begin
   RequireCalendarView.Animate := AValue;
+end;
+
+procedure TCWSCalendarView.SetCanFocus(AValue: Boolean);
+begin
+  RequireCalendarView.CanFocus := AValue;
+end;
+
+procedure TCWSCalendarView.SetTabStop(AValue: Boolean);
+begin
+  RequireCalendarView.TabStop := AValue;
+end;
+
+procedure TCWSCalendarView.SetFocus;
+begin
+  RequireCalendarView.SetFocus;
 end;
 
 procedure TCWSCalendarView.SetOnSelectedDateChanged(ACallback: NativeInt);
