@@ -944,21 +944,24 @@ type
     procedure CreateCheckBox(AParent: NativeInt);
     procedure DestroyCheckBox;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
-    procedure SetAnimations(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetTextColor(AValue: Cardinal);
     procedure SetAccentColor(AValue: Cardinal);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
+    procedure SetAnimations(AValue: Boolean);
     procedure SetAllowGrayed(AValue: Boolean);
+    procedure SetChecked(AValue: Boolean);
+    function GetChecked: Boolean;
     procedure SetState(AValue: Integer);
     function GetState: Integer;
     procedure SetOnChange(ACallback: NativeInt);
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
   end;
 
 function InitCWSCheckBox: ICWSCheckBox;
@@ -971,21 +974,22 @@ type
     procedure CreateRadioButton(AParent: NativeInt);
     procedure DestroyRadioButton;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
-    procedure SetAnimations(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetTextColor(AValue: Cardinal);
-    procedure SetGroupName(const AValue: WideString);
     procedure SetAccentColor(AValue: Cardinal);
-    procedure SetEnabled(AValue: Boolean);
-    procedure SetVisible(AValue: Boolean);
+    procedure SetAnimations(AValue: Boolean);
+    procedure SetGroupName(const AValue: WideString);
     procedure SetChecked(AValue: Boolean);
     function GetChecked: Boolean;
     procedure SetOnChange(ACallback: NativeInt);
+    procedure SetEnabled(AValue: Boolean);
+    procedure SetVisible(AValue: Boolean);
   end;
 
 function InitCWSRadioButton: ICWSRadioButton;
@@ -998,6 +1002,7 @@ type
     procedure CreateRadioButtons(AParent: NativeInt);
     procedure DestroyRadioButtons;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
@@ -1005,12 +1010,16 @@ type
     procedure SetAutoSize(AValue: Boolean);
     procedure SetHeader(const AValue: WideString);
     procedure AddItem(const AValue: WideString);
+    procedure ClearItems;
     procedure SetItemIndex(AValue: Integer);
     function GetItemIndex: Integer;
     procedure SetMaxColumns(AValue: Integer);
+    procedure SetTextColor(AValue: Cardinal);
+    procedure SetAccentColor(AValue: Cardinal);
+    procedure SetAnimations(AValue: Boolean);
+    procedure SetOnChange(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
-    procedure SetOnChange(ACallback: NativeInt);
   end;
 
 function InitCWSRadioButtons: ICWSRadioButtons;
@@ -1036,27 +1045,31 @@ type
     procedure CreateSlider(AParent: NativeInt);
     procedure DestroySlider;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
     procedure SetHeader(const AValue: WideString);
+    procedure SetTextColor(AValue: Cardinal);
+    procedure SetAccentColor(AValue: Cardinal);
+    procedure SetAnimations(AValue: Boolean);
     procedure SetMinimum(AValue: Double);
     procedure SetMaximum(AValue: Double);
     procedure SetValue(AValue: Double);
     function GetValue: Double;
     procedure SetStepFrequency(AValue: Double);
+    procedure SetSmallChange(AValue: Double);
+    procedure SetLargeChange(AValue: Double);
     procedure SetTickFrequency(AValue: Double);
     procedure SetTickPlacement(AValue: Integer);
     procedure SetSnapsTo(AValue: Integer);
     procedure SetOrientation(AValue: Integer);
     procedure SetIsDirectionReversed(AValue: Boolean);
-    procedure SetSmallChange(AValue: Double);
-    procedure SetLargeChange(AValue: Double);
+    procedure SetOnChange(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
-    procedure SetOnChange(ACallback: NativeInt);
   end;
 
 function InitCWSSlider: ICWSSlider;
@@ -1069,23 +1082,24 @@ type
     procedure CreateToggleSwitch(AParent: NativeInt);
     procedure DestroyToggleSwitch;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single);
     procedure SetAutoSize(AValue: Boolean);
-    procedure SetAnimations(AValue: Boolean);
     procedure SetText(const AValue: WideString);
     procedure SetOnText(const AValue: WideString);
     procedure SetOffText(const AValue: WideString);
     procedure SetAccentColor(AValue: Cardinal);
-    procedure SetRightAlignedCompact(AValue: Boolean);
     procedure SetTextColor(AValue: Cardinal);
+    procedure SetAnimations(AValue: Boolean);
+    procedure SetRightAlignedCompact(AValue: Boolean);
     procedure SetIsOn(AValue: Boolean);
     function GetIsOn: Boolean;
+    procedure SetOnChange(ACallback: NativeInt);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
-    procedure SetOnChange(ACallback: NativeInt);
   end;
 
 function InitCWSToggleSwitch: ICWSToggleSwitch;
@@ -1106,6 +1120,7 @@ type
     procedure CreateTrendLabel(AParent: NativeInt);
     procedure DestroyTrendLabel;
     procedure SetPosition(X, Y: Single);
+    procedure SetSize(AWidth, AHeight: Single);
     procedure SetBounds(X, Y, AWidth, AHeight: Single);
     procedure SetAlign(AValue: Integer);
     procedure SetAnchors(AValue: Integer);
@@ -1116,6 +1131,13 @@ type
     procedure SetAutoSize(AValue: Boolean);
     procedure SetFillColor(AValue: Cardinal);
     procedure SetTextColor(AValue: Cardinal);
+    procedure SetBorderColor(AValue: Cardinal);
+    procedure SetBorderWidth(AValue: Single);
+    procedure SetPaddingHorz(AValue: Single);
+    procedure SetPaddingVert(AValue: Single);
+    procedure SetFontSize(AValue: Single);
+    procedure SetLeftIconColor(AValue: Cardinal);
+    procedure SetRightIconColor(AValue: Cardinal);
     procedure SetEnabled(AValue: Boolean);
     procedure SetVisible(AValue: Boolean);
   end;
@@ -1774,25 +1796,26 @@ type
     function HasAccent: Boolean;
     procedure ApplyToButton(const AButton: ICWSButton);
     procedure ApplyToDropDownButton(const AButton: ICWSDropDownButton);
-    procedure ApplyToHyperlinkButton(
-      const AButton: ICWSHyperlinkButton);
+    procedure ApplyToHyperlinkButton(const AButton
+      : ICWSHyperlinkButton);
     procedure ApplyToRailButton(const ARailButton: ICWSRailButton);
-    procedure ApplyToRailButtonSelected(
-      const ARailButton: ICWSRailButton);
-    procedure ApplyToRepeatButton(
-      const ARepeatButton: ICWSRepeatButton);
+    procedure ApplyToRailButtonSelected(const ARailButton
+      : ICWSRailButton);
+    procedure ApplyToRepeatButton(const ARepeatButton
+      : ICWSRepeatButton);
     procedure ApplyToSplitButton(const ASplitButton: ICWSSplitButton);
     procedure ApplyToSplitButtonGridItem(const ASplitButton: ICWSSplitButton;
       AIndex: Integer);
     procedure ApplyToToggleButton(const AButton: ICWSToggleButton);
-    procedure ApplyToToggleSplitButton(
-      const AButton: ICWSToggleSplitButton);
-    procedure ApplyToToggleSplitButtonGridItem(
-      const AButton: ICWSToggleSplitButton;
-      AIndex: Integer);
+    procedure ApplyToToggleSplitButton(const AButton
+      : ICWSToggleSplitButton);
+    procedure ApplyToToggleSplitButtonGridItem(const AButton
+      : ICWSToggleSplitButton; AIndex: Integer);
     procedure ApplyToSettingsCard(const ACard: ICWSSettingsCard);
-    procedure ApplyToSettingsExpander(
-      const AExpander: ICWSSettingsExpander);
+    procedure ApplyToSettingsExpander(const AExpander
+      : ICWSSettingsExpander);
+    procedure ApplyToTrendLabelLeftIcon(const ALabel: ICWSTrendLabel);
+    procedure ApplyToTrendLabelRightIcon(const ALabel: ICWSTrendLabel);
     procedure ApplyToInfoBadge(const ABadge: ICWSInfoBadge);
     procedure ApplyToInfoBar(const AInfoBar: ICWSInfoBar);
     procedure ApplyToListViewItem(const AListView: ICWSListView;
