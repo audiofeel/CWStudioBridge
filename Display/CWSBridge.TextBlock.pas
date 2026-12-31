@@ -12,14 +12,17 @@ type
     procedure CreateTextBlock(AParent: NativeInt); stdcall;
     procedure DestroyTextBlock; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetStyle(AValue: Integer); stdcall;
-    procedure SetFontSize(AValue: Single); stdcall;
     procedure SetFontFamily(const AValue: WideString); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
     procedure SetFontWeight(AValue: Integer); stdcall;
     procedure SetFontStyle(AValue: Integer); stdcall;
     procedure SetForeground(AValue: Integer); stdcall;
@@ -30,7 +33,6 @@ type
     procedure SetTextTrimming(AValue: Integer); stdcall;
     procedure SetMaxLines(AValue: Integer); stdcall;
     procedure SetLineHeight(AValue: Single); stdcall;
-    procedure SetAutoSize(AValue: Boolean); stdcall;
     function GetIsTextTrimmed: Boolean; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -57,14 +59,17 @@ type
     procedure CreateTextBlock(AParent: NativeInt); stdcall;
     procedure DestroyTextBlock; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetPadding(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetText(const AValue: WideString); stdcall;
     procedure SetStyle(AValue: Integer); stdcall;
-    procedure SetFontSize(AValue: Single); stdcall;
     procedure SetFontFamily(const AValue: WideString); stdcall;
+    procedure SetFontSize(AValue: Single); stdcall;
     procedure SetFontWeight(AValue: Integer); stdcall;
     procedure SetFontStyle(AValue: Integer); stdcall;
     procedure SetForeground(AValue: Integer); stdcall;
@@ -75,7 +80,6 @@ type
     procedure SetTextTrimming(AValue: Integer); stdcall;
     procedure SetMaxLines(AValue: Integer); stdcall;
     procedure SetLineHeight(AValue: Single); stdcall;
-    procedure SetAutoSize(AValue: Boolean); stdcall;
     function GetIsTextTrimmed: Boolean; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -166,6 +170,15 @@ begin
   RequireTextBlock.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSTextBlock.SetSize(AWidth, AHeight: Single);
+var
+  T: TCWSFMXTextBlock;
+begin
+  T := RequireTextBlock;
+  T.Width := AWidth;
+  T.Height := AHeight;
+end;
+
 procedure TCWSTextBlock.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   T: TCWSFMXTextBlock;
@@ -223,6 +236,22 @@ begin
   T.Margins.Bottom := ABottom;
 end;
 
+procedure TCWSTextBlock.SetPadding(ALeft, ATop, ARight, ABottom: Single);
+var
+  T: TCWSFMXTextBlock;
+begin
+  T := RequireTextBlock;
+  T.Padding.Left := ALeft;
+  T.Padding.Top := ATop;
+  T.Padding.Right := ARight;
+  T.Padding.Bottom := ABottom;
+end;
+
+procedure TCWSTextBlock.SetAutoSize(AValue: Boolean);
+begin
+  RequireTextBlock.AutoSize := AValue;
+end;
+
 procedure TCWSTextBlock.SetText(const AValue: WideString);
 begin
   RequireTextBlock.Text := AValue;
@@ -237,14 +266,14 @@ begin
   RequireTextBlock.Style := TCWSFMXTextBlockStyle(AValue);
 end;
 
-procedure TCWSTextBlock.SetFontSize(AValue: Single);
-begin
-  RequireTextBlock.FontSize := AValue;
-end;
-
 procedure TCWSTextBlock.SetFontFamily(const AValue: WideString);
 begin
   RequireTextBlock.FontFamily := AValue;
+end;
+
+procedure TCWSTextBlock.SetFontSize(AValue: Single);
+begin
+  RequireTextBlock.FontSize := AValue;
 end;
 
 procedure TCWSTextBlock.SetFontWeight(AValue: Integer);
@@ -293,7 +322,8 @@ end;
 
 procedure TCWSTextBlock.SetTextAlignment(AValue: Integer);
 begin
-  if (AValue < Ord(Low(TTextAlign))) or (AValue > Ord(High(TTextAlign))) then
+  if (AValue < Ord(Low(TTextAlign))) or
+    (AValue > Ord(High(TTextAlign))) then
     raise Exception.Create('Invalid text block horizontal alignment.');
 
   RequireTextBlock.TextAlignment := TTextAlign(AValue);
@@ -301,7 +331,8 @@ end;
 
 procedure TCWSTextBlock.SetVertAlignment(AValue: Integer);
 begin
-  if (AValue < Ord(Low(TTextAlign))) or (AValue > Ord(High(TTextAlign))) then
+  if (AValue < Ord(Low(TTextAlign))) or
+    (AValue > Ord(High(TTextAlign))) then
     raise Exception.Create('Invalid text block vertical alignment.');
 
   RequireTextBlock.VertAlignment := TTextAlign(AValue);
@@ -333,11 +364,6 @@ end;
 procedure TCWSTextBlock.SetLineHeight(AValue: Single);
 begin
   RequireTextBlock.LineHeight := AValue;
-end;
-
-procedure TCWSTextBlock.SetAutoSize(AValue: Boolean);
-begin
-  RequireTextBlock.AutoSize := AValue;
 end;
 
 function TCWSTextBlock.GetIsTextTrimmed: Boolean;

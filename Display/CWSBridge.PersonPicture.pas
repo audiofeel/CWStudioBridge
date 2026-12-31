@@ -12,6 +12,7 @@ type
     procedure CreatePersonPicture(AParent: NativeInt); stdcall;
     procedure DestroyPersonPicture; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -25,11 +26,15 @@ type
     procedure SetBadgeGlyphOffsetX(AValue: Single); stdcall;
     procedure SetBadgeGlyphOffsetY(AValue: Single); stdcall;
     procedure SetBadgeImageFile(const AFileName: WideString); stdcall;
+    function GetHasBadge: Boolean; stdcall;
+    function GetBadgeDisplayText: WideString; stdcall;
     procedure SetShape(AValue: Integer); stdcall;
     procedure SetCornerRadius(AValue: Single); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
     procedure SetForegroundColor(AValue: Cardinal); stdcall;
+    function GetKind: Integer; stdcall;
+    function GetActualInitials: WideString; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
@@ -67,6 +72,7 @@ type
     procedure CreatePersonPicture(AParent: NativeInt); stdcall;
     procedure DestroyPersonPicture; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
@@ -80,11 +86,15 @@ type
     procedure SetBadgeGlyphOffsetX(AValue: Single); stdcall;
     procedure SetBadgeGlyphOffsetY(AValue: Single); stdcall;
     procedure SetBadgeImageFile(const AFileName: WideString); stdcall;
+    function GetHasBadge: Boolean; stdcall;
+    function GetBadgeDisplayText: WideString; stdcall;
     procedure SetShape(AValue: Integer); stdcall;
     procedure SetCornerRadius(AValue: Single); stdcall;
     procedure SetFillColor(AValue: Cardinal); stdcall;
     procedure SetBorderColor(AValue: Cardinal); stdcall;
     procedure SetForegroundColor(AValue: Cardinal); stdcall;
+    function GetKind: Integer; stdcall;
+    function GetActualInitials: WideString; stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
   end;
@@ -295,6 +305,15 @@ begin
   RequirePersonPicture.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSPersonPicture.SetSize(AWidth, AHeight: Single);
+var
+  P: TCWSFMXPersonPicture;
+begin
+  P := RequirePersonPicture;
+  P.Width := AWidth;
+  P.Height := AHeight;
+end;
+
 procedure TCWSPersonPicture.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   P: TCWSFMXPersonPicture;
@@ -412,6 +431,16 @@ begin
   LoadBadgeImageFile(AFileName, True);
 end;
 
+function TCWSPersonPicture.GetHasBadge: Boolean;
+begin
+  Result := RequirePersonPicture.HasBadge;
+end;
+
+function TCWSPersonPicture.GetBadgeDisplayText: WideString;
+begin
+  Result := RequirePersonPicture.BadgeDisplayText;
+end;
+
 procedure TCWSPersonPicture.SetShape(AValue: Integer);
 begin
   if (AValue < Ord(Low(TCWSFMXPersonPictureShape))) or
@@ -439,6 +468,16 @@ end;
 procedure TCWSPersonPicture.SetForegroundColor(AValue: Cardinal);
 begin
   RequirePersonPicture.ForegroundColor := TAlphaColor(AValue);
+end;
+
+function TCWSPersonPicture.GetKind: Integer;
+begin
+  Result := Ord(RequirePersonPicture.Kind);
+end;
+
+function TCWSPersonPicture.GetActualInitials: WideString;
+begin
+  Result := RequirePersonPicture.ActualInitials;
 end;
 
 procedure TCWSPersonPicture.SetEnabled(AValue: Boolean);

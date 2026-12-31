@@ -3,7 +3,8 @@ unit CWSBridge.ToolTip;
 interface
 
 uses
-  System.Classes,
+  System.Classes, System.Types,
+  FMX.Controls,
   CWSFMX.WinUI.ToolTip;
 
 type
@@ -20,6 +21,7 @@ type
     procedure SetAcrylic(AValue: Boolean); stdcall;
     procedure SetControlHint(AControl: NativeInt;
       const AText: WideString); stdcall;
+    procedure ShowFor(AControl: NativeInt; X, Y: Single); stdcall;
     procedure Hide; stdcall;
     function IsOpen: Boolean; stdcall;
   end;
@@ -53,6 +55,7 @@ type
     procedure SetAcrylic(AValue: Boolean); stdcall;
     procedure SetControlHint(AControl: NativeInt;
       const AText: WideString); stdcall;
+    procedure ShowFor(AControl: NativeInt; X, Y: Single); stdcall;
     procedure Hide; stdcall;
     function IsOpen: Boolean; stdcall;
   end;
@@ -62,8 +65,7 @@ function InitCWSToolTip: ICWSToolTip; stdcall;
 implementation
 
 uses
-  System.Types, System.SysUtils,
-  FMX.Types, FMX.Controls;
+  System.SysUtils;
 
 destructor TCWSToolTipOwner.Destroy;
 begin
@@ -167,28 +169,31 @@ end;
 procedure TCWSToolTip.SetControlHint(AControl: NativeInt;
   const AText: WideString);
 var
-  RootObject: TFmxObject;
-
-  procedure ApplyHint(AObject: TFmxObject);
-  var
-    I: Integer;
-  begin
-    if AObject is TControl then
-    begin
-      TControl(AObject).Hint := AText;
-      TControl(AObject).ShowHint := AText <> '';
-    end;
-
-    for I := 0 to AObject.ChildrenCount - 1 do
-      ApplyHint(AObject.Children[I]);
-  end;
-
+  Control: TControl;
 begin
   if AControl = 0 then
-    raise Exception.Create('Invalid FMX control or container handle.');
+    raise Exception.Create('Invalid FMX control handle.');
 
-  RootObject := TFmxObject(Pointer(AControl));
-  ApplyHint(RootObject);
+  Control := TControl(Pointer(AControl));
+  if Control = nil then
+    raise Exception.Create('Invalid FMX control handle.');
+
+  Control.Hint := AText;
+  Control.ShowHint := AText <> '';
+end;
+
+procedure TCWSToolTip.ShowFor(AControl: NativeInt; X, Y: Single);
+var
+  Control: TControl;
+begin
+  if AControl = 0 then
+    raise Exception.Create('Invalid FMX control handle.');
+
+  Control := TControl(Pointer(AControl));
+  if Control = nil then
+    raise Exception.Create('Invalid FMX control handle.');
+
+  RequireToolTip.ShowFor(Control, TPointF.Create(X, Y));
 end;
 
 procedure TCWSToolTip.Hide;

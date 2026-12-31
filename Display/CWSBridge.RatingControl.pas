@@ -12,10 +12,12 @@ type
     procedure CreateRatingControl(AParent: NativeInt); stdcall;
     procedure DestroyRatingControl; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetValue(AValue: Double); stdcall;
     function GetValue: Double; stdcall;
     procedure SetPlaceholderValue(AValue: Double); stdcall;
@@ -26,7 +28,6 @@ type
     procedure SetCaption(const AValue: WideString); stdcall;
     procedure SetUnsetColor(AValue: Cardinal); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
-    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetOnValueChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -58,10 +59,12 @@ type
     procedure CreateRatingControl(AParent: NativeInt); stdcall;
     procedure DestroyRatingControl; stdcall;
     procedure SetPosition(X, Y: Single); stdcall;
+    procedure SetSize(AWidth, AHeight: Single); stdcall;
     procedure SetBounds(X, Y, AWidth, AHeight: Single); stdcall;
     procedure SetAlign(AValue: Integer); stdcall;
     procedure SetAnchors(AValue: Integer); stdcall;
     procedure SetMargins(ALeft, ATop, ARight, ABottom: Single); stdcall;
+    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetValue(AValue: Double); stdcall;
     function GetValue: Double; stdcall;
     procedure SetPlaceholderValue(AValue: Double); stdcall;
@@ -72,7 +75,6 @@ type
     procedure SetCaption(const AValue: WideString); stdcall;
     procedure SetUnsetColor(AValue: Cardinal); stdcall;
     procedure SetAccentColor(AValue: Cardinal); stdcall;
-    procedure SetAutoSize(AValue: Boolean); stdcall;
     procedure SetOnValueChanged(ACallback: NativeInt); stdcall;
     procedure SetEnabled(AValue: Boolean); stdcall;
     procedure SetVisible(AValue: Boolean); stdcall;
@@ -190,6 +192,15 @@ begin
   RequireRatingControl.Position.Point := TPointF.Create(X, Y);
 end;
 
+procedure TCWSRatingControl.SetSize(AWidth, AHeight: Single);
+var
+  R: TCWSFMXRatingControl;
+begin
+  R := RequireRatingControl;
+  R.Width := AWidth;
+  R.Height := AHeight;
+end;
+
 procedure TCWSRatingControl.SetBounds(X, Y, AWidth, AHeight: Single);
 var
   R: TCWSFMXRatingControl;
@@ -244,6 +255,11 @@ begin
   R.Margins.Bottom := ABottom;
 end;
 
+procedure TCWSRatingControl.SetAutoSize(AValue: Boolean);
+begin
+  RequireRatingControl.AutoSize := AValue;
+end;
+
 procedure TCWSRatingControl.SetValue(AValue: Double);
 begin
   RequireRatingControl.Value := AValue;
@@ -292,11 +308,6 @@ end;
 procedure TCWSRatingControl.SetAccentColor(AValue: Cardinal);
 begin
   RequireRatingControl.AccentColor := TAlphaColor(AValue);
-end;
-
-procedure TCWSRatingControl.SetAutoSize(AValue: Boolean);
-begin
-  RequireRatingControl.AutoSize := AValue;
 end;
 
 procedure TCWSRatingControl.SetOnValueChanged(ACallback: NativeInt);
